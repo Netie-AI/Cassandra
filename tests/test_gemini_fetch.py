@@ -12,10 +12,13 @@ import json
 import os
 import re
 import subprocess
+import sys
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urljoin
 from zoneinfo import ZoneInfo
+
+import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
 FIX = Path(__file__).resolve().parent / "fixtures" / "gemini"
@@ -775,6 +778,7 @@ def test_main_exit_codes(monkeypatch, tmp_path, capsys):
     assert seen["titles"] == ACTIONS
 
 
+@pytest.mark.skipif(sys.platform == "win32", reason="run_daily_box.sh is the Linux box runner; Windows bash is WSL and cannot see a Windows PATH stub")
 def test_box_maps_exit_3_and_4_and_stops(tmp_path):
     bindir = tmp_path / "bin"
     bindir.mkdir()
