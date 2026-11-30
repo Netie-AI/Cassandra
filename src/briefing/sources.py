@@ -221,6 +221,16 @@ def parse_chart(payload: dict, *, symbol: str, label: str, note: str,
         else:
             missing.add(local_date(t))
     period = (meta.get("currentTradingPeriod") or {}).get("regular") or {}
+    now = now or dt.datetime.now(UTC)
+    # Before today's session opens, Yahoo may already list a bar or a price tick dated today at the
+    # previous close (live 2026-11-30 09:24 SGT: every China row printed "today, flat" before the
+    # 09:30 open). Such a placeholder is not a session: drop it, and Yahoo's change figure with it.
+    pre_open = (local_date(period["start"]) if as_of is None and period.get("start")
+                and now.timestamp() < period["start"] else None)
+    if pre_open:
+        by_date.pop(pre_open, None)
+        missing.discard(pre_open)
+    meta_day = local_date(meta["regularMarketTime"]) if meta.get("regularMarketTime") else None
     if as_of is not None:
         # the exchange's closing time of day, from today's trading hours (16:00 New York, 15:00 Shanghai ...)
         close_at = ((dt.datetime.fromtimestamp(period["end"], UTC) + off).time() if period.get("end")
@@ -235,7 +245,7 @@ def parse_chart(payload: dict, *, symbol: str, label: str, note: str,
             raise ValueError("latest closed session has no close")
     # Yahoo often leaves the newest daily bar empty for hours after the close; the meta block
     # has the real last price. Without this the "latest close" is silently a day old.
-    elif ok(meta.get("regularMarketPrice")) and meta.get("regularMarketTime"):
+    elif ok(meta.get("regularMarketPrice")) and meta_day and meta_day != pre_open:
         by_date[local_date(meta["regularMarketTime"])] = float(meta["regularMarketPrice"])
     bars = sorted(by_date.items())
     if len(bars) < 2:
@@ -243,7 +253,6 @@ def parse_chart(payload: dict, *, symbol: str, label: str, note: str,
     last_d, last_c = bars[-1]
     prev_c = bars[-2][1]
     week_c = bars[-6][1] if len(bars) >= 6 else None
-    now = now or dt.datetime.now(UTC)
     in_hours = (as_of is None and bool(period)
                 and period.get("start", 0) <= now.timestamp() < period.get("end", 0))
     live = in_hours and last_d == (now + off).date()     # a holiday has trading hours but no trades
@@ -251,7 +260,8 @@ def parse_chart(payload: dict, *, symbol: str, label: str, note: str,
     # One-day change, in order of trust: (1) the figure Yahoo itself reports for the session;
     # (2) our own, but only when the previous session's close is really there. A missing bar in
     # between would turn a two-session move into a "one-day" figure (live: Taiwan -8.5% vs real -3.1%).
-    reported = None if as_of is not None else meta.get("regularMarketChangePercent")   # today's, not then
+    reported = (None if as_of is not None or (pre_open and meta_day == pre_open)   # then, or a placeholder
+                else meta.get("regularMarketChangePercent"))
     # An exact 0.0 is what Yahoo shows before a session opens, not a real reading: fall through.
     if (isinstance(reported, (int, float)) and not isinstance(reported, bool)
             and math.isfinite(reported) and reported != 0):

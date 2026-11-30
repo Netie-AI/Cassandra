@@ -917,3 +917,21 @@ def test_as_of_refuses_an_older_close_when_the_latest_session_has_none():
     after = dt.datetime(2026, 11, 8, 20, 30, tzinfo=dt.timezone(dt.timedelta(hours=8)))
     with pytest.raises(ValueError, match="no close"):
         sources.parse_chart(payload, symbol="X", label="X", note="", as_of=after)
+
+
+def test_pre_open_placeholder_is_not_a_session():
+    """Live 2026-11-30 09:24 SGT: before the 09:30 open Yahoo listed a bar and a tick dated today at
+    Friday's close, so every China row read 'today, flat'. Friday's session must be shown instead."""
+    day0 = 1793926800                                        # 2026-11-06 09:00 SGT
+    opening = day0 + 3 * 86400 + 1800                        # day 3, 09:30 SGT
+    payload = _chart([100.0, 103.0, 103.0], 103.0, day0 + 3 * 86400 + 60)    # placeholder bar + tick on day 3
+    meta = payload["chart"]["result"][0]["meta"]
+    meta["regularMarketChangePercent"] = 0.0
+    meta["currentTradingPeriod"] = {"regular": {"start": opening, "end": opening + 5.5 * 3600}}
+    payload["chart"]["result"][0]["timestamp"][2] = day0 + 3 * 86400          # bars on day 0, 1, 3
+    before_open = dt.datetime.fromtimestamp(opening - 360, dt.timezone.utc)
+    q = sources.parse_chart(payload, symbol="X", label="X", note="", now=before_open)
+    assert (q.session_date, q.live) == ("2026-11-07", False) and q.pct_1d == pytest.approx(3.0)
+    after_open = dt.datetime.fromtimestamp(opening + 600, dt.timezone.utc)
+    meta["regularMarketChangePercent"] = 0.5
+    assert sources.parse_chart(payload, symbol="X", label="X", note="", now=after_open).session_date == "2026-11-09"
