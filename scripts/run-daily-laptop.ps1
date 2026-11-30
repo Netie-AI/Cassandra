@@ -22,7 +22,14 @@ $Root = Split-Path $PSScriptRoot -Parent
 Set-Location $Root
 $Py = Join-Path $Root ".venv\Scripts\python.exe"
 $Site = if ($env:BRIEFING_SITE_DIR) { $env:BRIEFING_SITE_DIR } else { Join-Path (Split-Path $Root -Parent) "Cassandra-site" }
-$SiteUrl = if ($env:SITE_URL) { $env:SITE_URL } else { "https://netie-ai.github.io/Cassandra/briefing/" }
+function Get-DotEnvValue([string]$Name) {
+    # One non-secret setting from .env (Task Scheduler does not load .env into the environment).
+    $f = Join-Path $Root ".env"
+    if (-not (Test-Path $f)) { return "" }
+    $line = Get-Content $f | Where-Object { $_ -match "^\s*$Name\s*=" } | Select-Object -Last 1
+    if ($line) { return ($line -split "=", 2)[1].Trim().Trim('"') } else { return "" }
+}
+$SiteUrl = if ($env:SITE_URL) { $env:SITE_URL } elseif (Get-DotEnvValue "SITE_URL") { Get-DotEnvValue "SITE_URL" } else { "https://netie-ai.github.io/Cassandra/briefing/" }
 $Log = Join-Path $Root "reports\briefings\laptop-run.log"
 $env:PYTHONIOENCODING = "utf-8"
 New-Item -ItemType Directory -Force (Split-Path $Log) | Out-Null
@@ -106,12 +113,18 @@ if ($sg.DayOfWeek -eq "Friday" -and $sg.Hour -ge 18) {
 $rc = Invoke-Py @("scripts\briefing_site.py", (Join-Path $Site "briefing"), $data, $SiteUrl)
 if ($rc -ne 0) { Write-Log "FAIL site build exited $rc"; exit $rc }
 
+# 5. Second home on the cPanel host (Spaceship), when SITE_FTP_* are set in .env. Exit 2 = not set.
+$rc = Invoke-Py @("scripts\publish_ftp.py", (Join-Path $Site "briefing"))
+$ftpFailed = ($rc -eq 1)
+if ($ftpFailed) { Write-Log "FAIL ftp upload; GitHub Pages copy still goes out" }
+
 git -C $Site config user.name "cassandra-briefing"
 git -C $Site config user.email "cassandra-briefing@users.noreply.github.com"
 git -C $Site add briefing
 git -C $Site diff --cached --quiet
-if ($LASTEXITCODE -eq 0) { Write-Log "nothing new to publish"; exit 0 }
+if ($LASTEXITCODE -eq 0) { Write-Log "nothing new for gh-pages"; if ($ftpFailed) { exit 1 } else { exit 0 } }
 git -C $Site commit --quiet -m ("briefing: " + (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mmZ"))
 git -C $Site push --quiet
 if ($LASTEXITCODE -ne 0) { Write-Log "FAIL push to gh-pages"; exit 1 }
 Write-Log "published $SiteUrl"
+if ($ftpFailed) { exit 1 }
