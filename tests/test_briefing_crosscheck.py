@@ -133,3 +133,21 @@ def test_a_newer_reading_before_the_open_is_not_used(monkeypatch):
     monkeypatch.setattr(cc, "fetch_readings", lambda specs, problems=None: {"tencent:sh000001": _r(-0.16, "2026-11-20")})
     (got,) = sources.fetch_quotes([{"symbol": "000001.SS", "label": "Shanghai", "verify": "tencent:sh000001"}], problems=[])
     assert (got.pct_1d, got.provider, got.check) == (3.73, "Yahoo Finance", "single")
+
+
+def test_second_source_alone_is_not_used_before_its_market_opens(monkeypatch):
+    """Live 2026-11-30 09:27 SGT: CSI 300 (Tencent only) showed today's auction price beside Friday's closes."""
+    q = _yq(3.73, day="2026-11-27")
+    q.pre_open = True
+
+    def fake(row, as_of=None):
+        if row["symbol"] == "000300.SS":
+            raise ValueError("fewer than 2 daily bars")
+        return q
+
+    monkeypatch.setattr(sources, "_yahoo_quote", fake)
+    monkeypatch.setattr(cc, "fetch_readings", lambda specs, problems=None: {"tencent:sh000300": _r(-0.3, "2026-11-30")})
+    probs: list[str] = []
+    got = sources.fetch_quotes([{"symbol": "000001.SS", "label": "Shanghai"},
+                                {"symbol": "000300.SS", "label": "CSI 300", "verify": "tencent:sh000300"}], problems=probs)
+    assert [g.label for g in got] == ["Index X"] and probs == ["CSI 300: no figure before the market opens"]

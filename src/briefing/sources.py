@@ -299,14 +299,26 @@ def fetch_quotes(rows: list[dict], *, problems: list[str] | None = None,
     problems = problems if problems is not None else []
     readings = ({} if as_of is not None else
                 crosscheck.fetch_readings([r["verify"] for r in rows if r.get("verify")], problems))
-    out: list[Quote] = []
+    fetched: list[tuple[dict, Quote | Exception]] = []
     for row in rows:
-        reading = readings.get(row.get("verify", ""))
         try:
-            q = _yahoo_quote(row, as_of)
+            fetched.append((row, _yahoo_quote(row, as_of)))
         except Exception as exc:
+            fetched.append((row, exc))
+    # A table's rows share one time zone (config/briefing.yaml groups them by region). When its markets
+    # have not opened yet, the last real session is the newest one Yahoo shows for them.
+    waiting = [q.session_date for _, q in fetched if isinstance(q, Quote) and q.pre_open]
+    last_real = max(waiting) if waiting else None
+    out: list[Quote] = []
+    for row, q in fetched:
+        reading = readings.get(row.get("verify", ""))
+        if isinstance(q, Exception):
             if reading is None:
-                problems.append(f"price for {row['label']} unavailable ({type(exc).__name__})")
+                problems.append(f"price for {row['label']} unavailable ({type(q).__name__})")
+                continue
+            if last_real and reading.session_date > last_real:
+                # live 2026-11-30 09:27 SGT: Tencent's pre-open auction price for CSI 300, dated today
+                problems.append(f"{row['label']}: no figure before the market opens")
                 continue
             # Yahoo cannot serve this instrument (CSI 300, Hang Seng TECH): the second source stands alone
             out.append(Quote(symbol=row["symbol"], label=row["label"], note=row.get("note", ""),
