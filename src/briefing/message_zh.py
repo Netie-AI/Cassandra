@@ -92,21 +92,9 @@ def translate(headlines: list[str], call: Callable[[str], str] | None = None) ->
     if not headlines:
         return [], []
     if call is None:
-        key = os.getenv("GEMINI_API_KEY")
-        if not key:
-            return headlines, ["no GEMINI_API_KEY: headlines left in English"]
-        from src.report import _gemini_generate
-        models = [m.strip() for m in os.getenv("GEMINI_BRIEFING_MODELS", writer.DEFAULT_MODELS).split(",") if m.strip()]
-
-        def call(prompt: str) -> str:
-            last: Exception | None = None
-            for m in models:
-                try:
-                    return _gemini_generate(key, prompt, SYSTEM_ZH, model=m, max_tokens=1024,
-                                            temperature=0.2, json_mode=True, timeout=60)
-                except Exception as exc:          # never str(exc): the URL carries the key
-                    last = exc
-            raise RuntimeError(type(last).__name__ if last else "no model")
+        call = any_editor(SYSTEM_ZH)
+        if call is None:
+            return headlines, ["no AI editor key set: headlines left in English"]
     try:
         out = json.loads(writer._strip_fences(call(json.dumps(headlines, ensure_ascii=False))))
         if isinstance(out, dict):                 # {"headlines": [...]}: take the list inside
@@ -124,6 +112,25 @@ def translate(headlines: list[str], call: Callable[[str], str] | None = None) ->
             result.append(en)
             notes.append(f"kept English (numbers changed in translation): {en[:60]}")
     return result, notes
+
+
+def any_editor(system: str):
+    """A call that tries every configured editor in order (Gemini if its key is set, then the writers
+    in config/briefing.yaml whose keys are set, e.g. OpenVault on the box). None when none is set."""
+    editors = writer._editors(os.getenv("GEMINI_API_KEY", "").strip(),
+                              sources.load_config().get("writers") or [], system=system)
+    if not editors:
+        return None
+
+    def call(prompt: str) -> str:
+        errors = []
+        for label, fn in editors:
+            try:
+                return fn(prompt)
+            except Exception as exc:              # never str(exc): a URL may carry a key
+                errors.append(f"{label}: {type(exc).__name__}")
+        raise RuntimeError("; ".join(errors))
+    return call
 
 
 SYSTEM_ZH = """\
