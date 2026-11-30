@@ -311,6 +311,21 @@ def _has_http_row(text: str) -> bool:
     return False
 
 
+_CHECK_RUN = re.compile(r"(?i)^\s*(verify|audit|review)\b")
+
+
+def is_check_reply(text: str) -> bool:
+    """A verify, audit or review run posted into the same chat as the scouts (seen 2026-11-30).
+    Its tables quote prices or verdicts, not news, so it must never become story candidates.
+    Known by its run header ("Verify morning briefing market data ran on ...") or by tables
+    without a Publisher column."""
+    lines = text.strip().splitlines()
+    if lines and _CHECK_RUN.match(lines[0]):
+        return True
+    heads = [ln for ln in lines if ln.strip().startswith("|") and re.search(r"(?i)headline|instrument", ln)]
+    return bool(heads) and not any(re.search(r"(?i)publisher", h) for h in heads)
+
+
 def pick_response(texts: list[str], today: dt.date) -> tuple[str, str]:
     """Newest first, at most 8 non-empty model responses.
 
@@ -323,6 +338,8 @@ def pick_response(texts: list[str], today: dt.date) -> tuple[str, str]:
         return "none", ""
     stale = False
     for text in reversed(window):
+        if is_check_reply(text):
+            continue
         if not (_has_http_row(text) or _sources_checked(text)):
             continue
         if not response_date_ok(text, today):
@@ -496,8 +513,13 @@ def _open_action(page, title: str) -> None:
     if not _click_first(page, [re.compile(re.escape(title), re.I)]):
         raise FetchError(f"action not found on the Scheduled page: {title}")
     _guard(page)
-    # UNVERIFIED: some layouts show a list of runs and need an extra click on the latest one.
-    _click_first(page, [re.compile(r"^\s*latest\s*$", re.I)])
+    # Verified 2026-11-30: the task opens a detail panel whose "Go to chat" button leads to the chat
+    # the task posts into (for the briefing tasks, the "AI Briefing Automation Setup" chat).
+    go = _first_visible(page.get_by_role("button", name=re.compile(r"^\s*go to chat\s*$", re.I)))
+    if go is not None:
+        go.click()
+    else:                                          # older layout: a list of runs
+        _click_first(page, [re.compile(r"^\s*latest\s*$", re.I)])
     _guard(page)
 
 
@@ -507,10 +529,27 @@ def _back_to_list(page) -> None:
     _guard(page)
 
 
+def _first_visible(loc):
+    for i in range(loc.count()):
+        if loc.nth(i).is_visible():
+            return loc.nth(i)
+    return None
+
+
 def _open_scheduled(page) -> None:
     link = page.locator('a[href$="/scheduled"], a[href="scheduled"]')
-    if link.count():
-        link.first.click()
+    target = _first_visible(link)
+    if target is None and link.count():
+        # Collapsed sidebar: the Scheduled icon link is in the DOM but hidden. Open the menu first.
+        menu = _first_visible(page.get_by_role("button", name=re.compile(r"^\s*main menu\s*$", re.I)))
+        if menu is not None:
+            menu.click()
+            page.wait_for_timeout(600)
+            target = _first_visible(link)
+    if target is not None:
+        target.click()
+    elif link.count():
+        link.first.dispatch_event("click")         # same in-app link click, no page load
     elif not _click_first(page, [re.compile(r"^\s*scheduled\s*$", re.I)]):
         raise FetchError("scheduled control not found")
     page.wait_for_url(re.compile(r"/scheduled"), timeout=15000)
@@ -748,16 +787,26 @@ def _run_scheduled(page, titles: list[str], *, inbox, dry_run, probe, now, today
         return
     skipped = 0
     opened = 0
+    away = False
     for title in titles:
+        if away:                                   # back to the list before looking for the next title
+            _back_to_list(page)
+            away = False
         if not _title_visible(page, title):
             skipped += 1
             continue
-        if opened:
-            _back_to_list(page)
         _open_action(page, title)
+        away = True
         _guard(page, need_account=True)
         selector, texts = _wait_responses(page)
-        _finish_text(selector, texts, title, None, inbox=inbox, dry_run=dry_run, now=now, today=today)
+        try:
+            _finish_text(selector, texts, title, None, inbox=inbox, dry_run=dry_run, now=now, today=today)
+        except (NoneFound, Unparsed) as exc:
+            if mode == "scheduled":
+                raise
+            print(f"scheduled skipped: {title}: {type(exc).__name__}", file=sys.stderr)
+            skipped += 1
+            continue
         opened += 1
     if skipped:
         print(f"scheduled skipped: {skipped}")

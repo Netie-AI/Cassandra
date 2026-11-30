@@ -259,6 +259,24 @@ def test_inbox_drops_bad_links_and_duplicate_urls(tmp_path):
     assert any("duplicate" in n for n in notes) and any("no http(s) link" in n for n in notes)
 
 
+def test_inbox_drops_rows_from_blocked_sources(tmp_path):
+    doc = _scout()
+    base = {"topic": "Markets", "publisher": "X", "published": "27 Nov 2026 06:00 SGT", "sentence": "S."}
+    doc["rows"] = [
+        dict(base, headline="Wrap", link="https://www.kucoin.com/news/flash/sti-rises"),
+        dict(base, headline="PR", link="https://technode.global/prnasia/2026/11/27/launch"),
+        dict(base, headline="Report", link="https://technode.global/2026/11/27/real-story"),
+        dict(base, headline="Sub", link="https://news.kucoin.com/x"),
+    ]
+    _write(tmp_path / "2026-11-27-morning-scout.json", doc)
+    stories, notes, _, _ = gemini_inbox.read_inbox(
+        tmp_path, [], now=NOW, blocked_domains=["kucoin.com", "technode.global/prnasia"])
+    assert [s.title for s in stories] == ["Report"]
+    assert any("3 row(s) skipped, blocked source" in n for n in notes)
+    from src.briefing import sources as _sources
+    assert "kucoin.com" in _sources.load_config()["gemini_blocked_sources"]
+
+
 def test_check_files_set_held_and_do_not_become_stories(tmp_path):
     _write(tmp_path / "2026-11-27-market-check.json", {
         "action": "Market check", "fetched_at": "2026-11-27T07:55:00+08:00",
@@ -409,9 +427,15 @@ def test_needs_login_exits_3(monkeypatch, capsys):
     assert capsys.readouterr().err.strip() == "needs-login"
 
 
-def test_configured_actions_are_the_four_prompt_titles():
+def test_configured_actions_are_the_titles_gemini_shows_and_checks_are_recognised():
     titles = gf.load_actions(ROOT / "config" / "gemini_actions.yaml")
-    assert titles == ["Morning scout", "Market check", "Editor's check before posting", "Evening scout"]
+    assert titles == ["Scout morning AI briefing news", "Verify morning briefing market data",
+                      "Audit morning AI briefing stories", "Scout evening AI briefing news",
+                      "Review weekly AI briefing editions"]
+    from src.briefing import gemini_inbox
+    checks = [t for t in titles if gemini_inbox._is_check(t, gf.slugify(t))]
+    assert checks == ["Verify morning briefing market data", "Audit morning AI briefing stories"]
+    assert gemini_inbox._is_check("Market check", "2026-11-27-market-check.json")      # old names still count
 
 
 # ── spec ─────────────────────────────────────────────────────────────────────

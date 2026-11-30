@@ -72,7 +72,15 @@ Differences from the box runner:
 - It does not email subscribers. Pass `-Email` to add `--send`.
 - `-PublishOnly` republishes what is already in `reports\briefings` without fetching or building.
 
-The log is `reports\briefings\laptop-run.log`. `BRIEFING_SITE_DIR` and `SITE_URL` work as on the box.
+The log is `reports\briefings\laptop-run.log`. `BRIEFING_SITE_DIR` and `SITE_URL` work as on the box;
+the runner also reads `SITE_URL` from `.env`.
+
+Second home on a cPanel host (Spaceship Web Hosting, https://cassandra.netie.ai/): after building the
+site the runner calls `scripts/publish_ftp.py`, which uploads the changed files over FTP with TLS.
+Set `SITE_FTP_HOST`, `SITE_FTP_USER` and `SITE_FTP_PASSWORD` (optionally `SITE_FTP_DIR`,
+`SITE_FTP_PORT`) in `.env`; until then the step is skipped. Check the login with
+`python scripts/publish_ftp.py <site>\briefing --check`. GitHub Pages keeps publishing, and the
+dead-man still watches the GitHub Pages copy.
 
 ## Daily website (one link for phone and laptop)
 

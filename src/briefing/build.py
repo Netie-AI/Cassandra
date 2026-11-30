@@ -205,7 +205,8 @@ def build_edition(edition: str, *, now: dt.datetime | None = None, cfg: dict | N
     held, held_reason = False, ""
     if gemini_inbox.enabled():
         extra, inotes, held, held_reason = gemini_inbox.read_inbox(
-            gemini_inbox.inbox_dir(), stories, now=local, market_keywords=cfg.get("market_keywords"))
+            gemini_inbox.inbox_dir(), stories, now=local, market_keywords=cfg.get("market_keywords"),
+            blocked_domains=cfg.get("gemini_blocked_sources"))
         problems.extend(inotes)
         if extra:
             stories = extra + stories

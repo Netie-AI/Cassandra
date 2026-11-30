@@ -97,6 +97,11 @@ feeds:
   - {name: BBC News,              tier: 1, channel: markets, url: "https://feeds.bbci.co.uk/news/business/rss.xml"}
   - {name: The Guardian,          tier: 1, channel: markets, url: "https://www.theguardian.com/uk/business/rss"}
 
+# Gemini scout rows linking here are dropped (host, or host/path prefix). From Gemini's weekly review
+# of 2026-11-29: secondary market wraps and press-release wires, not reporting.
+gemini_blocked_sources: ["kucoin.com", "sttinfo.fi", "technode.global/prnasia", "prnewswire.com",
+                         "globenewswire.com", "businesswire.com", "einpresswire.com"]
+
 # whole-word matches, lowercase
 market_keywords: ["shares", "stocks", "stock market", "wall street", "nasdaq", "s&p", "dow", "index", "indices",
                   "federal reserve", "fed", "interest rate", "interest rates", "rate cut", "rate hike", "inflation",

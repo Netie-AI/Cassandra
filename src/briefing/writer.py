@@ -46,7 +46,7 @@ TAGS = ("Industry", "Policy", "Enterprise", "Research", "Consumer", "Earnings", 
 # The system prompt is built from named sections so each rule has one home, the run log can say
 # which version wrote an edition, and a change to one section is easy to review. Bump
 # PROMPT_VERSION whenever any section's wording changes; the edition JSON records it.
-PROMPT_VERSION = "2026-11-30.2"
+PROMPT_VERSION = "2026-11-30.3"
 
 _ROLE = """\
 ROLE
@@ -95,6 +95,8 @@ PICKING STORIES
   and prefer candidates that have a summary.
 - Include Singapore or Asia stories when they are significant (region "sg").
 - No more than 2 stories about the same company. Never pick two candidates about the same event.
+  Two announcements by one company on the same day about the same product line or deal are one
+  event: pick the one with the concrete detail (model, number, customer, date).
 - Skip developer tooling news, rumours, opinion columns, promotional announcements, celebrity
   and entertainment news. In the markets channel also skip rich lists, wealth rankings and
   succession or lifestyle reports: they do not explain a market session.

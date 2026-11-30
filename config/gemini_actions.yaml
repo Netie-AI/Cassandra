@@ -6,11 +6,14 @@ source: chat
 chats:
   - {title: "AI Briefing Automation Setup", label: briefing}
 
-# Titles of the four daily Gemini scheduled actions in docs/BRIEFING_GEMINI_PROMPTS.md.
-# Used only when GEMINI_SOURCE is scheduled or both. A title that is not on
-# /scheduled is skipped with a count, not an error, in mode both.
+# Titles of the Gemini scheduled actions (docs/BRIEFING_GEMINI_PROMPTS.md), as Gemini names them on
+# /scheduled (checked 2026-11-30). Used only when GEMINI_SOURCE is scheduled or both. Every one of
+# them posts into the chat above, so the chat source already sees their results; "both" re-reads
+# the same chat once per task. A title that is not on /scheduled, or has no result from today, is
+# skipped with a count, not an error, in mode both.
 actions:
-  - {title: "Morning scout"}
-  - {title: "Market check"}
-  - {title: "Editor's check before posting"}
-  - {title: "Evening scout"}
+  - {title: "Scout morning AI briefing news"}
+  - {title: "Verify morning briefing market data"}
+  - {title: "Audit morning AI briefing stories"}
+  - {title: "Scout evening AI briefing news"}
+  - {title: "Review weekly AI briefing editions"}
