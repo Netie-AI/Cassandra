@@ -26,18 +26,117 @@ python -m src.briefing --edition auto --send        # what the scheduler calls
 Preview the last build at `/briefing` on the local API, or open `reports/briefings/latest.html`.
 Schedule on Windows: `scripts/register-briefing-tasks.ps1` (calls `scripts/run-briefing.ps1`).
 
+On the box (no systemd unit), cron calls `scripts/run_daily_box.sh`. That script fetches the
+Gemini chat (scheduled actions only when `GEMINI_SOURCE` is `scheduled` or `both`), builds the
+edition, and pushes a `gh-pages` checkout as `cassandra-briefing`.
+It exits non-zero if the fetch fails, if a Gemini check held the edition, or if the editor fell
+back to wire copy. Exit 3 and exit 4 each print a one-line reason and stop before the build, so
+nothing is published. Suggested UTC crontab, which is 08:05 and 20:35 Singapore (inside the edition
+window, and after the 07:50 checks):
+
+```
+5 0 * * 1-5   /path/to/Cassandra/scripts/run_daily_box.sh
+35 12 * * 1-5 /path/to/Cassandra/scripts/run_daily_box.sh
+```
+
+`BRIEFING_SITE_DIR` may point at an existing `gh-pages` checkout. If it is unset, the script
+clones `https://github.com/Netie-AI/Cassandra.git` (branch `gh-pages`) next to the repo. Push
+uses credentials already on the box. The script does not mint tokens and does not print key values.
+
 ## Daily website (one link for phone and laptop)
 
-`.github/workflows/briefing.yml` builds each edition in the cloud (Mon to Fri, 07:35 and 20:35
-Singapore time) and publishes it to GitHub Pages at https://netie-ai.github.io/Cassandra/briefing/.
-The link never changes: readers bookmark it or use "Add to Home Screen" (Android and iPhone get a
-Cassandra app icon). Each run's summary shows the message to paste into the group chat; it is also
-at `.../briefing/message.txt`. Edition JSON files are kept in `briefing/data/` on `gh-pages`.
+The box publishes each edition to GitHub Pages at https://netie-ai.github.io/Cassandra/briefing/.
+`.github/workflows/briefing.yml` is manual only (`workflow_dispatch`). The old GitHub schedule
+was removed so a cloud run cannot race the box. The link never changes: readers bookmark it or
+use "Add to Home Screen" (Android and iPhone get a Cassandra app icon). Each run's summary shows
+the message to paste into the group chat; it is also at `.../briefing/message.txt`. Edition JSON
+files are kept in `briefing/data/` on `gh-pages`.
 
-One-time setup: merge into `master` (GitHub runs schedules only from the default branch), and add
-repository secrets `GEMINI_API_KEY` (required), `MISTRAL_API_KEY` and `CEREBRAS_API_KEY`. To run it
-by hand: Actions tab, "Daily AI Briefing", Run workflow. The page is public: it carries public
-news and links only. Build it locally with `python scripts/briefing_site.py OUT_DIR reports/briefings URL`.
+`GEMINI_API_KEY` is optional. A blank key skips Gemini and is not a failure. Optional cloud
+fallbacks are `MISTRAL_API_KEY` and `CEREBRAS_API_KEY`. The on-box editor is OpenVault
+(`OV_CASSANDRA_TOKEN`, `http://127.0.0.1:5000/v1/chat/completions`, model `claude-sonnet-5-5`),
+the first entry under `writers:` in `config/briefing.yaml`. To run the workflow by hand: Actions
+tab, "Daily AI Briefing", Run workflow. A held edition is not pushed. A manual cloud run that
+falls back to wire copy is still published after one retry, labelled on the page. The box runner
+does not publish wire copy. The page is public: it carries public news and links only. Build it
+locally with `python scripts/briefing_site.py OUT_DIR reports/briefings URL`.
+
+### Dead-man
+
+`.github/workflows/briefing-deadman.yml` runs every 6 hours (`0 */6 * * *`) and on demand.
+`scripts/briefing_deadman.py` fails the job when
+https://netie-ai.github.io/Cassandra/briefing/data is older than 26 hours on a Singapore weekday.
+Saturday and Sunday do not fail. GitHub Pages usually does not list that directory, so the script
+may learn file names from the GitHub contents API and then read the JSON from the pages URL.
+If that yields no timestamp it uses `briefing/latest.json` and says so. Monday before the morning
+edition can fail, because Friday's file is already older than 26 hours. That is the threshold
+as specified.
+
+### Gemini inbox (named chat by default)
+
+Founder decision 2026-11-27: the source is the Gemini chat named "AI Briefing Automation Setup".
+Named-chat mode is the default. Scheduled-task mode is optional.
+
+`scripts/gemini_fetch.py` attaches with Playwright over CDP (`GEMINI_CDP_URL`, default
+`http://127.0.0.1:9223`) to a Chrome that is already signed in. It reuses the open Gemini tab and
+does not call goto, reload, or new_page while that tab is on gemini.google.com. A fresh navigation
+from the box gets Google's unusual-traffic page. It moves by clicking sidebar links. It never types
+credentials, never types into the chat composer, never clicks send, and never edits a schedule.
+The only typing is the configured chat title, and only into Search chats, and only when that
+sidebar link is not already visible.
+
+`config/gemini_actions.yaml` sets `source: chat` and lists `chats:` (title plus a filename label).
+`actions:` remains the four scheduled titles from `docs/BRIEFING_GEMINI_PROMPTS.md`, used only when
+`GEMINI_SOURCE` is `scheduled` or `both`. That variable overrides the file. In mode `both`, a
+scheduled title that is not on the page is skipped with a count and is not an error.
+`--dry-run` prints row counts and writes nothing. `--probe` prints only structure: url path, which
+selector matched, response count, table-row count, and sidebar titles. It never prints a message body.
+`--probe` exits 0 when that page could be read (even with zero responses), 3 on needs-login, and 4
+when the chat title is not in the sidebar.
+
+Chat results land in `inbox/gemini/` as `<YYYY-MM-DD>-<label>.md` and `.json`. The json `action`
+is the chat title. Scheduled results keep `<YYYY-MM-DD>-<action>.md`. Each json has `closing` and
+`sha256`. The directory is gitignored.
+
+Exit codes from `scripts/gemini_fetch.py`:
+
+| Code | Meaning |
+|---|---|
+| 0 | ok |
+| 1 | other failure |
+| 2 | bad config |
+| 3 | needs-login, printed with `signin` or `interstitial` |
+| 4 | none-found: chat title not in the sidebar, no usable model response, or scheduled mode with no tasks |
+| 5 | unparsed: model responses exist, but none has an http(s) table row or a "Sources checked" line. Nothing is invented |
+
+`scripts/run_daily_box.sh` maps exit 3 and exit 4 to a one-line reason and stops before the briefing
+build. It does not publish on those codes. Any other non-zero fetch code stops the same way.
+
+The briefing reads that inbox only when `CASSANDRA_GEMINI_INBOX=1` (default off; the box script
+turns it on). Files not dated today in Asia/Singapore are ignored. Scout rows become tier-2
+stories (source = publisher, url = link, summary = sentence). Rows without an http(s) link, and
+rows whose URL is already in the feeds, are dropped. Text is stripped and capped before the
+editor sees it. A Market check or Editor's check file that says MISMATCH or HOLD sets
+`held` on the edition, prints it in the run summary, labels the page, and blocks publish.
+
+Unverified live (2026-11-27): the conversation DOM selectors (`model-response`, `user-query`,
+`[data-message-id]`, `role=article`, `[aria-live]`), the Search chats control, and the
+scheduled-run result page. A click on a chat link changed the URL, and the conversation had not
+rendered after 6 seconds. The `/scheduled` page that day had no tasks. Verified live that day:
+the sidebar Scheduled link (`href` `/scheduled`), chat links (`href` `/app/<id>`, text = title),
+the Google Account link when signed in. goto, reload, and a new tab hit the unusual-traffic
+page. Clicking a sidebar link in the already-open tab does not.
+
+### Daily Crash Risk Score on the same schedule
+
+The same workflow runs `python -m src.pipeline --history site/briefing/data/score_history.json`
+(continue-on-error, so the briefing still publishes when a data source is down). The runner starts
+with an empty SQLite file, so the history lives on `gh-pages` and grows by one row per run; it is
+also published at `.../briefing/score_history.json`. A fresh clone or container seeds the API from
+`store/seed/score_history.json` (written by the same command) so `/api/latest`, `/api/dashboard`
+and the home page charts show the last real run instead of a 404. Refresh the seed with
+`python -m src.pipeline --history store/seed/score_history.json`. Keyless runs have low coverage
+(about 25%: most factors sit at neutral defaults); the home page says so.
 
 ## Where the information comes from
 
@@ -48,7 +147,8 @@ news and links only. Build it locally with `python scripts/briefing_site.py OUT_
 | What to expect next | US data releases from the ForexFactory weekly calendar (US, high and medium impact, only those with a plain-English meaning in `config/briefing.yaml`), and results dates for a watchlist of big tech names from Nasdaq's public calendar | none |
 | Events | `config/events.yaml`, hand-curated with a source URL per event | none |
 | Jargon buster | `config/glossary.yaml`, hand-written definitions | none |
-| Rewrite into plain English | Gemini (`GEMINI_API_KEY`, models in `GEMINI_BRIEFING_MODELS`) | yes |
+| Rewrite into plain English | Gemini when `GEMINI_API_KEY` is set, else the first configured writer whose key is set. On the box that is OpenVault (`OV_CASSANDRA_TOKEN`) | optional |
+| Extra candidates | Gemini chat inbox in `inbox/gemini/`, only if `CASSANDRA_GEMINI_INBOX=1` | no (signed-in Chrome over CDP) |
 | Delivery | Resend or SMTP, same as the CRS digest | yes |
 
 ## How accuracy is enforced
@@ -103,10 +203,17 @@ Known limits (open, from two adversarial reviews on 2026-11-13):
 - The weekly change is "past five sessions", not the calendar week, and the weekly "week
   ahead" depends on the calendar source having rolled over by Sunday 09:00.
 - The AI keyword filter still lets through the odd non-AI "chip" story; the editor is the backstop.
-- Gemini's free tier rate-limits heavy use (many builds in an hour). Fallback editors are
-  configured under `writers:` in `config/briefing.yaml` (Mistral, Cerebras, OpenRouter) and are
-  unit-tested, but none has produced a live edition yet: Mistral returned an unusable reply on
-  the full prompt and then rate-limited, and the Cerebras key had no credit (2026-11-13).
+- Gemini's free tier rate-limits heavy use (many builds in an hour). A blank `GEMINI_API_KEY`
+  skips Gemini. Writers under `writers:` in `config/briefing.yaml` then run in order: OpenVault
+  on the box, then Mistral, Cerebras, OpenRouter. OpenVault is retried once without JSON mode
+  when that endpoint rejects `response_format` or a large `max_tokens`. The fact check is the
+  same for every editor. Mistral and Cerebras are unit-tested and have not produced a live
+  edition: Mistral returned an unusable reply on the full prompt and then rate-limited, and the
+  Cerebras key had no credit (2026-11-13).
+- `config/xinliaoxin_spec.yaml` is an empty template (`items: []`, fields `id`, `text`,
+  `check_type`). `src/briefing/spec_check.py` can ask the OpenVault Opus route
+  (`claude-opus-5-5` on the same local endpoint) for PASS or FAIL per item. No spec text is
+  filled in. Nothing calls it from the daily run.
 - CSI 300 and Hang Seng TECH (Tencent only) are always marked as closed, so a run during Asian
   trading hours uses past tense for those two rows. The scheduled 07:30 and 20:30 runs are outside
   those hours.

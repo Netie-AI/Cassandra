@@ -44,6 +44,8 @@ header.mast p { font: 400 12px var(--mono); color: var(--muted); text-transform:
 .meta { font: 400 12px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .06em; padding-top: 4px; }
 .hook { font: 500 clamp(19px, 5vw, 22px)/1.4 var(--serif); text-wrap: pretty; background: var(--panel); padding: 12px 14px; }
 .hook b { display: block; font: 600 12px var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+.held { margin: 0; padding: 10px 12px; border: 1px solid var(--down); font: 600 15px/1.45 var(--sans); }
+.held b { font: 700 12px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--down); }
 .ed > .cols, .main, .side { display: flex; flex-direction: column; gap: 6px; min-width: 0; }   /* phone: AI channel, then markets */
 .sec { scroll-margin-top: calc(var(--bar) + env(safe-area-inset-top, 0px)); min-width: 0; }
 .band { scroll-margin-top: calc(var(--bar) + env(safe-area-inset-top, 0px)); margin-top: 22px; padding: 10px 14px; background: var(--ink); color: var(--bg); font: 700 13px var(--mono); letter-spacing: .14em; text-transform: uppercase; }
@@ -59,6 +61,15 @@ h2 { font: 700 13px var(--mono); text-transform: uppercase; letter-spacing: .1em
 .sec > .take { margin-top: 16px; }
 .stories .story + .story { padding-top: 18px; border-top: 1px solid var(--rule); }
 .kick { font: 600 12px var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--sg); }
+.thumb { line-height: 0; }
+.thumb .art { display: block; width: 100%; height: auto; border: 1px solid var(--rule); border-radius: 4px; }
+.story.top .thumb .art { aspect-ratio: 3 / 1; margin-bottom: 4px; }
+.sbody { display: block; }
+.stories .sbody { display: grid; grid-template-columns: 1fr 76px; gap: 0 14px; align-items: start; }
+.stories .sbody .thumb { grid-column: 2; grid-row: 1; padding-top: 10px; }
+.stories .sbody > div:last-child { grid-column: 1; grid-row: 1; }
+.stories .sbody .art { width: 76px; height: 76px; }
+@media (min-width: 980px) { .stories .sbody { grid-template-columns: 1fr 96px; } .stories .sbody .art { width: 96px; height: 96px; } }
 .why b, .take b { display: block; font: 600 12px var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
 .src { font-size: 14px; color: var(--muted); padding: 12px 0; align-self: flex-start; }
 
