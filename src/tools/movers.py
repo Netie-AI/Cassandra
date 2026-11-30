@@ -14,6 +14,14 @@ _LOG = logging.getLogger(__name__)
 _BASE = "https://finnhub.io/api/v1"
 _WATCHLIST = ("LEU", "NOW", "BABA", "MU", "TSM")
 _SKIP_SYMBOLS = frozenset({"SPACEX", "SPACE"})
+MARKET_STATUS_LABELS = {
+    "live": {"label": "LIVE", "color": "var(--c-ok)"},
+    "closed": {"label": "CLOSED", "color": "var(--c-muted)"},
+    "post_market": {"label": "POST-MKT", "color": "var(--c-warn)"},
+    "pre_market": {"label": "PRE-MKT", "color": "var(--c-warn)"},
+    "historical": {"label": "HIST", "color": "var(--c-muted)"},
+    "unverified": {"label": "UNVERIF", "color": "var(--c-danger)"},
+}
 
 
 def _get(path: str, params: dict | None = None) -> dict | list | None:
@@ -67,6 +75,63 @@ def _quote(symbol: str) -> MoverRead | None:
     )
 
 
+def _yf_quote(symbol: str) -> dict | None:
+    try:
+        from .yfinance_client import fetch_quotes
+
+        row = fetch_quotes([symbol.upper()]).get(symbol.upper())
+        if not row:
+            return None
+        return {
+            "price": float(str(row.get("px", "")).replace(",", "")),
+            "pct_change": float(row.get("pct") or 0.0),
+            "source": f"yfinance:{symbol.upper()}",
+        }
+    except Exception:
+        return None
+
+
+def _market_status() -> str:
+    open_status = nyse_is_open()
+    if open_status is None:
+        return "historical"
+    return "live" if open_status else "closed"
+
+
+def verified_quote(symbol: str) -> dict | None:
+    f = _quote(symbol)
+    yf = _yf_quote(symbol)
+    if not f and not yf:
+        return None
+    market_status = _market_status()
+    now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+    if f and yf and yf.get("price"):
+        f_price = float(f.price or 0)
+        y_price = float(yf["price"])
+        if y_price > 0 and abs(f_price - y_price) / y_price > 0.05:
+            return {
+                "symbol": symbol.upper(),
+                "price": f"{y_price:,.2f}",
+                "pct_change": round(float(yf.get("pct_change") or 0.0), 2),
+                "source": "yfinance(verified)",
+                "as_of": now,
+                "market_status": "unverified",
+                "market_status_label": MARKET_STATUS_LABELS["unverified"]["label"],
+            }
+    src = f.source if f else str(yf.get("source"))
+    px = float(f.price) if f and f.price is not None else float(yf.get("price") or 0.0)
+    pct = float(f.pct_change) if f and f.pct_change is not None else float(yf.get("pct_change") or 0.0)
+    return {
+        "symbol": symbol.upper(),
+        "price": f"{px:,.2f}",
+        "pct_change": round(pct, 2),
+        "source": src,
+        "as_of": now,
+        "market_status": market_status,
+        "market_status_label": MARKET_STATUS_LABELS[market_status]["label"],
+    }
+
+
 def fetch_watchlist_movers(*, symbols: tuple[str, ...] = _WATCHLIST) -> list[MoverRead]:
     """
     Pull live quotes for the desk watchlist.
@@ -85,9 +150,16 @@ def fetch_watchlist_movers(*, symbols: tuple[str, ...] = _WATCHLIST) -> list[Mov
         if sym.upper() in _SKIP_SYMBOLS:
             _LOG.info("Skipping non-listed symbol %s", sym)
             continue
-        row = _quote(sym)
-        if row:
-            out.append(row)
+        v = verified_quote(sym)
+        if v:
+            out.append(
+                MoverRead(
+                    symbol=v["symbol"],
+                    price=float(str(v["price"]).replace(",", "")),
+                    pct_change=float(v.get("pct_change") or 0.0),
+                    source=v.get("source") or "finnhub",
+                )
+            )
     out.sort(key=lambda m: abs(m.pct_change or 0.0), reverse=True)
     return out
 

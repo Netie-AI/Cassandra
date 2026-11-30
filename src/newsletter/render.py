@@ -96,6 +96,10 @@ def render_edition_html(
         "https://x.com/intent/tweet?text="
         + quote(f"Cassandra CRS {crs_val} · {phase_label} @netie_ai https://crash.netie.ai")
     )
+    share_linkedin = (
+        "https://www.linkedin.com/sharing/share-offsite/?url="
+        + quote("https://crash.netie.ai/newspaper-report")
+    )
     depth = newsletter_depth(tier)
     return tpl.format(
         date=asof,
@@ -106,6 +110,7 @@ def render_edition_html(
         body_excerpt=_tier_body(asof, lang, normalize_tier(tier)),
         share_whatsapp=f"https://wa.me/?text={share_text}",
         share_x=share_x,
+        share_linkedin=share_linkedin,
         unsub_token=unsub_token,
         tier_label=depth,
     )

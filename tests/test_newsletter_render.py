@@ -19,6 +19,8 @@ def test_render_edition_html_includes_share_and_unsub():
         unsub_token="abc123",
     )
     assert "WhatsApp" in html
+    assert "LinkedIn" in html
+    assert "Sponsor slot vacant" in html
     assert "abc123" in html
     assert "42" in html
 

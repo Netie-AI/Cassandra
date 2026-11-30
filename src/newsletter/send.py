@@ -16,6 +16,7 @@ from typing import Any, Iterator
 
 import httpx
 
+from src.tools._env import load_env
 from src.entitlement import effective_tier, newsletter_depth, normalize_tier
 
 from .render import preview_tier_bodies, render_edition_html, render_edition_text
@@ -41,6 +42,7 @@ CRON_COMMENT = """
 
 
 def is_configured() -> bool:
+    load_env()
     return bool(os.getenv("RESEND_API_KEY") or os.getenv("SMTP_HOST"))
 
 

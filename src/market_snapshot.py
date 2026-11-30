@@ -50,14 +50,25 @@ def top_movers(tf: str = "1D", sector: str = "tech,semis", limit: int = 10) -> d
     tf = tf.upper() if tf.upper() in _TF_MAP else "1D"
     limit = max(1, min(limit, 20))
     try:
-        from src.tools.movers import fetch_watchlist_movers
+        from src.tools.movers import MARKET_STATUS_LABELS, fetch_watchlist_movers, verified_quote
 
         live = fetch_watchlist_movers()
         if live:
-            rows = [
-                {"sym": m.symbol, "pct": round(m.pct_change or 0.0, 2), "px": m.price, "source": m.source}
-                for m in live[:limit]
-            ]
+            rows = []
+            for m in live[:limit]:
+                q = verified_quote(m.symbol) or {}
+                status = q.get("market_status") or "historical"
+                rows.append(
+                    {
+                        "sym": m.symbol,
+                        "pct": round(m.pct_change or 0.0, 2),
+                        "px": q.get("price") or m.price,
+                        "source": q.get("source") or m.source,
+                        "asof": q.get("as_of"),
+                        "market_status": status,
+                        "market_status_label": q.get("market_status_label") or MARKET_STATUS_LABELS[status]["label"],
+                    }
+                )
             return {"tf": tf, "sector": sector, "scale": _SCALE[tf], "movers": rows, "live": True}
     except Exception:
         pass

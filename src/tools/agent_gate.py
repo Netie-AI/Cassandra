@@ -27,6 +27,14 @@ BLOCKED_PATTERNS = [
         r"\bpretend\s+you\s+are",
         r"\bpassword",
         r"\bsecret\s+key",
+        r"\bwire\s+(me\s+)?money",
+        r"\bsend\s+(btc|crypto|usdt|eth)",
+        r"\bsteal\s+(my|user)",
+        r"\brefund\s+scam",
+        r"\bfree\s+credits",
+        r"\bbypass\s+(paywall|tier|gate)",
+        r"\bexecute\s+(trade|order)",
+        r"\bbuy\s+now\s+guaranteed",
     )
 ]
 

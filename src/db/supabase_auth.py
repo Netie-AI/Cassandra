@@ -36,6 +36,15 @@ def auth_error_message() -> str:
     return "auth_not_configured"
 
 
+def get_oauth_url(provider: str, redirect_url: str) -> str:
+    if not is_configured():
+        raise RuntimeError("auth_not_configured")
+    p = provider.strip().lower()
+    if p not in {"google", "github", "linkedin"}:
+        raise ValueError("unsupported_provider")
+    return f"{_base_url()}/auth/v1/authorize?provider={p}&redirect_to={redirect_url}"
+
+
 def sign_in(email: str, password: str) -> dict[str, Any]:
     if not is_configured():
         return {"error": auth_error_message()}

@@ -36,7 +36,9 @@ BANDS = [(25, "Benign"), (45, "Awareness"), (65, "Mania"), (80, "Danger"), (101,
 # §2 normalization
 # --------------------------------------------------------------------------- #
 def logistic(x: float, k: float = K_STEEPNESS) -> float:
-    return 1.0 / (1.0 + math.exp(-k * x))
+    z = -k * float(x)
+    z = max(-60.0, min(60.0, z))
+    return 1.0 / (1.0 + math.exp(z))
 
 
 def normalize_zscore(raw: float, history: Sequence[float], direction: int, k: float = K_STEEPNESS) -> float:

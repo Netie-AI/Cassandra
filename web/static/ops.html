@@ -4,11 +4,16 @@
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <title>Cassandra Ops</title>
+  <link rel="icon" href="/static/img/favicon.svg" type="image/svg+xml"/>
+  <link rel="icon" href="/static/img/favicon-32.png" type="image/png" sizes="32x32"/>
+  <link rel="apple-touch-icon" href="/static/img/apple-touch-icon.png"/>
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
   <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet"/>
   <link rel="stylesheet" href="/static/tokens.css"/>
   <link rel="stylesheet" href="/static/styles.css"/>
+  <script src="/static/components/nav.js" defer></script>
+  <script src="/static/components/auth-overlay.js" defer></script>
   <style>
     body.ops-page { margin: 0; min-height: 100vh; background: var(--color-background-secondary); color: var(--color-text-primary); font-family: var(--font-sans); }
     .ops-wrap { max-width: 1100px; margin: 0 auto; padding: var(--space-lg); }
@@ -38,10 +43,10 @@
     .newsletter-block p { margin: 0 0 var(--space-sm); font-size: 13px; color: var(--color-text-secondary); }
     .ops-error { color: var(--color-danger); font-size: 13px; margin-top: var(--space-sm); min-height: 1.2em; }
     .ops-home { font-size: 12px; color: var(--color-text-secondary); text-decoration: none; display: inline-block; margin-bottom: var(--space-md); }
+    .archive-controls { display: flex; flex-wrap: wrap; gap: var(--space-sm); margin-bottom: var(--space-md); align-items: center; }
+    .archive-controls input, .archive-controls select { font-family: var(--font-sans); font-size: 13px; padding: 6px 8px; border: 0.5px solid var(--color-border-secondary); border-radius: var(--radius-sm); }
+    .archive-md { font-family: var(--font-mono); font-size: 12px; line-height: 1.55; white-space: pre-wrap; max-height: 420px; overflow: auto; background: var(--color-background-secondary); padding: var(--space-md); border-radius: var(--radius-sm); }
   </style>
-  <link rel="icon" href="/static/img/favicon.svg" type="image/svg+xml"/>
-  <link rel="icon" href="/static/img/favicon-32.png" type="image/png" sizes="32x32"/>
-  <link rel="apple-touch-icon" href="/static/img/apple-touch-icon.png"/>
 </head>
 <body class="ops-page">
   <div class="ops-wrap">
@@ -63,7 +68,24 @@
         <p class="detail-empty">Select a run to review CRS, analog match, and newsletter status.</p>
       </main>
     </div>
+    <section class="ops-panel" style="margin-top: var(--space-lg);">
+      <h2>Report archive</h2>
+      <div class="archive-controls">
+        <input type="date" id="archive-date" aria-label="Report date"/>
+        <select id="archive-edition" aria-label="Edition">
+          <option value="morning">Morning (06:00 MYT)</option>
+          <option value="evening">Evening (18:00 MYT)</option>
+        </select>
+        <select id="archive-file" aria-label="Language file" disabled>
+          <option value="">Select file…</option>
+        </select>
+        <button type="button" class="ops-btn secondary" id="btn-archive-load">Load</button>
+      </div>
+      <pre class="archive-md" id="archive-md">Pick a date and edition to view local markdown reports.</pre>
+    </section>
   </div>
+  <script src="/static/config.js"></script>
+  <script src="/static/common.js"></script>
   <script>
     (function () {
       var selectedRunId = null;
@@ -272,6 +294,55 @@
       btnSendTop.addEventListener("click", function () {
         confirmOpsAction("send newsletter", sendNewsletter);
       });
+
+      var archiveDate = document.getElementById("archive-date");
+      var archiveEdition = document.getElementById("archive-edition");
+      var archiveFile = document.getElementById("archive-file");
+      var archiveMd = document.getElementById("archive-md");
+      var btnArchiveLoad = document.getElementById("btn-archive-load");
+      if (archiveDate) {
+        archiveDate.value = new Date().toISOString().slice(0, 10);
+      }
+
+      function listArchiveFiles(extraHeaders) {
+        if (!archiveDate || !archiveEdition) return Promise.resolve();
+        var q = "?date=" + encodeURIComponent(archiveDate.value) + "&edition=" + encodeURIComponent(archiveEdition.value);
+        return fetch("/api/ops/reports" + q, { headers: headers(extraHeaders) })
+          .then(function (r) { if (!r.ok) throw new Error("Could not list reports"); return r.json(); })
+          .then(function (data) {
+            var files = data.files || [];
+            archiveFile.innerHTML = files.length
+              ? files.map(function (f) { return '<option value="' + f + '">' + f + '</option>'; }).join("")
+              : '<option value="">No files for this slot</option>';
+            archiveFile.disabled = !files.length;
+          })
+          .catch(function (e) { showError(e.message); });
+      }
+
+      function loadArchiveFile(extraHeaders) {
+        var name = archiveFile && archiveFile.value;
+        if (!name) return Promise.resolve();
+        return fetch("/api/ops/reports/" + encodeURIComponent(name), { headers: headers(extraHeaders) })
+          .then(function (r) { if (!r.ok) throw new Error("Report not found"); return r.json(); })
+          .then(function (data) {
+            archiveMd.textContent = data.markdown || "";
+          })
+          .catch(function (e) { showError(e.message); });
+      }
+
+      if (btnArchiveLoad) {
+        btnArchiveLoad.addEventListener("click", function () {
+          confirmOpsAction("load report archive", function (h) {
+            return listArchiveFiles(h).then(function () { return loadArchiveFile(h); });
+          });
+        });
+      }
+      if (archiveEdition) {
+        archiveEdition.addEventListener("change", function () {
+          confirmOpsAction("refresh archive list", listArchiveFiles);
+        });
+      }
+
       loadRuns();
     })();
   </script>
