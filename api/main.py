@@ -148,7 +148,7 @@ KNOWN_STOCK_DEMOS = frozenset({"NOW", "MU"})
 
 
 def _score_for_tier_asof(tier: str, asof: str | None) -> dict | None:
-    from src.store import latest_score, score_by_offset_days, score_on_or_before
+    from src.store import latest_score, score_delayed_by_days, score_on_or_before
 
     if not asof:
         return resolve_score_dict(tier)
@@ -156,7 +156,7 @@ def _score_for_tier_asof(tier: str, asof: str | None) -> dict | None:
     if is_paid(tier):
         return score_on_or_before(asof) or latest_score()
 
-    delayed = score_by_offset_days(FREE_DELAY_DAYS) or latest_score()
+    delayed = score_delayed_by_days(FREE_DELAY_DAYS) or latest_score()
     if not delayed:
         return None
     delayed_asof = delayed.get("asof")

@@ -46,6 +46,13 @@ def test_self_check_lists_every_stock_phrase_the_checker_rejects():
         assert phrase in listed, phrase                      # ... and the model is told so
 
 
+def test_self_check_names_every_cause_phrase_the_checker_rejects():
+    listed = writer._SELF_CHECK.lower()
+    for phrase in ("because of", "due to", "thanks to", "caused by", "driven by", "as a result of", "after the"):
+        assert writer.check_free_text(f"Markets rose {phrase} the news.", {"up"}), phrase
+        assert f'"{phrase}"' in listed, phrase
+
+
 CANDIDATE = ("Acme to build S$2 billion data centre in Jurong "
              "Acme said on Tuesday it will build a S$2 billion data centre in Jurong, its largest in Asia.")
 

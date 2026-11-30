@@ -46,7 +46,7 @@ TAGS = ("Industry", "Policy", "Enterprise", "Research", "Consumer", "Earnings", 
 # The system prompt is built from named sections so each rule has one home, the run log can say
 # which version wrote an edition, and a change to one section is easy to review. Bump
 # PROMPT_VERSION whenever any section's wording changes; the edition JSON records it.
-PROMPT_VERSION = "2026-11-30.1"
+PROMPT_VERSION = "2026-11-30.2"
 
 _ROLE = """\
 ROLE
@@ -96,7 +96,8 @@ PICKING STORIES
 - Include Singapore or Asia stories when they are significant (region "sg").
 - No more than 2 stories about the same company. Never pick two candidates about the same event.
 - Skip developer tooling news, rumours, opinion columns, promotional announcements, celebrity
-  and entertainment news.
+  and entertainment news. In the markets channel also skip rich lists, wealth rankings and
+  succession or lifestyle reports: they do not explain a market session.
 - PRIORITY TOPICS. A candidate with a non-empty "priority" is on a topic the readers asked for:
   China technology progress, frontier AI and what comes next (self-improving systems, new
   reasoning models, research breakthroughs), the hardware and power shortage, and AI in defence.
@@ -194,10 +195,13 @@ SELF-CHECK before you answer (the software runs these same tests; fix any line t
 4. No quotation marks unless the exact words are in the candidate.
 5. what is empty for a candidate with no summary.
 6. hook and subject: each clause is backed by one single story.
-7. big_picture, market_take, outlook: no digits, no cause for a market move, no advice, no "will".
-8. None of: underscores, highlights, showcases, pivotal, crucial, robust, seamless, delve,
+7. big_picture, market_take, outlook: no digits, no advice, no "will". market_take states moves
+   side by side and never links a move to a reason: none of "because of", "due to", "thanks to",
+   "caused by", "driven by", "as a result of", "after the".
+8. British spelling everywhere: organisation, specialised, centre, programme, stabilise.
+9. None of: underscores, highlights, showcases, pivotal, crucial, robust, seamless, delve,
    notably, furthermore, moreover, "marks a significant", "in a move that", "not just X but Y".
-9. Every id you use is a candidate id, used once."""
+10. Every id you use is a candidate id, used once."""
 
 # Order matters: who you are, what you get, what you return, how to choose, how to write,
 # the fixed layout, one example, the hard rules, and finally the checklist read last.

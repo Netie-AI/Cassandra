@@ -117,6 +117,8 @@ def translate(headlines: list[str], call: Callable[[str], str] | None = None) ->
 def any_editor(system: str):
     """A call that tries every configured editor in order (Gemini if its key is set, then the writers
     in config/briefing.yaml whose keys are set, e.g. OpenVault on the box). None when none is set."""
+    from src.tools._env import load_env
+    load_env()          # scripts/briefing_site.py calls this without loading .env first (laptop runs)
     editors = writer._editors(writer.gemini_key(),
                               sources.load_config().get("writers") or [], system=system)
     if not editors:

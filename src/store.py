@@ -163,6 +163,13 @@ def score_by_offset_days(days: int) -> dict | None:
     return d
 
 
+def score_delayed_by_days(days: int, *, today: date | None = None) -> dict | None:
+    """Newest score at least `days` calendar days old: the free tier's delay.
+    (score_by_offset_days counts rows, so with gaps in the history it reached months back.)"""
+    today = today or datetime.now(timezone.utc).date()
+    return score_on_or_before((today - timedelta(days=max(0, days))).isoformat())
+
+
 def score_on_or_before(asof: str) -> dict | None:
     """Latest score on or before YYYY-MM-DD."""
     with _conn() as c:
