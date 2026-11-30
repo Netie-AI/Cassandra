@@ -1,0 +1,117 @@
+# Daily AI Briefing on this Windows laptop: Gemini inbox -> build -> gate -> publish to GitHub Pages.
+# The Windows twin of scripts/run_daily_box.sh. Task Scheduler calls it (register-laptop-tasks.ps1).
+#
+#   powershell -NoProfile -ExecutionPolicy Bypass -File scripts\run-daily-laptop.ps1
+#   ... -PublishOnly        publish what is already in reports\briefings (no fetch, no build)
+#   ... -Email              also email confirmed subscribers (off by default)
+#   ... -RequireGemini      stop, like the box, when the Gemini fetch fails (default: publish the
+#                           API-key edition without the Gemini inbox and log a warning)
+#
+# Gemini: scripts/gemini_fetch.py attaches to Cassandra's own Chrome (profile
+# %LOCALAPPDATA%\cassandra-chrome, debugging on 127.0.0.1:9223, signed in once by hand). This
+# script starts that Chrome if it is not running. It never types a password and never prints a key.
+#
+# BRIEFING_SITE_DIR: a gh-pages checkout (default ..\Cassandra-site, cloned when missing).
+# SITE_URL: the public address readers open (default the GitHub Pages URL).
+param([switch]$PublishOnly, [switch]$Email, [switch]$RequireGemini, [string]$Edition = "auto")
+
+# Continue, not Stop: Windows PowerShell 5 turns any stderr line from python or git into a
+# terminating error under Stop. Every step below checks its exit code instead.
+$ErrorActionPreference = "Continue"
+$Root = Split-Path $PSScriptRoot -Parent
+Set-Location $Root
+$Py = Join-Path $Root ".venv\Scripts\python.exe"
+$Site = if ($env:BRIEFING_SITE_DIR) { $env:BRIEFING_SITE_DIR } else { Join-Path (Split-Path $Root -Parent) "Cassandra-site" }
+$SiteUrl = if ($env:SITE_URL) { $env:SITE_URL } else { "https://netie-ai.github.io/Cassandra/briefing/" }
+$Log = Join-Path $Root "reports\briefings\laptop-run.log"
+$env:PYTHONIOENCODING = "utf-8"
+New-Item -ItemType Directory -Force (Split-Path $Log) | Out-Null
+
+function Write-Log([string]$msg) {
+    $line = "{0} {1}" -f (Get-Date -Format "yyyy-MM-dd HH:mm:ss"), $msg
+    Write-Host $line
+    Add-Content -Path $Log -Value $line -Encoding utf8
+}
+
+function Invoke-Py([string[]]$PyArgs) {
+    # Runs python, sends its output to the log, returns the exit code.
+    $out = & $Py @PyArgs 2>&1
+    $code = $LASTEXITCODE
+    foreach ($l in $out) { Write-Log ("  " + ($l | Out-String).TrimEnd()) }
+    return $code
+}
+
+function Start-GeminiChrome {
+    $up = $false
+    try { Invoke-RestMethod "http://127.0.0.1:9223/json/version" -TimeoutSec 3 | Out-Null; $up = $true } catch {}
+    if ($up) { return }
+    $chrome = @("$env:ProgramFiles\Google\Chrome\Application\chrome.exe",
+                "${env:ProgramFiles(x86)}\Google\Chrome\Application\chrome.exe",
+                "$env:LOCALAPPDATA\Google\Chrome\Application\chrome.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
+    if (-not $chrome) { Write-Log "WARN Chrome not found; Gemini inbox skipped"; return }
+    $profileDir = Join-Path $env:LOCALAPPDATA "cassandra-chrome"
+    Start-Process -FilePath $chrome -WindowStyle Minimized -ArgumentList @(
+        "--remote-debugging-port=9223", "--remote-debugging-address=127.0.0.1",
+        "--user-data-dir=`"$profileDir`"", "--no-first-run", "https://gemini.google.com/app")
+    Start-Sleep -Seconds 12      # let the Gemini tab render before the fetch attaches
+}
+
+Write-Log "=== run start (edition=$Edition publishOnly=$PublishOnly email=$Email)"
+
+if (-not $PublishOnly) {
+    # 1. Gemini inbox (scheduled results / named chat), read from the signed-in Chrome
+    Start-GeminiChrome
+    $rc = Invoke-Py @("scripts\gemini_fetch.py")
+    if ($rc -eq 0) {
+        $env:CASSANDRA_GEMINI_INBOX = "1"
+        Write-Log "gemini inbox: ok"
+    } else {
+        $why = switch ($rc) { 3 { "needs-login (sign in again in the Cassandra Chrome window)" } 4 { "none-found (chat or scheduled results missing)" } 5 { "unparsed (no table rows)" } default { "exit $rc" } }
+        if ($RequireGemini) { Write-Log "FAIL gemini fetch: $why"; exit $rc }
+        $env:CASSANDRA_GEMINI_INBOX = "0"
+        Write-Log "WARN gemini fetch: $why; building from feeds and API editors only"
+    }
+
+    # 2. Build the due edition (exits quietly when nothing is due)
+    $buildArgs = @("-m", "src.briefing", "--edition", $Edition)
+    if ($Email) { $buildArgs += "--send" }
+    $rc = Invoke-Py $buildArgs
+    if ($rc -ne 0) { Write-Log "FAIL build exited $rc"; exit $rc }
+
+    # 3. Gate: only this run's edition, never a held one, never raw wire copy
+    $decision = & $Py -m src.briefing.gate 2>&1
+    $rc = $LASTEXITCODE
+    Write-Log "gate: $decision"
+    if ($rc -ne 0) { Write-Log "FAIL gate blocked publish"; exit $rc }
+    if ("$decision" -match "nothing due") { Write-Log "nothing due, not publishing"; exit 0 }
+}
+
+# 4. Publish to the gh-pages checkout
+if (-not (Test-Path (Join-Path $Site ".git"))) {
+    Write-Log "cloning gh-pages into $Site"
+    git clone --quiet --branch gh-pages --single-branch https://github.com/Netie-AI/Cassandra.git $Site
+}
+$branch = git -C $Site rev-parse --abbrev-ref HEAD
+if ($branch -ne "gh-pages") { Write-Log "FAIL site checkout is on $branch, expected gh-pages"; exit 1 }
+git -C $Site pull --quiet --ff-only
+$data = Join-Path $Site "briefing\data"
+New-Item -ItemType Directory -Force $data | Out-Null
+Get-ChildItem (Join-Path $Root "reports\briefings") -Filter "????-??-??-*.json" | Copy-Item -Destination $data -Force
+
+$sg = [System.TimeZoneInfo]::ConvertTimeBySystemTimeZoneId([DateTime]::UtcNow, "Singapore Standard Time")
+if ($sg.DayOfWeek -eq "Friday" -and $sg.Hour -ge 18) {
+    $rc = Invoke-Py @("-m", "src.briefing.comic", $data, (Join-Path $Site "briefing"))
+    if ($rc -ne 0) { Write-Log "WARN weekly comic failed, edition continues" }
+}
+$rc = Invoke-Py @("scripts\briefing_site.py", (Join-Path $Site "briefing"), $data, $SiteUrl)
+if ($rc -ne 0) { Write-Log "FAIL site build exited $rc"; exit $rc }
+
+git -C $Site config user.name "cassandra-briefing"
+git -C $Site config user.email "cassandra-briefing@users.noreply.github.com"
+git -C $Site add briefing
+git -C $Site diff --cached --quiet
+if ($LASTEXITCODE -eq 0) { Write-Log "nothing new to publish"; exit 0 }
+git -C $Site commit --quiet -m ("briefing: " + (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mmZ"))
+git -C $Site push --quiet
+if ($LASTEXITCODE -ne 0) { Write-Log "FAIL push to gh-pages"; exit 1 }
+Write-Log "published $SiteUrl"

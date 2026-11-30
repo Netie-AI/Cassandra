@@ -25,9 +25,11 @@ names:
 # Table titles by block key.
 blocks: {china: 大中华区, singapore: 新加坡, apac: 亚太, us: 美股, futures: 美股期货}
 
-# Teaser questions, picked by date so the same day always gets the same line.
-ask_up: ["真的王者归来了？", "反弹能持续吗？", "AI 行情又回来了？", "这波上涨靠得住吗？"]
-ask_down: ["AI 泡沫要破了吗？", "恐慌到底了吗？", "这是回调还是转势？", "市场在担心什么？"]
+# Teaser endings, picked by date so the same day always gets the same line. The teaser names the
+# biggest move in the tables, so these only say where it ranks: no question, no cause, no forecast
+# (owner, 2026-11-30: a question such as "AI 行情又回来了？" hinted at a cause the figures do not show).
+ask_up: ["涨幅居表内之首", "为表内最大单日涨幅", "领涨表内各主要市场", "全表涨幅最大"]
+ask_down: ["跌幅居表内之首", "为表内最大单日跌幅", "领跌表内各主要市场", "全表跌幅最大"]
 
 # 一天一个AI小知识: one per weekday, in rotation. Practical use in ordinary business work.
 tips:

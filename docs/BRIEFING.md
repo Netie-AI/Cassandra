@@ -24,7 +24,10 @@ python -m src.briefing --edition auto --send        # what the scheduler calls
 ```
 
 Preview the last build at `/briefing` on the local API, or open `reports/briefings/latest.html`.
-Schedule on Windows: `scripts/register-briefing-tasks.ps1` (calls `scripts/run-briefing.ps1`).
+Schedule on Windows: `scripts/register-laptop-tasks.ps1` (see "Windows laptop" below). The
+older `scripts/register-briefing-tasks.ps1` (calls `scripts/run-briefing.ps1`) emails and posts to
+WeLink but does not publish the website, and needs an elevated PowerShell. Register one or the
+other, not both.
 
 Step-by-step setup on your own machine: `docs/RUN_ON_YOUR_COMPUTER.md`.
 
@@ -45,9 +48,35 @@ window, and after the 07:50 checks):
 clones `https://github.com/Netie-AI/Cassandra.git` (branch `gh-pages`) next to the repo. Push
 uses credentials already on the box. The script does not mint tokens and does not print key values.
 
+### Windows laptop
+
+`scripts/run-daily-laptop.ps1` is the Windows twin of `run_daily_box.sh`: Gemini inbox, build, gate,
+publish to `gh-pages`. Register it once, as the signed-in user (no admin needed):
+
+```
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\register-laptop-tasks.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\register-laptop-tasks.ps1 -Remove
+```
+
+That creates "Cassandra Briefing Morning" (Mon to Fri 08:05), "Evening" (Mon to Fri 20:35) and
+"Weekly" (Sun 09:05), local time. Each wakes the laptop, runs on battery, starts late if the laptop
+was off, and stops after 30 minutes. It runs only while you are signed in to Windows, because it
+needs the Cassandra Chrome window.
+
+Differences from the box runner:
+
+- The runner starts Cassandra's own Chrome (profile `%LOCALAPPDATA%\cassandra-chrome`, debugging on
+  `127.0.0.1:9223`) when it is not running. Sign in to Google in that window once by hand.
+- A failed Gemini fetch logs a warning and the edition is built from the feeds and API editors
+  only. Pass `-RequireGemini` to stop instead, as the box does.
+- It does not email subscribers. Pass `-Email` to add `--send`.
+- `-PublishOnly` republishes what is already in `reports\briefings` without fetching or building.
+
+The log is `reports\briefings\laptop-run.log`. `BRIEFING_SITE_DIR` and `SITE_URL` work as on the box.
+
 ## Daily website (one link for phone and laptop)
 
-The box publishes each edition to GitHub Pages at https://netie-ai.github.io/Cassandra/briefing/.
+The box (or the Windows laptop) publishes each edition to GitHub Pages at https://netie-ai.github.io/Cassandra/briefing/.
 `.github/workflows/briefing.yml` is manual only (`workflow_dispatch`). The old GitHub schedule
 was removed so a cloud run cannot race the box. The link never changes: readers bookmark it or
 use "Add to Home Screen" (Android and iPhone get a Cassandra app icon). Each run's summary shows
