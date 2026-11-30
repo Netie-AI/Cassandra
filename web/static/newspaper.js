@@ -129,6 +129,7 @@
         const phaseEl = document.querySelector('[data-i18n="phase_val"]');
         if (phaseEl) phaseEl.textContent = String(d.phase).replaceAll("_", " ");
       }
+      updatePhaseRuler(d);
       if (d.coverage !== undefined) {
         const pct = (d.coverage * 100).toFixed(0);
         document.querySelectorAll(".caveat").forEach((el) => {
@@ -183,7 +184,7 @@
     if (!nav) return;
     const locked = document.querySelector(".locked-wrap");
     const priceEl = document.querySelector(".meta-right");
-    const labels = { free: "Free", report: "Report · $4.99", briefing: "Pro · $9.99", agent: "API · $49.99" };
+    const labels = { free: "Free", report: "Report · $4.99", briefing: "Pro · $9.99", agent: "VIP · $49.99" };
     nav.querySelectorAll("[data-tier]").forEach((btn) => {
       btn.addEventListener("click", () => {
         nav.querySelectorAll("[data-tier]").forEach((b) => b.classList.toggle("on", b === btn));
@@ -192,6 +193,36 @@
         if (priceEl) priceEl.textContent = labels[tier] || "Free";
       });
     });
+  }
+
+  function updatePhaseRuler(score) {
+    const map = {
+      stable: 10,
+      complacent: 30,
+      aware: 50,
+      mania: 70,
+      danger: 90,
+    };
+    let state = "aware";
+    const phase = String(score.phase || "").toLowerCase();
+    if (phase.includes("accumulation") || phase.includes("markup")) state = "stable";
+    else if (phase.includes("secondary")) state = "complacent";
+    else if (phase.includes("distribution") || phase.includes("undetermined")) state = "aware";
+    else if (phase.includes("upthrust") || phase.includes("climax")) state = "mania";
+    else if (phase.includes("markdown")) state = "danger";
+
+    document.querySelectorAll(".phase-seg").forEach((seg) => {
+      seg.classList.toggle("active", seg.dataset.state === state);
+    });
+    const anchor = document.getElementById("phase-ruler-anchor");
+    if (anchor) anchor.style.left = `${map[state] || 50}%`;
+    const phaseName = document.getElementById("phase-name");
+    if (phaseName) phaseName.textContent = "Distribution Range";
+    const conf = document.getElementById("phase-conf-label");
+    if (conf) {
+      const pct = score.phase_confidence != null ? Math.round(Number(score.phase_confidence) * 100) : 55;
+      conf.textContent = `${pct}% conf`;
+    }
   }
 
   window.handleSubscribe = handleSubscribe;

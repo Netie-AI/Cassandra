@@ -13,7 +13,7 @@ _TIER_LABELS = {
     "free": "Free",
     "report": "Report · $4.99",
     "briefing": "Pro Desk · $9.99",
-    "agent": "API · $49.99",
+    "agent": "VIP · $49.99",
 }
 
 
@@ -32,6 +32,15 @@ def _service_headers() -> dict[str, str]:
 
 def auth_error_message() -> str:
     return "auth_not_configured"
+
+
+def get_oauth_url(provider: str, redirect_url: str) -> str:
+    if not is_configured():
+        raise RuntimeError("auth_not_configured")
+    p = provider.strip().lower()
+    if p not in {"google", "github", "linkedin"}:
+        raise ValueError("unsupported_provider")
+    return f"{_base_url()}/auth/v1/authorize?provider={p}&redirect_to={redirect_url}"
 
 
 def sign_in(email: str, password: str) -> dict[str, Any]:

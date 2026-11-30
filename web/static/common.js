@@ -286,6 +286,21 @@ window.CassandraCommon = (function () {
 
   const SESSION_KEY = "cassandra-session";
   const JWT_KEY = "cassandra_jwt";
+  const TIER_DISPLAY = {
+    free: "Free",
+    report: "Report · $4.99",
+    briefing: "Pro · $9.99",
+    pro: "Pro · $9.99",
+    agent: "VIP · $49.99",
+    vip: "VIP · $49.99",
+    api: "VIP · $49.99",
+    master: "Master",
+  };
+
+  function displayTier(tier, fallback) {
+    const key = String(tier || "").toLowerCase();
+    return TIER_DISPLAY[key] || fallback || "Free";
+  }
 
   function getJwt() {
     try {
@@ -326,7 +341,7 @@ window.CassandraCommon = (function () {
         setSession({
           name: name,
           email: data.email,
-          tier: data.tier_label || data.tier || "Free",
+          tier: displayTier(data.tier || data.tier_label, data.tier_label),
           tierId: data.tier || "free",
           initials: name.slice(0, 2).toUpperCase(),
         });
@@ -415,12 +430,24 @@ window.CassandraCommon = (function () {
   function renderAccountMenu() {
     const menu = document.getElementById("acct-menu");
     const btn = document.getElementById("acct-btn");
-    if (!menu || !btn) return;
+    const navAccount = document.getElementById("nav-account-area");
 
     const session = getSession();
     const loggedIn = Boolean(session?.name);
 
-    btn.classList.toggle("acct-active", loggedIn);
+    if (btn) btn.classList.toggle("acct-active", loggedIn);
+    if (navAccount) {
+      navAccount.innerHTML = loggedIn
+        ? `<button type="button" class="nav-account-btn" data-nav-action="account">${session.name} · ${displayTier(session.tier, "Free")}</button>`
+        : '<button type="button" class="nav-account-btn" data-nav-action="signin">Sign in</button>';
+      navAccount.querySelector("[data-nav-action]")?.addEventListener("click", () => {
+        if (loggedIn) window.location.href = "/pricing";
+        else if (typeof window.openAuthOverlay === "function") window.openAuthOverlay("login");
+        else window.location.href = "/login";
+      });
+    }
+
+    if (!menu || !btn) return;
 
     if (loggedIn) {
       menu.innerHTML = `
@@ -433,7 +460,7 @@ window.CassandraCommon = (function () {
           <div class="acct-avatar">${(session.initials || session.name.slice(0, 2)).toUpperCase()}</div>
           <div class="acct-user-meta">
             <div class="acct-user-name">${session.name}</div>
-            <div class="acct-user-tier">${session.tier || "Pro Desk · $9.99"}</div>
+            <div class="acct-user-tier">${displayTier(session.tier, "Free")}</div>
           </div>
         </div>`;
     } else {
@@ -448,10 +475,15 @@ window.CassandraCommon = (function () {
         const action = el.getAttribute("data-acct-action");
         menu.hidden = true;
         btn.setAttribute("aria-expanded", "false");
-        if (action === "signin") window.location.href = "/login.html";
-        else if (action === "signup") window.location.href = "/signup.html";
+        if (action === "signin") {
+          if (typeof window.openAuthOverlay === "function") window.openAuthOverlay("login");
+          else window.location.href = "/login";
+        } else if (action === "signup") {
+          if (typeof window.openAuthOverlay === "function") window.openAuthOverlay("signup");
+          else window.location.href = "/signup";
+        }
         else if (action === "contact") openContactFlow();
-        else if (action === "agents") window.location.href = "/stocks/NOW";
+        else if (action === "agents") window.location.href = "/agents";
         else if (action === "watchlist") window.location.href = "/#watchlist";
         else if (action === "settings") window.location.href = "/subscribe?settings=1";
         else if (action === "signout") signOut();
@@ -486,6 +518,16 @@ window.CassandraCommon = (function () {
     });
   }
 
+  (function consumeOAuthHash() {
+    const hash = String(window.location.hash || "");
+    if (!hash.includes("access_token=")) return;
+    const params = new URLSearchParams(hash.replace(/^#/, ""));
+    const token = params.get("access_token");
+    if (!token) return;
+    try { sessionStorage.setItem(JWT_KEY, token); } catch (_) { /* ignore */ }
+    history.replaceState({}, "", window.location.pathname + window.location.search);
+  })();
+
   return {
     DASH_I18N,
     detectLang,
@@ -512,6 +554,7 @@ window.CassandraCommon = (function () {
     initLangCycle,
     initThemeToggle,
     updateThemeIcon,
+    renderAccountMenu,
     paymentMethodHtml,
     buildClientDiagnostics,
     sendContact,

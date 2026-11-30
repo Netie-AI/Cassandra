@@ -58,6 +58,10 @@ def render_edition_html(
         "https://x.com/intent/tweet?text="
         + quote(f"Cassandra CRS {crs_val} · {phase_label} @netie_ai https://crash.netie.ai")
     )
+    share_linkedin = (
+        "https://www.linkedin.com/sharing/share-offsite/?url="
+        + quote("https://crash.netie.ai/newspaper-report")
+    )
     return tpl.format(
         date=asof,
         crs=crs_val,
@@ -67,6 +71,7 @@ def render_edition_html(
         body_excerpt=body_excerpt(asof, lang),
         share_whatsapp=f"https://wa.me/?text={share_text}",
         share_x=share_x,
+        share_linkedin=share_linkedin,
         unsub_token=unsub_token,
     )
 

@@ -37,13 +37,13 @@ const TIERS = [
   },
   {
     id: "agent",
-    key: "api",
-    name: "API",
+    key: "vip",
+    name: "VIP",
     price: "$49.99",
     period: " /mo",
-    trial: "7 days free · new subscribers",
-    features: ["All in Pro", "JSON API · 3× daily", "Webhook alerts", "Custom baskets", "Institutional data feed"],
-    cta: "Start free trial",
+    trial: "No trial. Full access on subscribe",
+    features: ["All in Pro", "Build AI agents", "Data-fed agent chat", "JSON API · 2× daily", "Institutional data feed"],
+    cta: "Subscribe",
     rec: false,
   },
 ];
@@ -68,7 +68,7 @@ const I18N_PRICING = {
       free: { name: "Free", cta: null, trial: "Always" },
       report: { name: "Report", cta: "Start free trial", trial: "7 days free · new subscribers" },
       briefing: { name: "Pro Desk", cta: "Start free trial", trial: "7 days free · new subscribers" },
-      agent: { name: "API", cta: "Start free trial", trial: "7 days free · new subscribers" },
+      agent: { name: "VIP", cta: "Subscribe", trial: "No trial. Full access on subscribe" },
     },
     compare_rows: [
       "Live score (today)", "Newspaper edition", "API / JSON access",
@@ -86,7 +86,7 @@ const I18N_PRICING = {
       free: { name: "免费版", cta: null, trial: "永久免费" },
       report: { name: "报告版", cta: "开始免费试用", trial: "7天免费试用 · 新订阅者" },
       briefing: { name: "专业桌面版", cta: "开始免费试用", trial: "7天免费试用 · 新订阅者" },
-      agent: { name: "API接入", cta: "开始免费试用", trial: "7天免费试用 · 新订阅者" },
+      agent: { name: "VIP接入", cta: "订阅", trial: "无试用，订阅即享完整权限" },
     },
     compare_rows: [
       "实时评分（今日）", "报纸版面", "API / JSON接入",
@@ -104,7 +104,7 @@ const I18N_PRICING = {
       free: { name: "Percuma", cta: null, trial: "Sentiasa" },
       report: { name: "Edisi Laporan", cta: "Mulakan percubaan percuma", trial: "7 hari percuma · pelanggan baharu" },
       briefing: { name: "Meja Pro", cta: "Mulakan percubaan percuma", trial: "7 hari percuma · pelanggan baharu" },
-      agent: { name: "Akses API", cta: "Mulakan percubaan percuma", trial: "7 hari percuma · pelanggan baharu" },
+      agent: { name: "VIP", cta: "Langgan", trial: "Tiada percubaan. Akses penuh selepas langgan" },
     },
     compare_rows: [
       "Skor langsung (hari ini)", "Edisi akhbar", "Akses API / JSON",
@@ -239,6 +239,9 @@ async function init() {
     if (saved && I18N_PRICING[saved]) currentLang = saved;
   } catch (_) { /* ignore */ }
   CassandraCommon.initLangCycle((lang) => setLang(lang));
+  window.addEventListener("cassandra:lang", (ev) => {
+    if (ev?.detail?.lang) setLang(ev.detail.lang);
+  });
   setLang(currentLang);
   const payNote = document.getElementById("pay-note");
   if (payNote && CassandraCommon.paymentMethodHtml) {

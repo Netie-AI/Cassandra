@@ -28,70 +28,17 @@
 <body class="home-page auth-page">
   <div class="auth-card">
     <a href="/" class="auth-logo">Cassandra</a>
-    <h1>Start your free trial</h1>
-    <p class="auth-lead">7-day trial on first paid subscription. Cancel anytime before renewal.</p>
-    <form id="signup-form" novalidate>
-      <div class="auth-field">
-        <label for="email">Email</label>
-        <input id="email" name="email" type="email" autocomplete="email" required/>
-      </div>
-      <div class="auth-field">
-        <label for="password">Password</label>
-        <input id="password" name="password" type="password" autocomplete="new-password" required minlength="8"/>
-      </div>
-      <div class="auth-field">
-        <label for="confirm">Confirm password</label>
-        <input id="confirm" name="confirm" type="password" autocomplete="new-password" required minlength="8"/>
-      </div>
-      <p id="signup-error" class="auth-error" role="alert" aria-live="polite"></p>
-      <button type="submit" class="auth-btn" id="signup-submit">Create account</button>
-    </form>
-    <p class="auth-footer">Already have an account? <a href="/login.html">Sign in →</a></p>
+    <h1>Create account</h1>
+    <p class="auth-lead">Use the secure overlay with email or OAuth.</p>
+    <button class="auth-btn" type="button" onclick="openAuthOverlay('signup')">Open create account</button>
+    <p class="auth-footer">Have an account? <a href="/login">Sign in</a></p>
   </div>
+  <script src="/static/config.js"></script>
+  <script src="/static/common.js"></script>
+  <script src="/static/components/nav.js"></script>
+  <script src="/static/components/auth-overlay.js"></script>
   <script>
-    (function () {
-      var form = document.getElementById("signup-form");
-      var errEl = document.getElementById("signup-error");
-      var btn = document.getElementById("signup-submit");
-      form.addEventListener("submit", function (e) {
-        e.preventDefault();
-        errEl.textContent = "";
-        var pw = document.getElementById("password").value;
-        var confirm = document.getElementById("confirm").value;
-        if (pw !== confirm) {
-          errEl.textContent = "Passwords do not match.";
-          return;
-        }
-        btn.disabled = true;
-        fetch("/api/auth/signup", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            email: document.getElementById("email").value.trim(),
-            password: pw
-          })
-        })
-          .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); })
-          .then(function (res) {
-            if (res.data.access_token) {
-              sessionStorage.setItem("cassandra_jwt", res.data.access_token);
-              window.location.href = "/";
-              return;
-            }
-            if (res.ok && !res.data.error) {
-              window.location.href = "/login.html?registered=1";
-              return;
-            }
-            errEl.textContent = res.data.error === "auth_not_configured"
-              ? "Account creation is not configured yet. Try again after setup."
-              : (res.data.message || res.data.error || "Could not create account.");
-          })
-          .catch(function () {
-            errEl.textContent = "Could not reach the server. Try again in a moment.";
-          })
-          .finally(function () { btn.disabled = false; });
-      });
-    })();
+    setTimeout(function () { if (window.openAuthOverlay) window.openAuthOverlay("signup"); }, 120);
   </script>
 </body>
 </html>

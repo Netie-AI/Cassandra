@@ -10,12 +10,15 @@ from typing import Any, Iterator
 
 import httpx
 
+from src.tools._env import load_env
+
 from .render import render_edition_html, render_edition_text
 
 _BATCH_SIZE = 100
 
 
 def is_configured() -> bool:
+    load_env()
     return bool(os.getenv("RESEND_API_KEY") or os.getenv("SMTP_HOST"))
 
 
@@ -47,6 +50,7 @@ def dispatch_digest(*, dry_run: bool = False) -> dict[str, Any]:
     Uses Resend /emails/batch (100 per call) when RESEND_API_KEY is set.
     """
     from src.store import latest_score, list_digest_recipients, log_newsletter_send, mark_digest_sent
+    from src.orchestrator import get_edition
 
     recipients = list_digest_recipients()
     score = latest_score() or {}
@@ -55,11 +59,13 @@ def dispatch_digest(*, dry_run: bool = False) -> dict[str, Any]:
     asof = score.get("asof") or "unknown"
     phase = score.get("phase")
     phase_conf = score.get("phase_confidence")
-    subject = (
-        f"Cassandra daily - CRS {crs:.0f} ({band}) - {asof}"
-        if crs is not None
-        else f"Cassandra daily - {asof}"
-    )
+    edition = get_edition()
+    if edition == "morning":
+        label = "Morning Brief"
+    else:
+        label = "Evening Watch"
+    crs_part = f"CRS {crs:.0f}" if crs is not None else "CRS n/a"
+    subject = f"Cassandra · {label} · {crs_part} · {asof}"
 
     if dry_run:
         return {

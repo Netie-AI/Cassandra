@@ -46,8 +46,19 @@ def get_watchlist(user_id: str = "local") -> dict:
         tickers = list(DEFAULT_TICKERS)
     live: dict[str, dict] = {}
     try:
-        from .tools.yfinance_client import fetch_quotes
-        live = fetch_quotes(tickers)
+        from .tools.movers import verified_quote
+
+        for t in tickers:
+            q = verified_quote(t)
+            if q:
+                live[t.upper()] = {
+                    "px": q.get("price"),
+                    "pct": q.get("pct_change"),
+                    "source": q.get("source"),
+                    "asof": q.get("as_of"),
+                    "market_status": q.get("market_status"),
+                    "market_status_label": q.get("market_status_label"),
+                }
     except Exception:
         live = {}
 
@@ -60,6 +71,9 @@ def get_watchlist(user_id: str = "local") -> dict:
             row["source"] = q["source"]
         if q.get("asof"):
             row["asof"] = q["asof"]
+        if q.get("market_status"):
+            row["market_status"] = q["market_status"]
+            row["market_status_label"] = q.get("market_status_label", str(q["market_status"]).upper())
         rows.append(row)
     return {
         "user_id": uid,

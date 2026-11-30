@@ -11,7 +11,7 @@ const ANALOG_UI = {
     nextMonth: "Next month",
     tabRep: "Report · $4.99",
     tabPro: "Pro · $9.99",
-    tabApi: "API · $49.99",
+    tabApi: "VIP · $49.99",
   },
   zh: {
     section: "历史类比解析",
@@ -24,7 +24,7 @@ const ANALOG_UI = {
     nextMonth: "次月",
     tabRep: "报告版 · $4.99",
     tabPro: "专业版 · $9.99",
-    tabApi: "API · $49.99",
+    tabApi: "VIP · $49.99",
   },
   ms: {
     section: "Penyelesaian analog",
@@ -37,7 +37,7 @@ const ANALOG_UI = {
     nextMonth: "Bulan seterusnya",
     tabRep: "Laporan · $4.99",
     tabPro: "Pro · $9.99",
-    tabApi: "API · $49.99",
+    tabApi: "VIP · $49.99",
   },
 };
 

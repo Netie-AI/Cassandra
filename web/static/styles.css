@@ -1785,10 +1785,26 @@ body.desk-page {
   border: 0.5px solid var(--color-border-secondary);
 }
 
+.feat-card-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+  padding-left: 2px;
+}
+
+.feat-icon {
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+  display: block;
+}
+
 .feat-card-title {
   font-size: 12px;
   font-weight: 500;
-  margin-bottom: 6px;
+  margin-bottom: 0;
 }
 
 .feat-card-body {
@@ -1864,4 +1880,264 @@ body.desk-page {
 @media (max-width: 720px) {
   .feat-grid { grid-template-columns: 1fr; }
   .home-signin { max-width: none; width: 100%; order: 3; }
+}
+
+.cassandra-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 2px solid var(--color-text-primary);
+  padding: 0 16px;
+  min-height: 44px;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  position: sticky;
+  top: 0;
+  background: var(--color-background-primary);
+  z-index: 100;
+}
+
+.nav-left,
+.nav-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.nav-brand {
+  font-family: var(--font-serif);
+  font-size: 17px;
+  font-weight: 700;
+  margin-right: 8px;
+}
+
+.nav-link {
+  text-decoration: none;
+  color: var(--color-text-primary);
+  padding: 0 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  line-height: 40px;
+  white-space: nowrap;
+}
+
+.nav-link.active {
+  border-bottom: 2px solid var(--color-text-primary);
+}
+
+.nav-demo-badge {
+  font-size: 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  border: 1px solid var(--color-border-secondary);
+  padding: 1px 4px;
+  margin-left: 4px;
+  color: var(--color-text-secondary);
+}
+
+.theme-toggle,
+.lang-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 11px;
+  color: var(--color-text-secondary);
+  font-family: var(--font-sans);
+}
+
+.lang-btn.active {
+  color: var(--color-text-primary);
+  font-weight: 600;
+  border-bottom: 1px solid var(--color-text-primary);
+}
+
+.nav-account {
+  min-width: 140px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.nav-account-btn {
+  background: none;
+  border: 0.5px solid var(--color-border-secondary);
+  color: var(--color-text-primary);
+  font-size: 11px;
+  padding: 4px 9px;
+  cursor: pointer;
+}
+
+.auth-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  background: rgba(10, 10, 10, 0.65);
+  backdrop-filter: blur(16px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.glass-card {
+  width: min(420px, 92vw);
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 8px;
+  padding: 22px;
+  position: relative;
+}
+
+.glass-close {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  border: none;
+  background: none;
+  color: #fff;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.glass-brand {
+  font-family: var(--font-serif);
+  font-size: 14px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #fff;
+}
+
+.glass-title {
+  margin-top: 8px;
+  margin-bottom: 14px;
+  font-family: var(--font-serif);
+  font-size: 26px;
+  color: #fff;
+}
+
+.oauth-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 8px;
+}
+
+.oauth-btn,
+.glass-submit {
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  padding: 9px;
+  cursor: pointer;
+  font-family: var(--font-sans);
+  font-size: 12px;
+}
+
+.glass-divider {
+  margin: 14px 0 10px;
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 11px;
+}
+
+.glass-input {
+  width: 100%;
+  margin-bottom: 8px;
+  padding: 9px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: rgba(0, 0, 0, 0.2);
+  color: #fff;
+}
+
+.glass-msg {
+  min-height: 20px;
+  margin-top: 8px;
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 12px;
+}
+
+.glass-toggle {
+  margin-top: 8px;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.glass-toggle a { color: #fff; }
+
+.price-label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 56px;
+  padding: 2px 6px;
+  border: 1px solid var(--color-border-secondary);
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-left: 6px;
+}
+
+.price-label[data-status="live"] { color: #15803d; }
+.price-label[data-status="closed"] { color: var(--color-text-secondary); }
+.price-label[data-status="post_market"],
+.price-label[data-status="pre_market"] { color: #92400e; }
+.price-label[data-status="historical"] { color: var(--color-text-secondary); }
+.price-label[data-status="unverified"] { color: #b91c1c; }
+
+.price-asof {
+  font-size: 10px;
+  color: var(--color-text-secondary);
+  margin-left: 6px;
+}
+
+.edition-cta {
+  display: inline-block;
+  border: 1px solid var(--color-text-primary);
+  padding: 6px 14px;
+  font-family: var(--font-sans);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-text-primary);
+  text-decoration: none;
+}
+
+.edition-cta:hover {
+  background: var(--color-text-primary);
+  color: var(--color-background-primary);
+}
+
+.agents-page {
+  margin-top: 18px;
+  border-top: 0.5px solid var(--color-border-secondary);
+  padding-top: 12px;
+}
+
+.page-dateline {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-text-secondary);
+}
+
+.agents-headline {
+  margin: 8px 0;
+  font-family: var(--font-serif);
+  font-size: 34px;
+  font-weight: 600;
+}
+
+.agents-sub {
+  font-size: 12px;
+  color: var(--color-text-secondary);
+  line-height: 1.6;
+  margin-bottom: 12px;
+}
+
+.agents-coming {
+  margin-top: 14px;
+  border-top: 0.5px solid var(--color-border-secondary);
+  padding-top: 10px;
+}
+
+.coming-item {
+  font-size: 11px;
+  padding: 6px 0;
+  border-bottom: 0.5px solid var(--color-border-tertiary);
 }

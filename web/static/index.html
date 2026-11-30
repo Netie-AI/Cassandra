@@ -12,39 +12,12 @@
   <link rel="stylesheet" href="/static/tokens.css"/>
   <link rel="stylesheet" href="/static/styles.css"/>
   <link rel="stylesheet" href="/static/docs.css"/>
+  <script src="/static/components/nav.js" defer></script>
+  <script src="/static/components/auth-overlay.js" defer></script>
 </head>
 <body class="home-page">
   <div class="home-wrap">
-
     <header class="home-header home-header-v3">
-      <div class="home-header-top">
-        <div class="home-header-brand">
-          <a href="/" class="home-logo cp">Cassandra</a>
-          <nav class="home-header-nav" aria-label="Primary">
-            <a href="/">Home</a>
-            <a href="/newspaper-report">Newspaper</a>
-            <a href="/pricing">Plans</a>
-          </nav>
-        </div>
-        <div class="home-toolbar" role="toolbar">
-          <button type="button" id="lang-cycle-btn" class="icon-btn lang-cycle-btn" aria-label="Language">
-            <i class="ti ti-language" aria-hidden="true"></i>
-            <span class="cm lang-cycle-lbl" id="lang-cycle-lbl">EN</span>
-            <span class="icon-tip">Language</span>
-          </button>
-          <button type="button" id="theme-toggle" class="icon-btn" aria-label="Toggle theme">
-            <i class="ti ti-moon" aria-hidden="true"></i>
-            <span class="icon-tip">Theme</span>
-          </button>
-          <div class="acct-wrap">
-            <button type="button" id="acct-btn" class="icon-btn" aria-label="Account menu" aria-expanded="false" aria-haspopup="true">
-              <i class="ti ti-user" aria-hidden="true"></i>
-              <span class="icon-tip">Account</span>
-            </button>
-            <div id="acct-menu" class="acct-menu" hidden role="menu"></div>
-          </div>
-        </div>
-      </div>
       <div class="home-header-meta">
         <span id="h-ed">Late City Edition</span>
         <span id="cdate" class="home-date-inline"></span>
@@ -87,7 +60,7 @@
         <div id="bp1" class="home-body"></div>
         <div id="bp2" class="home-body c-mt-sm"></div>
         <div class="home-read-row">
-          <a href="/newspaper-report" id="read-l" class="home-link"></a>
+          <a href="/newspaper-report" id="read-l" class="edition-cta"></a>
           <a href="/newspaper-report" id="ed-btn" class="home-ed-btn"></a>
         </div>
       </main>
@@ -126,7 +99,7 @@
       <div class="analog-tabs">
         <button type="button" class="analog-tab on" id="analog-tab-rep">Report · $4.99</button>
         <button type="button" class="analog-tab" id="analog-tab-pro">Pro · $9.99</button>
-        <button type="button" class="analog-tab" id="analog-tab-api">API · $49.99</button>
+        <button type="button" class="analog-tab" id="analog-tab-api">VIP · $49.99</button>
       </div>
       <div class="analog-cap" id="analog-cap"></div>
       <div id="analog-list"></div>
@@ -137,16 +110,6 @@
       <span id="f-pub">Cassandra Research Desk · crash.netie.ai</span>
       <span id="f-disc">For decision support only. Not financial advice.</span>
     </div>
-
-    <nav class="nav home-nav-links">
-      <a href="/newspaper-report">Newspaper</a>
-      <a href="/pricing">Plans</a>
-      <a href="/stocks/MU">MU demo</a>
-      <a href="/stocks/NOW">NOW demo</a>
-      <a href="/docs/api">API docs</a>
-      <a href="/docs/institutional">Institutional feed</a>
-      <a href="/docs/methodology">Methodology</a>
-    </nav>
 
     <button id="runBtn" type="button" class="desk-run">Run cycle</button>
   </div>

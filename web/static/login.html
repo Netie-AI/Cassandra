@@ -29,77 +29,17 @@
 <body class="home-page auth-page">
   <div class="auth-card">
     <a href="/" class="auth-logo">Cassandra</a>
-    <div id="registered-banner" class="auth-banner" hidden>Check your inbox to confirm your account.</div>
-    <h1>Sign in to Cassandra</h1>
-    <p class="auth-lead">Research desk access. Decision support only - we never trade for you.</p>
-    <form id="login-form" novalidate>
-      <div class="auth-field">
-        <label for="email">Email</label>
-        <input id="email" name="email" type="email" autocomplete="email" required/>
-      </div>
-      <div class="auth-field">
-        <label for="password">Password</label>
-        <input id="password" name="password" type="password" autocomplete="current-password" required minlength="8"/>
-      </div>
-      <p id="login-error" class="auth-error" role="alert" aria-live="polite"></p>
-      <button type="submit" class="auth-btn" id="login-submit">Sign in</button>
-    </form>
-    <p class="auth-footer">New? <a href="/signup.html">Start free →</a></p>
+    <h1>Sign in</h1>
+    <p class="auth-lead">Use the secure overlay with email or OAuth.</p>
+    <button class="auth-btn" type="button" onclick="openAuthOverlay('login')">Open sign in</button>
+    <p class="auth-footer">New? <a href="/signup">Create account</a></p>
   </div>
+  <script src="/static/config.js"></script>
+  <script src="/static/common.js"></script>
+  <script src="/static/components/nav.js"></script>
+  <script src="/static/components/auth-overlay.js"></script>
   <script>
-    (function () {
-      var params = new URLSearchParams(window.location.search);
-      if (params.get("registered") === "1") {
-        document.getElementById("registered-banner").hidden = false;
-      }
-      var form = document.getElementById("login-form");
-      var errEl = document.getElementById("login-error");
-      var btn = document.getElementById("login-submit");
-      form.addEventListener("submit", function (e) {
-        e.preventDefault();
-        errEl.textContent = "";
-        btn.disabled = true;
-        fetch("/api/auth/login", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            email: document.getElementById("email").value.trim(),
-            password: document.getElementById("password").value
-          })
-        })
-          .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); })
-          .then(function (res) {
-            if (res.data.access_token || res.data.token) {
-              var token = res.data.access_token || res.data.token;
-              sessionStorage.setItem("cassandra_jwt", token);
-              fetch("/api/auth/me", { headers: { Authorization: "Bearer " + token } })
-                .then(function (r) { return r.ok ? r.json() : null; })
-                .then(function (data) {
-                  if (data && window.CassandraCommon) {
-                    var name = data.display_name || (data.email || "User").split("@")[0];
-                    window.CassandraCommon.setSession({
-                      name: name,
-                      email: data.email,
-                      tier: data.tier_label || data.tier || "Free",
-                      tierId: data.tier || "free",
-                      initials: name.slice(0, 2).toUpperCase()
-                    });
-                  }
-                  window.location.href = "/";
-                })
-                .catch(function () { window.location.href = "/"; });
-              return;
-            }
-            errEl.textContent = res.data.error === "auth_not_configured"
-              ? "Sign-in is not configured yet. Contact the desk or try again after setup."
-              : (res.data.message || res.data.error || "Sign-in failed. Check your credentials.");
-          })
-          .catch(function () {
-            errEl.textContent = "Could not reach the server. Try again in a moment.";
-          })
-          .finally(function () { btn.disabled = false; });
-      });
-    })();
+    setTimeout(function () { if (window.openAuthOverlay) window.openAuthOverlay("login"); }, 120);
   </script>
 </body>
 </html>

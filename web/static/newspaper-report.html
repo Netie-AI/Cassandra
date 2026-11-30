@@ -8,6 +8,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="/static/tokens.css"/>
+<link rel="stylesheet" href="/static/styles.css"/>
+<script src="/static/components/nav.js" defer></script>
+<script src="/static/components/auth-overlay.js" defer></script>
 <style>
   /* ── Reset + Base ─────────────────────────────────────────────── */
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -39,34 +42,17 @@
     background: var(--bg);
     color: var(--ink);
     font-family: var(--font-sans);
-    max-width: 980px;
-    margin: 0 auto;
-    padding: 2rem 2.5rem 4rem;
+    max-width: none;
+    margin: 0;
+    padding: 0 0 4rem;
     line-height: 1.6;
   }
+  .newspaper-wrap {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 2rem 2.5rem 0;
+  }
 
-  /* ── Top toolbar: Home left, lang/theme right ─────────────────── */
-  .top-toolbar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 1.25rem;
-    padding-bottom: 0.65rem;
-    border-bottom: 1px solid var(--border);
-  }
-  .top-home {
-    font-family: var(--font-serif);
-    font-size: 13px;
-    color: var(--ink);
-    text-decoration: none;
-    font-weight: 600;
-  }
-  .top-home:hover { color: var(--accent); }
-  .controls {
-    display: flex;
-    justify-content: flex-end;
-    gap: 10px;
-  }
   .ctrl-btn {
     font-family: var(--font-serif);
     font-size: 12px;
@@ -221,6 +207,54 @@
   .zone-bar { display: flex; height: 4px; border-radius: 2px; overflow: hidden; margin: 6px 0 2px; }
   .zone-bar div { flex: 1; }
   .zone-needle-row { display: flex; font-size: 8px; color: var(--ink-3); justify-content: space-between; }
+
+  .phase-ruler {
+    width: 100%;
+    border-top: 1px solid var(--border-hvy);
+    border-bottom: 1px solid var(--border-hvy);
+    margin: 10px 0 0;
+    position: relative;
+  }
+  .phase-ruler-track { display: flex; width: 100%; }
+  .phase-seg {
+    flex: 1;
+    text-align: center;
+    font-family: var(--font-sans);
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    padding: 4px 0;
+    color: var(--ink-3);
+    border-right: 1px solid var(--border);
+  }
+  .phase-seg:last-child { border-right: none; }
+  .phase-seg.active { color: var(--ink); font-weight: 600; background: var(--bg-inset); }
+  .phase-ruler-anchor {
+    position: absolute;
+    bottom: -11px;
+    transform: translateX(-50%);
+    font-size: 10px;
+    color: var(--ink);
+  }
+  .phase-label-row {
+    display: flex;
+    gap: 12px;
+    align-items: baseline;
+    justify-content: flex-start;
+    padding: 8px 0 10px;
+  }
+  .phase-name {
+    font-family: var(--font-sans);
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .phase-conf {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--ink-3);
+  }
 
   /* ── Coverage caveat ───────────────────────────────────────────── */
   .caveat {
@@ -423,18 +457,7 @@
 </style>
 </head>
 <body>
-
-<div class="top-toolbar">
-  <a href="/" class="top-home">Home</a>
-  <div class="controls" role="toolbar" aria-label="Display controls">
-    <button class="ctrl-btn active" id="lang-en" onclick="setLang('en')">EN</button>
-    <button class="ctrl-btn" id="lang-zh" onclick="setLang('zh')">中文</button>
-    <button class="ctrl-btn" id="lang-ms" onclick="setLang('ms')">BM</button>
-    <span style="width:1px; background: var(--border); margin: 0 4px; display:inline-block;"></span>
-    <button class="ctrl-btn" id="theme-toggle" onclick="toggleTheme()" aria-label="Toggle dark mode">☀ / ☾</button>
-  </div>
-</div>
-
+<div class="newspaper-wrap">
 <p id="archive-banner" class="archive-banner" hidden>
   Viewing archived edition -
   <a href="/newspaper-report">See latest</a>
@@ -461,7 +484,7 @@
   <button type="button" class="ctrl-btn on" data-tier="free">Free</button>
   <button type="button" class="ctrl-btn" data-tier="report">Report · $4.99</button>
   <button type="button" class="ctrl-btn" data-tier="briefing">Pro · $9.99</button>
-  <button type="button" class="ctrl-btn" data-tier="agent">API · $49.99</button>
+  <button type="button" class="ctrl-btn" data-tier="agent">VIP · $49.99</button>
 </div>
 
 <div class="dateline-feels" id="dateline-feels">Today feels like March 14, 2000</div>
@@ -490,19 +513,19 @@
   </div>
 </div>
 
-<!-- Zone bar -->
-<div style="margin-bottom: 1rem;">
-  <div class="zone-bar">
-    <div style="background:#1D9E75; flex:25;"></div>
-    <div style="background:#639922; flex:15;"></div>
-    <div style="background:#92400E; flex:15;"></div>
-    <div style="background:#D85A30; flex:20;"></div>
-    <div style="background:#E24B4A; flex:15;"></div>
-    <div style="background:#8b0000; flex:10;"></div>
+<div class="phase-ruler" id="phase-ruler">
+  <div class="phase-ruler-track">
+    <span class="phase-seg" data-state="stable">Stable</span>
+    <span class="phase-seg" data-state="complacent">Complacent</span>
+    <span class="phase-seg active" data-state="aware">Aware</span>
+    <span class="phase-seg" data-state="mania">Mania</span>
+    <span class="phase-seg" data-state="danger">Danger</span>
   </div>
-  <div class="zone-needle-row">
-    <span>Stable</span><span>Complace</span><span style="color:var(--accent);">Aware ◀</span><span>Mania</span><span>Danger</span><span>Crisis</span>
-  </div>
+  <div class="phase-ruler-anchor" id="phase-ruler-anchor" style="left: 50%;">▼</div>
+</div>
+<div class="phase-label-row">
+  <span class="phase-name" id="phase-name">Distribution Range</span>
+  <span class="phase-conf" id="phase-conf-label">55% conf</span>
 </div>
 
 <!-- 3-column content -->
@@ -560,6 +583,7 @@
     · <a href="https://crash.netie.ai">crash.netie.ai</a>
   </p>
 </footer>
+</div>
 
 <script src="/static/config.js"></script>
 <script src="/static/newspaper-bodies.js"></script>
@@ -688,8 +712,6 @@ function setLang(lang) {
   applyNewspaperBodies(lang);
   updateReportDate(lang);
   if (window.refreshPaymentCTA) window.refreshPaymentCTA();
-  document.querySelectorAll('.ctrl-btn[id^="lang-"]').forEach(b => b.classList.remove('active'));
-  document.getElementById('lang-' + lang).classList.add('active');
   document.documentElement.lang = lang === 'zh' ? 'zh-CN' : lang === 'ms' ? 'ms' : 'en';
   try { localStorage.setItem('cassandra-lang', lang); } catch(e) {}
 }

@@ -38,13 +38,40 @@ from .schemas import (
     StructureRead,
     WhaleRead,
 )
-from .store import fragility_history, record_pipeline_run, save_metrics, save_newspaper_body, save_report_graph, save_score
+from .store import (
+    append_signal_history,
+    fragility_history,
+    record_pipeline_run,
+    save_agent_outputs,
+    save_metrics,
+    save_newspaper_body,
+    save_report_graph,
+    save_report_markdown,
+    save_score,
+)
 from .tools._env import load_env
 
 load_env()
 
 ROOT = Path(__file__).resolve().parent.parent
 CONFIG = ROOT / "config" / "settings.yaml"
+
+EDITION_CONTEXT = {
+    "morning": (
+        "Cover overnight US session (22:00–06:00 MYT), post-market moves, "
+        "Asia open implications."
+    ),
+    "evening": (
+        "Cover HK/Korea session close. Focus entirely on US watchlist for tonight. "
+        "NASDAQ sentiment only."
+    ),
+}
+
+
+def get_edition() -> str:
+    """Derive morning vs evening edition from current UTC time (MYT = UTC+8)."""
+    hour_myt = (dt.datetime.utcnow().hour + 8) % 24
+    return "morning" if hour_myt < 12 else "evening"
 
 ORCHESTRATOR_SYSTEM = """\
 You are a pipeline supervisor. You receive a coverage report and CRS score.
@@ -434,6 +461,20 @@ def orchestrator_decide(
         return fallback
 
 
+def _sections_to_markdown(block: dict[str, Any]) -> str:
+    parts = []
+    if block.get("headline"):
+        parts.append(f"# {block['headline']}\n")
+    if block.get("sub_headline"):
+        parts.append(f"_{block['sub_headline']}_\n")
+    for key in ("col1_html", "col2_html", "col3_html"):
+        if block.get(key):
+            parts.append(str(block[key]))
+    if block.get("caveat"):
+        parts.append(f"\n\n*{block['caveat']}*")
+    return "\n\n".join(parts)
+
+
 def build_highlights(bundles: list[Any]) -> dict[str, Any]:
     """Ranked news for newspaper analog vs today panels."""
     today: list[dict[str, str]] = []
@@ -512,10 +553,14 @@ async def run_cycle(cfg: dict, *, force: bool = False) -> DailyScore | None:
 
     from . import report
 
+    edition = get_edition()
+    edition_context = EDITION_CONTEXT[edition]
     score_dict = score.model_dump(mode="json")
     score_dict["band"] = score.band_label
-    sections = report.generate_report_sections(score_dict)
-    i18n = report.generate_report_multilingual(score_dict)
+    score_dict["edition"] = edition
+    score_dict["edition_context"] = edition_context
+    sections = report.generate_report_sections(score_dict, edition_context=edition_context)
+    i18n = report.generate_report_multilingual(score_dict, edition_context=edition_context)
 
     def _persist_body(lang: str, block: dict) -> None:
         save_newspaper_body(
@@ -548,7 +593,27 @@ async def run_cycle(cfg: dict, *, force: bool = False) -> DailyScore | None:
     )
     save_metrics(score.asof, metrics)
     score_dict["extra"] = run_extra
-    record_pipeline_run(score_dict)
+    run_id = record_pipeline_run(score_dict)
+
+    for lang, block in [("en", sections), ("zh", i18n.get("zh")), ("ms", i18n.get("ms"))]:
+        if not block:
+            continue
+        md_body = block.get("markdown") or _sections_to_markdown(block)
+        save_report_markdown(edition, lang, md_body, run_id)
+
+    save_agent_outputs(edition, bundles, run_id)
+    extra = run_extra
+    append_signal_history({
+        "date": score.asof.isoformat(),
+        "edition": edition,
+        "run_id": run_id,
+        "crs": score.crs,
+        "f": score.fragility,
+        "t": score.trigger,
+        "capex_score": extra.get("capex_cut_nlp") or (extra.get("orchestrator") or {}).get("capex_cut_nlp"),
+        "analog": extra.get("analog_date"),
+        "coverage": score.coverage,
+    })
 
     if decision.get("publish", True):
         try:
@@ -582,14 +647,14 @@ def main():
         from apscheduler.schedulers.blocking import BlockingScheduler
 
         sched = BlockingScheduler(timezone="UTC")
-        for hh, mm in [(4, 0), (13, 0), (16, 0)]:
+        for hh, mm in [(22, 0), (10, 0)]:
             sched.add_job(
                 lambda c=cfg: asyncio.run(run_cycle(c)),
                 "cron",
                 hour=hh,
                 minute=mm,
             )
-        print("scheduled 3× daily at 04:00 / 13:00 / 16:00 UTC")
+        print("scheduled 2× daily at 22:00 UTC (06:00 MYT) and 10:00 UTC (18:00 MYT)")
         sched.start()
     elif args.backtest:
         print("WIRE: replay store/evidence/* through scoring to calibrate weights (SPEC §10)")

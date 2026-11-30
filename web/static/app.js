@@ -21,22 +21,22 @@ function apiHeaders(extra) {
 
 const FDATA = {
   en: [
-    { t: "API as Ground Truth", d: "Integrate CRS score and factor feeds directly into your models, screeners, and alerts.", cta: "View API docs →", href: "/docs/api" },
-    { t: "Build Your AI Agent", d: "Deploy a dedicated agent scoped to your watchlist, a specific sector, or a macro scenario.", cta: "Start building →", href: "/stocks/NOW" },
-    { t: "Institutional Data Feed", d: "Real-time options flow, on-chain signals, and dark pool access. Full-tier subscribers only.", cta: "See what's included →", href: "/docs/institutional" },
-    { t: "Talk with Our Agents", d: "RAG-grounded chat using today's knowledge graph. Gated  -  only meaningful market questions get through.", cta: "Try the agent →", href: "/agent", chat: true },
+    { t: "API as Ground Truth", icon: "/static/icons/platform-code.png", d: "Integrate CRS score and factor feeds directly into your models, screeners, and alerts.", cta: "View API docs →", href: "/docs/api" },
+    { t: "Build Your AI Agent", icon: "/static/icons/platform-robot.png", d: "Deploy a dedicated agent scoped to your watchlist, a specific sector, or a macro scenario.", cta: "Start building →", href: "/agents" },
+    { t: "Institutional Data Feed", icon: "/static/icons/platform-database.png", d: "Real-time options flow, on-chain signals, and dark pool access. Full-tier subscribers only.", cta: "See what's included →", href: "/docs/institutional" },
+    { t: "Talk with Our Agents", icon: "/static/icons/platform-agent.png", d: "RAG-grounded chat using today's knowledge graph. Gated: only meaningful market questions get through.", cta: "Try the agent →", href: "/agents", chat: true },
   ],
   zh: [
-    { t: "API作为基础数据", d: "将CRS评分和因子数据流直接集成到您的模型、筛选器和预警系统中。", cta: "查看API文档 →", href: "/docs/api" },
-    { t: "构建您的AI代理", d: "部署专用代理，可针对您的自选股、特定行业或宏观情景进行定制。", cta: "立即开始构建 →", href: "/stocks/NOW" },
-    { t: "机构数据订阅", d: "实时期权流、链上信号和暗池访问权限，仅限全级别订阅用户。", cta: "查看包含内容 →", href: "/docs/institutional" },
-    { t: "与我们的代理对话", d: "基于今日知识图谱的RAG驱动对话，设有质量门控。", cta: "体验代理 →", href: "/agent", chat: true },
+    { t: "API作为基础数据", icon: "/static/icons/platform-code.png", d: "将CRS评分和因子数据流直接集成到您的模型、筛选器和预警系统中。", cta: "查看API文档 →", href: "/docs/api" },
+    { t: "构建您的AI代理", icon: "/static/icons/platform-robot.png", d: "部署专用代理，可针对您的自选股、特定行业或宏观情景进行定制。", cta: "立即开始构建 →", href: "/agents" },
+    { t: "机构数据订阅", icon: "/static/icons/platform-database.png", d: "实时期权流、链上信号和暗池访问权限，仅限全级别订阅用户。", cta: "查看包含内容 →", href: "/docs/institutional" },
+    { t: "与我们的代理对话", icon: "/static/icons/platform-agent.png", d: "基于今日知识图谱的RAG驱动对话，设有质量门控。", cta: "体验代理 →", href: "/agents", chat: true },
   ],
   ms: [
-    { t: "API sebagai Sumber Kebenaran", d: "Integrasi skor CRS dan suapan faktor terus ke dalam model, penyaring, dan amaran anda.", cta: "Lihat dokumen API →", href: "/docs/api" },
-    { t: "Bina Ejen AI Anda", d: "Sebarkan ejen khusus yang dilingkupkan kepada senarai pantau, sektor tertentu, atau senario makro.", cta: "Mula bina →", href: "/stocks/NOW" },
-    { t: "Suapan Data Institusi", d: "Aliran opsyen masa nyata, isyarat on-chain, dan akses kumpulan gelap. Pelanggan peringkat penuh sahaja.", cta: "Lihat kandungan →", href: "/docs/institutional" },
-    { t: "Bercakap dengan Ejen Kami", d: "Sembang RAG berasaskan graf pengetahuan hari ini. Bergerik, hanya soalan pasaran bermakna yang lulus.", cta: "Cuba ejen →", href: "/agent", chat: true },
+    { t: "API sebagai Sumber Kebenaran", icon: "/static/icons/platform-code.png", d: "Integrasi skor CRS dan suapan faktor terus ke dalam model, penyaring, dan amaran anda.", cta: "Lihat dokumen API →", href: "/docs/api" },
+    { t: "Bina Ejen AI Anda", icon: "/static/icons/platform-robot.png", d: "Sebarkan ejen khusus yang dilingkupkan kepada senarai pantau, sektor tertentu, atau senario makro.", cta: "Mula bina →", href: "/agents" },
+    { t: "Suapan Data Institusi", icon: "/static/icons/platform-database.png", d: "Aliran opsyen masa nyata, isyarat on-chain, dan akses kumpulan gelap. Pelanggan peringkat penuh sahaja.", cta: "Lihat kandungan →", href: "/docs/institutional" },
+    { t: "Bercakap dengan Ejen Kami", icon: "/static/icons/platform-agent.png", d: "Sembang RAG berasaskan graf pengetahuan hari ini. Bergerik, hanya soalan pasaran bermakna yang lulus.", cta: "Cuba ejen →", href: "/agents", chat: true },
   ],
 };
 
@@ -46,7 +46,7 @@ const T = {
   en: {
     ed: "Late City Edition", cov: "Live coverage: 100%", analog: "Today feels like March 14, 2000",
     desk: "Global Market Desk", hwl: "Watchlist", editwl: "Edit", hsi: "Score Inputs",
-    read: "Read today's full edition →", edbtn: "Morning edition", hvol: "Top Volatility",
+    read: "Read today's full edition", edbtn: "Morning edition", hvol: "Top Volatility",
     hfg: "Fear & Greed", hidx: "Index Snapshot", fcHead: "Platform",
     fpub: "Cassandra Research Desk · crash.netie.ai", fdisc: "For decision support only. Not financial advice.",
     wlTitle: "Edit watchlist", wlHint: "Pick tickers below or search to add.",
@@ -61,7 +61,7 @@ const T = {
   zh: {
     ed: "晚城版", cov: "实时覆盖率：100%", analog: "今日情势令人想起 2000 年 3 月 14 日",
     desk: "全球市场观察台", hwl: "自选股", editwl: "编辑", hsi: "评分输入",
-    read: "阅读今日完整版 →", edbtn: "早版", hvol: "高波动排行",
+    read: "阅读今日完整版", edbtn: "早版", hvol: "高波动排行",
     hfg: "恐慌贪婪指数", hidx: "指数速览", fcHead: "平台功能",
     fpub: "Cassandra 研究台 · crash.netie.ai", fdisc: "仅供决策支持，非投资建议。",
     wlTitle: "编辑自选股", wlHint: "点击下方代码或搜索添加。",
@@ -76,7 +76,7 @@ const T = {
   ms: {
     ed: "Edisi Kota Lewat", cov: "Liputan langsung: 100%", analog: "Hari ini terasa seperti 14 Mac 2000",
     desk: "Meja Pasaran Global", hwl: "Senarai Pantau", editwl: "Edit", hsi: "Input Skor",
-    read: "Baca edisi penuh hari ini →", edbtn: "Edisi pagi", hvol: "Volatiliti Tertinggi",
+    read: "Baca edisi penuh hari ini", edbtn: "Edisi pagi", hvol: "Volatiliti Tertinggi",
     hfg: "Takut & Tamak", hidx: "Gambaran Indeks", fcHead: "Platform",
     fpub: "Meja Penyelidikan Cassandra · crash.netie.ai", fdisc: "Sokongan keputusan sahaja. Bukan nasihat kewangan.",
     wlTitle: "Edit senarai pantau", wlHint: "Pilih ticker di bawah atau cari untuk tambah.",
@@ -173,7 +173,10 @@ function renderFeats() {
   if (!fg) return;
   fg.innerHTML = FDATA[currentLang].map((f) => `
     <div class="feat-card">
-      <div class="feat-card-title">${f.t}</div>
+      <div class="feat-card-head">
+        <img class="feat-icon" src="${f.icon}" alt="" width="36" height="36" loading="lazy"/>
+        <div class="feat-card-title">${f.t}</div>
+      </div>
       <div class="feat-card-body">${f.d}</div>
       ${f.chat ? `<div class="agent-chat-row" id="agent-chat">
         <input type="text" id="agent-input" placeholder="Ask about the market..." aria-label="Agent question"/>
@@ -220,9 +223,12 @@ function renderWatchlist(rows) {
   rows.forEach((r) => {
     try {
       const { color, text } = fmtPct(Number(r.pct) || 0);
+      const status = String(r.market_status || "historical").toLowerCase();
+      const statusLabel = String(r.market_status_label || status).toUpperCase();
       el.innerHTML += `<div class="rb home-pt-row">
         <a href="/stocks/${r.sym}" class="cm home-pt-sym home-ticker-link">${r.sym}</a>
         <span class="cm home-pt-px">${r.px ?? "-"}</span>
+        <span class="price-label" data-status="${status}">${statusLabel}</span>
         <span class="cm home-pt-pct" style="color:${color}">${text}</span>
       </div>`;
     } catch (_) { /* skip */ }
@@ -319,14 +325,6 @@ function phaseColor(raw) {
   return "var(--color-warn)";
 }
 
-function phaseEmoji(raw) {
-  const p = String(raw || "").toLowerCase();
-  if (p.includes("distribution") || p.includes("markdown") || p.includes("climax")) return "📉";
-  if (p.includes("markup")) return "📈";
-  if (p.includes("accumulation") || p.includes("secondary")) return "🔄";
-  return "⚠️";
-}
-
 function renderPhase(score) {
   const labelEl = document.getElementById("phase-label");
   const confEl = document.getElementById("phase-conf");
@@ -338,7 +336,7 @@ function renderPhase(score) {
   }
   const raw = score.phase;
   const label = String(raw).replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
-  labelEl.textContent = `${phaseEmoji(raw)} ${label}`;
+  labelEl.textContent = label;
   labelEl.style.color = phaseColor(raw);
   const conf = score.phase_confidence;
   confEl.textContent = conf != null ? `(${Math.round(conf * 100)}% conf)` : "";
@@ -609,6 +607,13 @@ function setupControls() {
     if (!T[currentLang]) currentLang = "en";
     applyLang();
   }
+  window.addEventListener("cassandra:lang", (ev) => {
+    const lang = ev?.detail?.lang;
+    if (!lang || !T[lang]) return;
+    currentLang = lang;
+    applyLang();
+    if (window.__lastScore) populateScore(window.__lastScore);
+  });
   document.getElementById("tf-btn")?.addEventListener("click", cycleTF);
 }
 
