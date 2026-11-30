@@ -191,6 +191,7 @@ class Quote:
     check: str = "single"   # confirmed | single | conflict  (see crosscheck.reconcile)
     check_note: str = ""
     in_hours: bool = False  # the exchange's regular hours contain "now", whatever the last bar says
+    pre_open: bool = False  # today's regular session has not started yet
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -277,6 +278,7 @@ def parse_chart(payload: dict, *, symbol: str, label: str, note: str,
         session_date=last_d.isoformat(),
         live=live,
         in_hours=in_hours,
+        pre_open=bool(pre_open),
     )
 
 
@@ -313,6 +315,10 @@ def fetch_quotes(rows: list[dict], *, problems: list[str] | None = None,
                              provider=crosscheck.NAMES[reading.provider]))
             continue
         status, note = crosscheck.reconcile(q.pct_1d, q.session_date, q.live, reading)
+        if status == "newer" and q.pre_open:
+            # before the open a "newer" reading is a pre-open auction or placeholder tick, not a session
+            # (live 2026-11-30 09:27 SGT: Tencent's auction price replaced Friday's close)
+            status, note = "single", ""
         if status == "newer":                      # Yahoo has not caught up with the latest session yet
             q.close, q.pct_1d, q.session_date = reading.price, reading.pct_1d, reading.session_date
             q.live, q.provider, status, note = q.in_hours, crosscheck.NAMES[reading.provider], "single", ""

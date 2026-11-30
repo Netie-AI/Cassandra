@@ -123,3 +123,13 @@ def test_fetch_quotes_uses_the_second_source(monkeypatch):
     assert f.check == "single"
     assert probs == ["Disagree: figure withheld because sources disagree (Yahoo Finance shows -8.5%, Tencent Finance shows -3.1%)",
                      "price for Nobody has it unavailable (ValueError)"]
+
+
+def test_a_newer_reading_before_the_open_is_not_used(monkeypatch):
+    """Live 2026-11-30 09:27 SGT: Tencent's pre-open auction price, dated today, replaced Friday's close."""
+    q = _yq(3.73)
+    q.pre_open = True
+    monkeypatch.setattr(sources, "_yahoo_quote", lambda row, as_of=None: q)
+    monkeypatch.setattr(cc, "fetch_readings", lambda specs, problems=None: {"tencent:sh000001": _r(-0.16, "2026-11-20")})
+    (got,) = sources.fetch_quotes([{"symbol": "000001.SS", "label": "Shanghai", "verify": "tencent:sh000001"}], problems=[])
+    assert (got.pct_1d, got.provider, got.check) == (3.73, "Yahoo Finance", "single")
