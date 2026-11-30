@@ -1,10 +1,10 @@
-Cassandra Morning Edition · Mon 30 Nov 2026
+Cassandra Evening Edition · Mon 30 Nov 2026
 
-• Google DeepMind attributes recent AI advances to self-improvement
-• UBTech launches Walker S3 industrial humanoid robot
-• Tencent publishes AI drug discovery research in Nature
-• DeepSeek evaluates flagship model for potential control risks
+• Amundi identifies monetisation as central focus for AI market growth
+• Tencent launches Chatterfly voice assistant across desktop and mobile platforms
+• Imvision Innovation raises over RMB 1 billion in Series C round
+• School districts consider removing Google over bundled AI search features
 
-Shanghai Composite rose sharply (+3.7%). Biggest move: Shenzhen Component rose sharply (+7.2%).
+S&P 500 rose sharply (+1.6%). Biggest move: Semiconductors (SOX) rose sharply (+4.7%).
 
 Read in 3 minutes: https://netie-ai.github.io/Cassandra/briefing/
