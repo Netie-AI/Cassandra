@@ -1,0 +1,492 @@
+{
+ "edition": "morning",
+ "title": "Morning Edition",
+ "date": "2026-11-30",
+ "date_label": "Mon 30 Nov 2026",
+ "generated_at": "2026-11-29T23:30:00+00:00",
+ "subject": "DeepMind self-improvement, Asian market rally",
+ "hook": "Google DeepMind credited recent artificial intelligence advances to model self-improvement capabilities. Asian stock markets prepared to open higher following broad gains across major global indices.",
+ "big_picture": "",
+ "markets": [
+  {
+   "title": "Greater China, last close",
+   "rows": [
+    {
+     "label": "Shanghai Composite",
+     "note": "mainland China's main index",
+     "close": "3,606.49",
+     "pct": 3.7276208247430054,
+     "pct_text": "+3.7%",
+     "session_date": "2026-11-27",
+     "live": false,
+     "fx": false,
+     "check": "single",
+     "provider": "Yahoo Finance",
+     "old": false
+    },
+    {
+     "label": "Shenzhen Component",
+     "note": "Shenzhen-listed companies, more technology",
+     "close": "10,814.02",
+     "pct": 7.238958684810659,
+     "pct_text": "+7.2%",
+     "session_date": "2026-11-27",
+     "live": false,
+     "fx": false,
+     "check": "single",
+     "provider": "Yahoo Finance",
+     "old": false
+    },
+    {
+     "label": "Hang Seng",
+     "note": "Hong Kong's main index",
+     "close": "22,694.77",
+     "pct": 2.1050577219324573,
+     "pct_text": "+2.1%",
+     "session_date": "2026-11-27",
+     "live": false,
+     "fx": false,
+     "check": "single",
+     "provider": "Yahoo Finance",
+     "old": false
+    },
+    {
+     "label": "US dollar in yuan",
+     "note": "yuan needed to buy one US dollar",
+     "close": "6.6640",
+     "pct": 0.0,
+     "pct_text": "flat",
+     "session_date": "2026-11-27",
+     "live": false,
+     "fx": true,
+     "check": "single",
+     "provider": "Yahoo Finance",
+     "old": false
+    }
+   ],
+   "summary": "Shanghai Composite rose sharply (+3.7%). Biggest move: Shenzhen Component rose sharply (+7.2%).",
+   "asof": "2026-11-27",
+   "live": false,
+   "stale": false,
+   "confirmed": 0,
+   "checked": 4,
+   "providers": [
+    "Yahoo Finance"
+   ],
+   "key": "china"
+  },
+  {
+   "title": "Asia-Pacific, last close",
+   "rows": [
+    {
+     "label": "Nikkei 225",
+     "note": "Japan",
+     "close": "58,711.11",
+     "pct": 2.1077685577608696,
+     "pct_text": "+2.1%",
+     "session_date": "2026-11-27",
+     "live": false,
+     "fx": false,
+     "check": "single",
+     "provider": "Yahoo Finance",
+     "old": false
+    },
+    {
+     "label": "KOSPI",
+     "note": "South Korea, home of Samsung and SK Hynix",
+     "close": "4,915.68",
+     "pct": 4.340078589982044,
+     "pct_text": "+4.3%",
+     "session_date": "2026-11-27",
+     "live": false,
+     "fx": false,
+     "check": "single",
+     "provider": "Yahoo Finance",
+     "old": false
+    },
+    {
+     "label": "Taiwan Weighted",
+     "note": "Taiwan, home of TSMC",
+     "close": "39,308.08",
+     "pct": 0.39913745204338547,
+     "pct_text": "+0.4%",
+     "session_date": "2026-11-27",
+     "live": false,
+     "fx": false,
+     "check": "single",
+     "provider": "Yahoo Finance",
+     "old": false
+    },
+    {
+     "label": "S&P/ASX 200",
+     "note": "Australia",
+     "close": "8,833.60",
+     "pct": 0.7964559465423404,
+     "pct_text": "+0.8%",
+     "session_date": "2026-11-27",
+     "live": false,
+     "fx": false,
+     "check": "single",
+     "provider": "Yahoo Finance",
+     "old": false
+    }
+   ],
+   "summary": "Nikkei 225 rose sharply (+2.1%). Biggest move: KOSPI rose sharply (+4.3%).",
+   "asof": "2026-11-27",
+   "live": false,
+   "stale": false,
+   "confirmed": 0,
+   "checked": 4,
+   "providers": [
+    "Yahoo Finance"
+   ],
+   "key": "apac"
+  },
+  {
+   "title": "Singapore, last close",
+   "rows": [
+    {
+     "label": "Straits Times Index",
+     "note": "Singapore's main index",
+     "close": "4,995.23",
+     "pct": 0.6567037474441539,
+     "pct_text": "+0.7%",
+     "session_date": "2026-11-27",
+     "live": false,
+     "fx": false,
+     "check": "single",
+     "provider": "Yahoo Finance",
+     "old": false
+    },
+    {
+     "label": "DBS",
+     "note": "Singapore's biggest bank",
+     "close": "66.15",
+     "pct": 0.4555855105687012,
+     "pct_text": "+0.5%",
+     "session_date": "2026-11-27",
+     "live": false,
+     "fx": false,
+     "check": "single",
+     "provider": "Yahoo Finance",
+     "old": false
+    },
+    {
+     "label": "US dollar in SGD",
+     "note": "Singapore dollars needed to buy one US dollar",
+     "close": "1.2902",
+     "pct": 0.01861143536860954,
+     "pct_text": "flat",
+     "session_date": "2026-11-27",
+     "live": false,
+     "fx": true,
+     "check": "single",
+     "provider": "Yahoo Finance",
+     "old": false
+    }
+   ],
+   "summary": "Straits Times Index rose (+0.7%).",
+   "asof": "2026-11-27",
+   "live": false,
+   "stale": false,
+   "confirmed": 0,
+   "checked": 3,
+   "providers": [
+    "Yahoo Finance"
+   ],
+   "key": "singapore"
+  },
+  {
+   "title": "Wall Street, last close (no US trading overnight)",
+   "rows": [
+    {
+     "label": "S&P 500",
+     "note": "500 biggest US companies",
+     "close": "7,297.49",
+     "pct": 1.5970202713969872,
+     "pct_text": "+1.6%",
+     "session_date": "2026-11-27",
+     "live": false,
+     "fx": false,
+     "check": "single",
+     "provider": "Yahoo Finance",
+     "old": false
+    },
+    {
+     "label": "Nasdaq Composite",
+     "note": "technology-heavy US index",
+     "close": "24,129.50",
+     "pct": 2.305197198062592,
+     "pct_text": "+2.3%",
+     "session_date": "2026-11-27",
+     "live": false,
+     "fx": false,
+     "check": "single",
+     "provider": "Yahoo Finance",
+     "old": false
+    },
+    {
+     "label": "Dow Jones",
+     "note": "30 large US companies",
+     "close": "50,774.94",
+     "pct": 1.1796679882632555,
+     "pct_text": "+1.2%",
+     "session_date": "2026-11-27",
+     "live": false,
+     "fx": false,
+     "check": "single",
+     "provider": "Yahoo Finance",
+     "old": false
+    },
+    {
+     "label": "Semiconductors (SOX)",
+     "note": "US-listed chip companies",
+     "close": "9,186.71",
+     "pct": 4.6935175361698445,
+     "pct_text": "+4.7%",
+     "session_date": "2026-11-27",
+     "live": false,
+     "fx": false,
+     "check": "single",
+     "provider": "Yahoo Finance",
+     "old": false
+    },
+    {
+     "label": "Nvidia",
+     "note": "the biggest AI chip maker",
+     "close": "150.49",
+     "pct": 0.7970545325399092,
+     "pct_text": "+0.8%",
+     "session_date": "2026-11-27",
+     "live": false,
+     "fx": false,
+     "check": "single",
+     "provider": "Yahoo Finance",
+     "old": false
+    },
+    {
+     "label": "TSMC (US-listed)",
+     "note": "the Taiwan firm that manufactures most AI chips",
+     "close": "353.34",
+     "pct": 3.2131799140241224,
+     "pct_text": "+3.2%",
+     "session_date": "2026-11-27",
+     "live": false,
+     "fx": false,
+     "check": "single",
+     "provider": "Yahoo Finance",
+     "old": false
+    }
+   ],
+   "summary": "S&P 500 rose sharply (+1.6%). Biggest move: Semiconductors (SOX) rose sharply (+4.7%).",
+   "asof": "2026-11-27",
+   "live": false,
+   "stale": false,
+   "confirmed": 0,
+   "checked": 6,
+   "providers": [
+    "Yahoo Finance"
+   ],
+   "key": "us"
+  }
+ ],
+ "market_take": "Asian stock markets closed higher in their previous session, led by sharp gains in mainland China and South Korea. Wall Street equity indices also rose across the board, with technology shares leading the advance.",
+ "stories": [
+  {
+   "id": "s38",
+   "title": "Google DeepMind chief says recent leap in AI capabilities is from self-improvement",
+   "summary": "Kavukcuoglu tells the FT the success of its latest models has put the group back on the map as a leader in frontier AI",
+   "url": "https://www.ft.com/content/f39caa56-dcac-4a01-83d2-64979e5709b1?syn-25a6b1a6=1",
+   "source": "Financial Times",
+   "region": "global",
+   "published": "2026-11-29T05:00:11+00:00",
+   "channel": "ai",
+   "tier": 1,
+   "edited": true,
+   "verbatim": false,
+   "tag": "Research",
+   "headline": "Google DeepMind attributes recent AI advances to self-improvement",
+   "what": "Google DeepMind said recent progress in its flagship artificial intelligence models resulted from self-improvement capabilities.",
+   "why": ""
+  },
+  {
+   "id": "s29",
+   "title": "China’s UBTech launches Walker S3 industrial humanoid robot",
+   "summary": "Walker S3 features a redesigned hip joint and a modular engineering architecture.",
+   "url": "https://www.techinasia.com/news/chinas-ubtech-launches-walker-s3-industrial-humanoid-robot",
+   "source": "Tech in Asia",
+   "region": "global",
+   "published": "2026-11-29T07:54:43+00:00",
+   "channel": "ai",
+   "tier": 2,
+   "edited": true,
+   "verbatim": false,
+   "tag": "Industry",
+   "headline": "UBTech launches Walker S3 industrial humanoid robot",
+   "what": "UBTech introduced the Walker S3 industrial humanoid robot, which features a redesigned hip joint and modular architecture.",
+   "why": "For manufacturing enterprises introducing automation, humanoid robots could provide adaptable labor on assembly lines."
+  },
+  {
+   "id": "s96",
+   "title": "China’s Tencent makes AI drug discovery breakthrough with Nature paper",
+   "summary": "Tencent Holdings has published a paper on using artificial intelligence to automate drug discovery in the leading science journal Nature, marking a breakthrough for the Chinese tech giant as it accelerates AI-enabled scientific research. The paper, submitted to the British journal in June 2025 but published on Wednesday, outlines the Shenzhen-based company’s efforts to design novel treatments for obesity, diabetes and cancer with the help of AI. According to the paper, researchers from Tencent’s...",
+   "url": "https://www.scmp.com/tech/tech-trends/article/3376082/chinas-tencent-makes-ai-drug-discovery-breakthrough-nature-paper",
+   "source": "South China Morning Post",
+   "region": "global",
+   "published": "2026-11-27T12:30:08+00:00",
+   "channel": "ai",
+   "tier": 1,
+   "edited": true,
+   "verbatim": false,
+   "tag": "Research",
+   "headline": "Tencent publishes AI drug discovery research in Nature",
+   "what": "Tencent Holdings published a study in Nature demonstrating how artificial intelligence can automate the design of novel medical treatments.",
+   "why": "For pharmaceutical research organisations, automated model design could shorten early-stage drug development timelines."
+  },
+  {
+   "id": "s67",
+   "title": "DeepSeek is China’s latest developer to worry about losing control of AI",
+   "summary": "Chinese artificial intelligence start-up DeepSeek has commissioned a third-party evaluation to assess whether its flagship model, V4 Pro, could escape human control, making it the latest Chinese AI developer to signal its concerns with the growing risks surrounding the technology. The evaluation, published on Wednesday by Beijing-based AI safety consultancy Concordia AI, concluded that the model showed “limited ability” to replicate itself or deceive its human creators, though it resisted...",
+   "url": "https://www.scmp.com/tech/article/3376058/deepseek-chinas-latest-developer-worry-about-losing-control-ai",
+   "source": "South China Morning Post",
+   "region": "global",
+   "published": "2026-11-28T02:00:11+00:00",
+   "channel": "ai",
+   "tier": 1,
+   "edited": true,
+   "verbatim": false,
+   "tag": "Policy",
+   "headline": "DeepSeek evaluates flagship model for potential control risks",
+   "what": "DeepSeek commissioned an evaluation by Concordia AI to assess whether its V4 Pro model could escape human control.",
+   "why": "For AI developers and regulators, independent evaluations could help establish safety benchmarks for advanced models."
+  },
+  {
+   "id": "s3",
+   "title": "Stocks Build on Best Week Since 2023, Dollar Gains: Markets Wrap",
+   "summary": "Global equities built on their best week in three years as the rebound in the artificial-intelligence trade gathered momentum after turmoil in early November.",
+   "url": "https://www.bloomberg.com/news/articles/2026-11-29/stock-market-today-dow-s-p-live-updates",
+   "source": "Bloomberg",
+   "region": "global",
+   "published": "2026-11-29T22:03:00+00:00",
+   "channel": "markets",
+   "tier": 1,
+   "edited": true,
+   "verbatim": false,
+   "tag": "Markets",
+   "headline": "Global stocks extend weekly gains as technology shares rebound",
+   "what": "Global equity markets built on their strongest weekly gains in three years as technology shares recovered momentum.",
+   "why": "For Asian equity investors, positive global momentum could set a constructive tone for regional trading sessions."
+  },
+  {
+   "id": "s22",
+   "title": "Construction players deliver robust performance amid accelerating sector growth",
+   "summary": "SINGAPORE’S construction sector is riding cyclical tailwinds, with sustained public infrastructure demand and private development works driving robust revenue growth for listed...",
+   "url": "https://www.businesstimes.com.sg/companies-markets/construction-players-deliver-robust-performance-amid-accelerating-sector-growth",
+   "source": "The Business Times",
+   "region": "sg",
+   "published": "2026-11-29T12:20:21+00:00",
+   "channel": "markets",
+   "tier": 1,
+   "edited": true,
+   "verbatim": false,
+   "tag": "Earnings",
+   "headline": "Singapore construction firms report revenue growth on infrastructure demand",
+   "what": "Listed construction companies in Singapore recorded higher revenue supported by sustained public infrastructure demand and private developments.",
+   "why": "For investors in Singapore equities, ongoing public sector construction projects could support corporate earnings."
+  },
+  {
+   "id": "s34",
+   "title": "India’s markets regulator considering platform for trading pre-IPO shares",
+   "summary": "Pre-IPO shares change hands in the unregulated grey market before companies list on stock exchanges",
+   "url": "https://www.businesstimes.com.sg/companies-markets/capital-markets-currencies/indias-markets-regulator-considering-platform-trading-pre-ipo-shares",
+   "source": "The Business Times",
+   "region": "global",
+   "published": "2026-11-29T05:32:39+00:00",
+   "channel": "markets",
+   "tier": 1,
+   "edited": true,
+   "verbatim": false,
+   "tag": "Markets",
+   "headline": "India market regulator considers platform for pre-IPO share trading",
+   "what": "The Securities and Exchange Board of India is considering an official platform to trade pre-IPO shares currently exchanged in unregulated markets.",
+   "why": "For private equity investors in Asia, formal trading venues could improve price transparency and liquidity before public listings."
+  }
+ ],
+ "outlook": "Investors are turning their attention to the upcoming US Federal Reserve interest rate decision early next month. Monetary policy expectations remain central to valuations across Asian and global equity markets.",
+ "events": [
+  {
+   "name": "US Federal Reserve interest rate decision",
+   "start": "2026-12-08",
+   "end": "2026-12-09",
+   "kind": "policy",
+   "confirmed": true,
+   "where": "decision early Thu 10 Dec, Singapore time",
+   "why": "The Fed sets US interest rates. Lower rates usually help technology and AI shares, higher rates usually hurt them.",
+   "source": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+   "days_away": 8,
+   "ongoing": false
+  }
+ ],
+ "calendar": [],
+ "glossary": [
+  {
+   "term": "Valuation",
+   "plain": "What a company is judged to be worth. A high valuation means investors expect a lot of future growth."
+  },
+  {
+   "term": "Earnings",
+   "plain": "A company's report card, published every three months, showing how much it sold and how much it kept as profit."
+  },
+  {
+   "term": "IPO",
+   "plain": "When a private company starts selling its shares on a stock market for the first time."
+  }
+ ],
+ "writer": "gemini-3.5-flash",
+ "writer_note": "",
+ "prompt": {
+  "version": "2026-11-30.2",
+  "sections": [
+   "role",
+   "input",
+   "output",
+   "picking",
+   "writing",
+   "layout",
+   "example",
+   "accuracy",
+   "respect",
+   "format",
+   "self_check"
+  ],
+  "sha256": "a28932e5f229",
+  "chars": 9967
+ },
+ "editor_attempts": [
+  "gemini-3.8-flash: ReadTimeout",
+  "gemini-3.5-flash: ok"
+ ],
+ "rejected": [
+  "7 sensitive stories left out before editing",
+  "s38.why: says something rose, source does not",
+  "big_picture: stock phrase 'highlight'"
+ ],
+ "problems": [
+  "reconstructed on 30 Nov 2026 from the news and closing prices available at 07:30 Mon 30 Nov Singapore time; figures were not checked against a second source",
+  "price for CSI 300 unavailable (ValueError)",
+  "price for Hang Seng TECH unavailable (ValueError)",
+  "news feed 'The Guardian' unavailable (HTTPStatusError)",
+  "news feed 'Breaking Defense' unavailable (HTTPStatusError)",
+  "news feed 'e27' unavailable (HTTPStatusError)",
+  "company results calendar incomplete (5 day(s) unavailable)"
+ ],
+ "notes": [
+  "reconstructed on 30 Nov 2026 from the news and closing prices available at 07:30 Mon 30 Nov Singapore time; figures were not checked against a second source",
+  "price for CSI 300 unavailable (ValueError)",
+  "price for Hang Seng TECH unavailable (ValueError)",
+  "company results calendar incomplete (5 day(s) unavailable)"
+ ],
+ "candidates": 103,
+ "held": false,
+ "held_reason": ""
+}

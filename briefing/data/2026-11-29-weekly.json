@@ -1,0 +1,533 @@
+{
+  "edition": "weekly",
+  "title": "Weekly Wrap",
+  "date": "2026-11-29",
+  "date_label": "Sun 29 Nov 2026",
+  "generated_at": "2026-11-29T01:00:00+00:00",
+  "subject": "Nvidia pauses regional chip supply, China shares rally",
+  "hook": "Nvidia has instructed partners to pause server shipments to Southeast Asian nations including Singapore. Chinese equities surged after Beijing signalled further policy support for financial markets.",
+  "big_picture": "Technology leaders are increasingly balancing rapid artificial intelligence developments with heightened attention to infrastructure bottlenecks and safety risks. As demand for computing power expands, concerns over resource limits and model safety are shaping industrial decisions.",
+  "markets": [
+    {
+      "title": "Wall Street, past five sessions",
+      "rows": [
+        {
+          "label": "S&P 500",
+          "note": "500 biggest US companies",
+          "close": "7,297.49",
+          "pct": 1.6954157905838985,
+          "pct_text": "+1.7%",
+          "session_date": "2026-11-27",
+          "live": false,
+          "fx": false,
+          "check": "single",
+          "provider": "Yahoo Finance",
+          "old": false
+        },
+        {
+          "label": "Nasdaq Composite",
+          "note": "technology-heavy US index",
+          "close": "24,129.50",
+          "pct": 1.0481958752346365,
+          "pct_text": "+1.0%",
+          "session_date": "2026-11-27",
+          "live": false,
+          "fx": false,
+          "check": "single",
+          "provider": "Yahoo Finance",
+          "old": false
+        },
+        {
+          "label": "Dow Jones",
+          "note": "30 large US companies",
+          "close": "50,774.94",
+          "pct": 3.4174813330132725,
+          "pct_text": "+3.4%",
+          "session_date": "2026-11-27",
+          "live": false,
+          "fx": false,
+          "check": "single",
+          "provider": "Yahoo Finance",
+          "old": false
+        },
+        {
+          "label": "Semiconductors (SOX)",
+          "note": "US-listed chip companies",
+          "close": "9,186.71",
+          "pct": -2.473637989121269,
+          "pct_text": "-2.5%",
+          "session_date": "2026-11-27",
+          "live": false,
+          "fx": false,
+          "check": "single",
+          "provider": "Yahoo Finance",
+          "old": false
+        },
+        {
+          "label": "Nvidia",
+          "note": "the biggest AI chip maker",
+          "close": "150.49",
+          "pct": 3.0894710903010214,
+          "pct_text": "+3.1%",
+          "session_date": "2026-11-27",
+          "live": false,
+          "fx": false,
+          "check": "single",
+          "provider": "Yahoo Finance",
+          "old": false
+        },
+        {
+          "label": "TSMC (US-listed)",
+          "note": "the Taiwan firm that manufactures most AI chips",
+          "close": "353.34",
+          "pct": 0.3550228671650224,
+          "pct_text": "+0.4%",
+          "session_date": "2026-11-27",
+          "live": false,
+          "fx": false,
+          "check": "single",
+          "provider": "Yahoo Finance",
+          "old": false
+        }
+      ],
+      "summary": "S&P 500 rose sharply (+1.7%). Biggest move: Dow Jones rose sharply (+3.4%) over the past five sessions.",
+      "asof": "2026-11-27",
+      "live": false,
+      "stale": false,
+      "confirmed": 0,
+      "checked": 6,
+      "providers": [
+        "Yahoo Finance"
+      ],
+      "key": "us"
+    },
+    {
+      "title": "Greater China, past five sessions",
+      "rows": [
+        {
+          "label": "Shanghai Composite",
+          "note": "mainland China's main index",
+          "close": "3,606.49",
+          "pct": 2.057112356035651,
+          "pct_text": "+2.1%",
+          "session_date": "2026-11-27",
+          "live": false,
+          "fx": false,
+          "check": "single",
+          "provider": "Yahoo Finance",
+          "old": false
+        },
+        {
+          "label": "Shenzhen Component",
+          "note": "Shenzhen-listed companies, more technology",
+          "close": "10,814.02",
+          "pct": 5.436902281666445,
+          "pct_text": "+5.4%",
+          "session_date": "2026-11-27",
+          "live": false,
+          "fx": false,
+          "check": "single",
+          "provider": "Yahoo Finance",
+          "old": false
+        },
+        {
+          "label": "Hang Seng",
+          "note": "Hong Kong's main index",
+          "close": "22,694.77",
+          "pct": 1.2671066633084482,
+          "pct_text": "+1.3%",
+          "session_date": "2026-11-27",
+          "live": false,
+          "fx": false,
+          "check": "single",
+          "provider": "Yahoo Finance",
+          "old": false
+        },
+        {
+          "label": "US dollar in yuan",
+          "note": "yuan needed to buy one US dollar",
+          "close": "6.6640",
+          "pct": -0.03750179533675846,
+          "pct_text": "flat",
+          "session_date": "2026-11-27",
+          "live": false,
+          "fx": true,
+          "check": "single",
+          "provider": "Yahoo Finance",
+          "old": false
+        }
+      ],
+      "summary": "Shanghai Composite rose sharply (+2.1%). Biggest move: Shenzhen Component rose sharply (+5.4%) over the past five sessions.",
+      "asof": "2026-11-27",
+      "live": false,
+      "stale": false,
+      "confirmed": 0,
+      "checked": 4,
+      "providers": [
+        "Yahoo Finance"
+      ],
+      "key": "china"
+    },
+    {
+      "title": "Singapore, past five sessions",
+      "rows": [
+        {
+          "label": "Straits Times Index",
+          "note": "Singapore's main index",
+          "close": "4,995.23",
+          "pct": 0.40320348668996253,
+          "pct_text": "+0.4%",
+          "session_date": "2026-11-27",
+          "live": false,
+          "fx": false,
+          "check": "single",
+          "provider": "Yahoo Finance",
+          "old": false
+        },
+        {
+          "label": "DBS",
+          "note": "Singapore's biggest bank",
+          "close": "66.15",
+          "pct": -1.7671441590829673,
+          "pct_text": "-1.8%",
+          "session_date": "2026-11-27",
+          "live": false,
+          "fx": false,
+          "check": "single",
+          "provider": "Yahoo Finance",
+          "old": false
+        },
+        {
+          "label": "US dollar in SGD",
+          "note": "Singapore dollars needed to buy one US dollar",
+          "close": "1.2902",
+          "pct": -0.10142780705770793,
+          "pct_text": "-0.1%",
+          "session_date": "2026-11-27",
+          "live": false,
+          "fx": true,
+          "check": "single",
+          "provider": "Yahoo Finance",
+          "old": false
+        }
+      ],
+      "summary": "Straits Times Index rose slightly (+0.4%). Biggest move: DBS fell sharply (-1.8%) over the past five sessions.",
+      "asof": "2026-11-27",
+      "live": false,
+      "stale": false,
+      "confirmed": 0,
+      "checked": 3,
+      "providers": [
+        "Yahoo Finance"
+      ],
+      "key": "singapore"
+    },
+    {
+      "title": "Asia-Pacific, past five sessions",
+      "rows": [
+        {
+          "label": "Nikkei 225",
+          "note": "Japan",
+          "close": "58,711.11",
+          "pct": -1.2332598093879765,
+          "pct_text": "-1.2%",
+          "session_date": "2026-11-27",
+          "live": false,
+          "fx": false,
+          "check": "single",
+          "provider": "Yahoo Finance",
+          "old": false
+        },
+        {
+          "label": "KOSPI",
+          "note": "South Korea, home of Samsung and SK Hynix",
+          "close": "4,915.68",
+          "pct": 0.9388211650706912,
+          "pct_text": "+0.9%",
+          "session_date": "2026-11-27",
+          "live": false,
+          "fx": false,
+          "check": "single",
+          "provider": "Yahoo Finance",
+          "old": false
+        },
+        {
+          "label": "Taiwan Weighted",
+          "note": "Taiwan, home of TSMC",
+          "close": "39,308.08",
+          "pct": 9.088232430905352,
+          "pct_text": "+9.1%",
+          "session_date": "2026-11-27",
+          "live": false,
+          "fx": false,
+          "check": "single",
+          "provider": "Yahoo Finance",
+          "old": false
+        },
+        {
+          "label": "S&P/ASX 200",
+          "note": "Australia",
+          "close": "8,833.60",
+          "pct": 2.804739088937125,
+          "pct_text": "+2.8%",
+          "session_date": "2026-11-27",
+          "live": false,
+          "fx": false,
+          "check": "single",
+          "provider": "Yahoo Finance",
+          "old": false
+        }
+      ],
+      "summary": "Nikkei 225 fell (-1.2%). Biggest move: Taiwan Weighted rose sharply (+9.1%) over the past five sessions.",
+      "asof": "2026-11-27",
+      "live": false,
+      "stale": false,
+      "confirmed": 0,
+      "checked": 4,
+      "providers": [
+        "Yahoo Finance"
+      ],
+      "key": "apac"
+    }
+  ],
+  "market_take": "Global equity markets ended the week higher, led by gains in Greater China, Taiwan, and United States benchmark indices. Japanese shares and semiconductor indices moved lower over the same period.",
+  "stories": [
+    {
+      "id": "s93",
+      "title": "Nvidia hits pause on chip shipments to Southeast Asia",
+      "summary": "Nvidia has told manufacturing partners to pause server shipments to Malaysia, Singapore, Thailand and Indonesia as the U.S. tightens its push to keep AI chips out of China.",
+      "url": "https://techcrunch.com/2026/11/26/nvidia-hits-pause-on-chip-shipments-to-southeast-asia/",
+      "source": "TechCrunch",
+      "region": "sg",
+      "published": "2026-11-26T20:03:54+00:00",
+      "channel": "ai",
+      "tier": 2,
+      "edited": true,
+      "verbatim": false,
+      "tag": "Industry",
+      "headline": "Nvidia pauses server shipments to Southeast Asian nations",
+      "what": "Nvidia told manufacturing partners to pause server shipments to Malaysia, Singapore, Thailand and Indonesia.",
+      "why": "For technology enterprises in Southeast Asia, delayed server deliveries could slow down data-centre expansions."
+    },
+    {
+      "id": "s50",
+      "title": "China’s Tencent makes AI drug discovery breakthrough with Nature paper",
+      "summary": "Tencent Holdings has published a paper on using artificial intelligence to automate drug discovery in the leading science journal Nature, marking a breakthrough for the Chinese tech giant as it accelerates AI-enabled scientific research. The paper, submitted to the British journal in June 2025 but published on Wednesday, outlines the Shenzhen-based company’s efforts to design novel treatments for obesity, diabetes and cancer with the help of AI. According to the paper, researchers from Tencent’s...",
+      "url": "https://www.scmp.com/tech/tech-trends/article/3376082/chinas-tencent-makes-ai-drug-discovery-breakthrough-nature-paper",
+      "source": "South China Morning Post",
+      "region": "global",
+      "published": "2026-11-27T12:30:08+00:00",
+      "channel": "ai",
+      "tier": 1,
+      "edited": true,
+      "verbatim": false,
+      "tag": "Research",
+      "headline": "Tencent publishes paper on automated drug discovery in Nature",
+      "what": "Tencent Holdings published a paper in Nature on using artificial intelligence to automate drug discovery.",
+      "why": "For pharmaceutical enterprises, automated drug discovery tools could reduce the time required to design new treatments."
+    },
+    {
+      "id": "s22",
+      "title": "DeepSeek is China’s latest developer to worry about losing control of AI",
+      "summary": "Chinese artificial intelligence start-up DeepSeek has commissioned a third-party evaluation to assess whether its flagship model, V4 Pro, could escape human control, making it the latest Chinese AI developer to signal its concerns with the growing risks surrounding the technology. The evaluation, published on Wednesday by Beijing-based AI safety consultancy Concordia AI, concluded that the model showed “limited ability” to replicate itself or deceive its human creators, though it resisted...",
+      "url": "https://www.scmp.com/tech/article/3376058/deepseek-chinas-latest-developer-worry-about-losing-control-ai",
+      "source": "South China Morning Post",
+      "region": "global",
+      "published": "2026-11-28T02:00:11+00:00",
+      "channel": "ai",
+      "tier": 1,
+      "edited": true,
+      "verbatim": false,
+      "tag": "Research",
+      "headline": "DeepSeek evaluates whether V4 Pro model could escape control",
+      "what": "DeepSeek commissioned an evaluation by Concordia AI to assess whether its flagship model, V4 Pro, could escape human control.",
+      "why": "For enterprise AI developers, third-party safety evaluations could help identify model risks prior to deployment."
+    },
+    {
+      "id": "s108",
+      "title": "Backlash over AI power costs threatens $67bn NextEra-Dominion deal",
+      "summary": "Tie-up faces fierce opposition as anger over soaring electricity bills spills into Wall Street dealmaking",
+      "url": "https://www.ft.com/content/1f4095cb-c032-414f-9858-554c8b82b145?syn-25a6b1a6=1",
+      "source": "Financial Times",
+      "region": "global",
+      "published": "2026-11-26T11:00:06+00:00",
+      "channel": "ai",
+      "tier": 1,
+      "edited": true,
+      "verbatim": false,
+      "tag": "Industry",
+      "headline": "Rising power costs threaten $67bn NextEra and Dominion deal",
+      "what": "A proposed $67bn deal between NextEra and Dominion faces opposition amid public anger over soaring electricity bills.",
+      "why": "For utility investors, public resistance to power costs could impede future data-centre supply contracts."
+    },
+    {
+      "id": "s59",
+      "title": "Chinese shares soar after Beijing signals more support",
+      "summary": "Biggest one-day rise for CSI 300 index in two years following months of weakness",
+      "url": "https://www.ft.com/content/fedc6392-ad25-43e4-9d9f-20216cbf331e?syn-25a6b1a6=1",
+      "source": "Financial Times",
+      "region": "global",
+      "published": "2026-11-27T08:32:35+00:00",
+      "channel": "markets",
+      "tier": 1,
+      "edited": true,
+      "verbatim": false,
+      "tag": "Markets",
+      "headline": "Chinese equities rally following signal of government support",
+      "what": "Chinese shares recorded their largest single-day gain in two years after Beijing signalled further support.",
+      "why": "For equity investors, government support for financial markets could improve confidence in Chinese assets."
+    },
+    {
+      "id": "s71",
+      "title": "China's industrial profits up 16% in first 10 months of 2026",
+      "summary": "Profits of China's industrial firms above designated size rose 16.0% year-on-year to 6.74 trillion yuan ($1 trillion) in the first ten months of 2026, maintaining double-digit growth since the start of the year, data from the National Bureau of Statistics showed on Friday.",
+      "url": "https://news.cgtn.com/news/2026-11-27/China-s-industrial-profits-up-16-in-first-10-months-of-2026-1Spl8XG8dq0/p.html?UTM_Source=cgtn&UTM_Medium=rss&UTM_Campaign=Business",
+      "source": "CGTN",
+      "region": "global",
+      "published": "2026-11-27T05:50:22+00:00",
+      "channel": "markets",
+      "tier": 1,
+      "edited": true,
+      "verbatim": false,
+      "tag": "Economy",
+      "headline": "China industrial profits rise 16% over ten months",
+      "what": "Profits of Chinese industrial firms above designated size rose 16.0% year-on-year to 6.74 trillion yuan ($1 trillion) in the first ten months of 2026.",
+      "why": "For industrial enterprises, sustained profit growth could support ongoing capital investment."
+    },
+    {
+      "id": "s29",
+      "title": "Tech Stocks Jump as Investors Take a Break From AI Jitters",
+      "summary": "The Nasdaq composite finished its best week since April, while the Dow and S&P 500 also ended the week strong.",
+      "url": "https://www.wsj.com/finance/stocks/stocks-poised-to-end-week-strong-as-investors-take-break-from-ai-jitters-ce6b2846?mod=rss_markets_main",
+      "source": "The Wall Street Journal",
+      "region": "global",
+      "published": "2026-11-27T21:16:00+00:00",
+      "channel": "markets",
+      "tier": 1,
+      "edited": true,
+      "verbatim": false,
+      "tag": "Markets",
+      "headline": "United States technology shares rally after week of gains",
+      "what": "The Nasdaq composite completed its strongest week since April as United States technology shares advanced.",
+      "why": "For stock investors, steadying technology valuations could support broader equity market stability."
+    }
+  ],
+  "outlook": "Market participants will track upcoming United States economic data including monthly employment figures and manufacturing surveys. Investors are also looking ahead to the upcoming interest rate decision from the Federal Reserve.",
+  "events": [
+    {
+      "name": "US Federal Reserve interest rate decision",
+      "start": "2026-12-08",
+      "end": "2026-12-09",
+      "kind": "policy",
+      "confirmed": true,
+      "where": "decision early Thu 10 Dec, Singapore time",
+      "why": "The Fed sets US interest rates. Lower rates usually help technology and AI shares, higher rates usually hurt them.",
+      "source": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+      "days_away": 9,
+      "ongoing": false
+    },
+    {
+      "name": "CES 2027",
+      "start": "2027-01-06",
+      "end": "2027-01-09",
+      "kind": "conference",
+      "confirmed": true,
+      "where": "Las Vegas",
+      "why": "The world's biggest consumer technology show. This is where AI shows up in everyday products like phones, cars, TVs and home devices.",
+      "source": "https://www.ces.tech/",
+      "days_away": 38,
+      "ongoing": false
+    }
+  ],
+  "calendar": [
+    {
+      "kind": "data",
+      "sort": "2026-12-01T15:00:00+00:00",
+      "title": "US: ISM Manufacturing PMI",
+      "when": "Tue 01 Dec, 23:00 Singapore time",
+      "plain": "a survey of how busy companies are; a reading above 50 means activity is growing"
+    },
+    {
+      "kind": "data",
+      "sort": "2026-12-03T15:00:00+00:00",
+      "title": "US: ISM Services PMI",
+      "when": "Thu 03 Dec, 23:00 Singapore time",
+      "plain": "a survey of how busy companies are; a reading above 50 means activity is growing"
+    },
+    {
+      "kind": "data",
+      "sort": "2026-12-04T13:30:00+00:00",
+      "title": "US: Non-Farm Employment Change",
+      "when": "Fri 04 Dec, 21:30 Singapore time",
+      "plain": "the monthly US jobs report, the most closely watched figure on the economy"
+    },
+    {
+      "kind": "data",
+      "sort": "2026-12-04T13:30:00+00:00",
+      "title": "US: Unemployment Rate",
+      "when": "Fri 04 Dec, 21:30 Singapore time",
+      "plain": "the share of the workforce without a job"
+    },
+    {
+      "kind": "data",
+      "sort": "2026-12-04T15:00:00+00:00",
+      "title": "US: Prelim UoM Consumer Sentiment",
+      "when": "Fri 04 Dec, 23:00 Singapore time",
+      "plain": "a survey of how confident consumers feel"
+    }
+  ],
+  "glossary": [
+    {
+      "term": "Valuation",
+      "plain": "What a company is judged to be worth. A high valuation means investors expect a lot of future growth."
+    },
+    {
+      "term": "Index",
+      "plain": "A basket of shares used as a quick measure of a whole market. If the index is up, most big companies in it rose."
+    }
+  ],
+  "writer": "gemini-3.5-flash",
+  "writer_note": "",
+  "prompt": {
+    "version": "2026-11-30.2",
+    "sections": [
+      "role",
+      "input",
+      "output",
+      "picking",
+      "writing",
+      "layout",
+      "example",
+      "accuracy",
+      "respect",
+      "format",
+      "self_check"
+    ],
+    "sha256": "a28932e5f229",
+    "chars": 9967
+  },
+  "editor_attempts": [
+    "gemini-3.5-flash: ok"
+  ],
+  "rejected": [
+    "39 sensitive stories left out before editing"
+  ],
+  "problems": [
+    "reconstructed on 30 Nov 2026 from the news and closing prices available at 09:00 Sun 29 Nov Singapore time; figures were not checked against a second source",
+    "price for CSI 300 unavailable (ValueError)",
+    "price for Hang Seng TECH unavailable (ValueError)",
+    "news feed 'The Guardian' unavailable (HTTPStatusError)",
+    "news feed 'Breaking Defense' unavailable (HTTPStatusError)",
+    "news feed 'e27' unavailable (HTTPStatusError)",
+    "company results calendar incomplete (4 day(s) unavailable)"
+  ],
+  "notes": [
+    "reconstructed on 30 Nov 2026 from the news and closing prices available at 09:00 Sun 29 Nov Singapore time; figures were not checked against a second source",
+    "price for CSI 300 unavailable (ValueError)",
+    "price for Hang Seng TECH unavailable (ValueError)",
+    "company results calendar incomplete (4 day(s) unavailable)"
+  ],
+  "candidates": 274,
+  "held": false,
+  "held_reason": ""
+}
