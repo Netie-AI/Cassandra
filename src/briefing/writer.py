@@ -566,7 +566,9 @@ def _editors(gemini_key: str | None, writers: list[dict], system: str | None = N
         for m in os.getenv("GEMINI_BRIEFING_MODELS", DEFAULT_MODELS).split(","):
             if m.strip():
                 out.append((m.strip(), lambda p, m=m.strip(): _gemini_generate(
-                    gemini_key, p, system or SYSTEM, model=m, max_tokens=8192, temperature=0.3, json_mode=True,
+                    # Gemini 3.x counts thinking inside maxOutputTokens: at 8192 the weekly prompt's
+                    # JSON came back cut off (JSONDecodeError, harness 2026-11-30). Same budget as below.
+                    gemini_key, p, system or SYSTEM, model=m, max_tokens=16000, temperature=0.3, json_mode=True,
                     timeout=120)))
     for w in writers:
         k = os.getenv(w["key_env"], "").strip()
