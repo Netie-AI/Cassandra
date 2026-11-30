@@ -257,6 +257,9 @@ calendar:
 # the writer retries once without those fields. The same fact check runs whichever editor wrote it.
 writers:
   - {name: openvault,  key_env: OV_CASSANDRA_TOKEN, model: claude-sonnet-5-5,          role: summarize, url: "http://127.0.0.1:5000/v1/chat/completions"}
+  # API-key-only editors (no local proxy, no browser). Gemini runs before all of these when
+  # GEMINI_API_KEY or GOOGLE_API_KEY is set. Groq's free tier answers with gpt-oss-120b.
+  - {name: groq,       key_env: GROQ_API_KEY,       model: openai/gpt-oss-120b,         url: "https://api.groq.com/openai/v1/chat/completions"}
+  - {name: openrouter, key_env: OPENROUTER_API_KEY, model: anthropic/claude-sonnet-5.5, url: "https://openrouter.ai/api/v1/chat/completions"}
   - {name: mistral,    key_env: MISTRAL_API_KEY,    model: mistral-large-latest,        url: "https://api.mistral.ai/v1/chat/completions"}
   - {name: cerebras,   key_env: CEREBRAS_API_KEY,   model: gpt-oss-120b,                url: "https://api.cerebras.ai/v1/chat/completions"}
-  - {name: openrouter, key_env: OPENROUTER_API_KEY, model: anthropic/claude-sonnet-4-6, url: "https://openrouter.ai/api/v1/chat/completions"}

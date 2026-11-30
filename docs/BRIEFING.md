@@ -140,16 +140,44 @@ and the home page charts show the last real run instead of a 404. Refresh the se
 `python -m src.pipeline --history store/seed/score_history.json`. Keyless runs have low coverage
 (about 25%: most factors sit at neutral defaults); the home page says so.
 
-### Daily Crash Risk Score on the same schedule
+## API-key-only mode (no browser, no local proxy)
 
-The same workflow runs `python -m src.pipeline --history site/briefing/data/score_history.json`
-(continue-on-error, so the briefing still publishes when a data source is down). The runner starts
-with an empty SQLite file, so the history lives on `gh-pages` and grows by one row per run; it is
-also published at `.../briefing/score_history.json`. A fresh clone or container seeds the API from
-`store/seed/score_history.json` (written by the same command) so `/api/latest`, `/api/dashboard`
-and the home page charts show the last real run instead of a 404. Refresh the seed with
-`python -m src.pipeline --history store/seed/score_history.json`. Keyless runs have low coverage
-(about 25%: most factors sit at neutral defaults); the home page says so.
+The edition can run on API keys alone. Leave `CASSANDRA_GEMINI_INBOX` unset (the default) so the
+signed-in-Chrome Gemini inbox is never read, and set any of these in `.env`:
+
+| Key | Editor | Notes (2026-11-30) |
+|---|---|---|
+| `GEMINI_API_KEY` or `GOOGLE_API_KEY` | gemini-3.8-flash, then 3.5-flash, then 3-flash-preview | 3.8 answered 503 (busy) all afternoon; 3-flash-preview answered in about 2 s |
+| `GROQ_API_KEY` | openai/gpt-oss-120b | free tier; answers in about 1 s; wrote the 30 Nov morning rebuild |
+| `OPENROUTER_API_KEY` | anthropic/claude-sonnet-5.5 | needs credit on the OpenRouter account (402 on a free-tier key) |
+
+Every editor gets the same prompt and the same fact check. The edition JSON records which editor
+wrote it (`writer`), the ones that failed first (`editor_attempts`) and the prompt version (`prompt`).
+
+## Editor prompt
+
+`src/briefing/writer.py` builds the system prompt from named sections (`PROMPT_SECTIONS`): role,
+input, output, picking, writing, house layout, a worked example, accuracy, respect, format, and a
+self-check that repeats the tests the fact checker runs. Bump `PROMPT_VERSION` when any section
+changes. `tests/test_briefing_prompt.py` keeps the prompt and the checker in step: the worked
+example's strong copy must pass the checker, its weak copy must fail, and every stock phrase the
+checker rejects must be named in the self-check.
+
+## Harness (simulate yesterday, today, tomorrow)
+
+```
+python scripts/briefing_harness.py                  # plan only: no news fetch, no model call
+python scripts/briefing_harness.py --run --probe    # rebuild past slots, ping editors and the site
+```
+
+For each day it lists the scheduled slots. A slot that has passed is rebuilt the way `--as-of`
+does it (news up to then, prices as closed then) and saved under `reports/briefings/`. A future
+slot is planned: news window, market tables, which exchanges trade that day, dated events in range
+and the editors it will try. Controls checked every run: API-key-only mode, editor chain, keys
+present (names only), prompt version, the scheduler firing each slot once, and the send guards
+(a future `--as-of` and `--as-of --send` are both refused). `--probe` adds a live answer from each
+editor and the published site. Output: `reports/harness/<stamp>.json` and `latest.html`. Nothing
+is sent or published.
 
 ## Where the information comes from
 
@@ -160,7 +188,7 @@ and the home page charts show the last real run instead of a 404. Refresh the se
 | What to expect next | US data releases from the ForexFactory weekly calendar (US, high and medium impact, only those with a plain-English meaning in `config/briefing.yaml`), and results dates for a watchlist of big tech names from Nasdaq's public calendar | none |
 | Events | `config/events.yaml`, hand-curated with a source URL per event | none |
 | Jargon buster | `config/glossary.yaml`, hand-written definitions | none |
-| Rewrite into plain English | Gemini when `GEMINI_API_KEY` is set, else the first configured writer whose key is set. On the box that is OpenVault (`OV_CASSANDRA_TOKEN`) | optional |
+| Rewrite into plain English | Gemini when `GEMINI_API_KEY` or `GOOGLE_API_KEY` is set, then each writer in `config/briefing.yaml` whose key is set (Groq, OpenRouter, Mistral, Cerebras; OpenVault only when `OV_CASSANDRA_TOKEN` is set) | optional |
 | Extra candidates | Gemini chat inbox in `inbox/gemini/`, only if `CASSANDRA_GEMINI_INBOX=1` | no (signed-in Chrome over CDP) |
 | Delivery | Resend or SMTP, same as the CRS digest | yes |
 

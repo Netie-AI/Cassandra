@@ -117,7 +117,7 @@ def translate(headlines: list[str], call: Callable[[str], str] | None = None) ->
 def any_editor(system: str):
     """A call that tries every configured editor in order (Gemini if its key is set, then the writers
     in config/briefing.yaml whose keys are set, e.g. OpenVault on the box). None when none is set."""
-    editors = writer._editors(os.getenv("GEMINI_API_KEY", "").strip(),
+    editors = writer._editors(writer.gemini_key(),
                               sources.load_config().get("writers") or [], system=system)
     if not editors:
         return None

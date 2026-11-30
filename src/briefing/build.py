@@ -254,6 +254,8 @@ def build_edition(edition: str, *, now: dt.datetime | None = None, cfg: dict | N
         "glossary": sources.glossary_hits(glossary_text),
         "writer": copy["writer"],
         "writer_note": copy.get("writer_note", ""),
+        "prompt": writer.prompt_manifest(),                   # which editor prompt wrote this edition
+        "editor_attempts": copy.get("editor_attempts", []),   # editors tried before the one that wrote it
         "rejected": copy.get("rejected", []),
         "problems": list(dict.fromkeys(problems)),            # everything, for the run log and the audit
         "notes": reader_notes(problems, len(cfg["feeds"])),   # what is printed to readers
