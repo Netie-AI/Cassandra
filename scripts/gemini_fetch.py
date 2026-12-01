@@ -889,13 +889,32 @@ def drive(page, **kwargs) -> int:
     return 0
 
 
+def close_browser(cdp_url: str) -> int:
+    """Ask the attached Chrome to quit the normal way (Browser.close), so the profile, and the Google
+    sign-in in it, is saved. The laptop runner calls this only for a Chrome it started itself."""
+    from playwright.sync_api import sync_playwright
+
+    try:
+        with sync_playwright() as p:
+            browser = p.chromium.connect_over_cdp(cdp_url)
+            browser.new_browser_cdp_session().send("Browser.close")
+    except Exception:
+        pass                                  # already closed, or the session ended as it quit
+    print("cassandra chrome closed")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Fetch a Gemini chat or scheduled actions into inbox/gemini")
     ap.add_argument("--dry-run", action="store_true", help="print row counts only, write nothing")
     ap.add_argument("--probe", action="store_true", help="print page structure only, write nothing")
     ap.add_argument("--config", default=str(ROOT / "config" / "gemini_actions.yaml"))
     ap.add_argument("--inbox", default=str(ROOT / "inbox" / "gemini"))
+    ap.add_argument("--close-browser", action="store_true",
+                    help="close Cassandra's Chrome cleanly (cookies flushed, sign-in kept) and exit")
     args = ap.parse_args(argv)
+    if args.close_browser:
+        return close_browser(os.getenv("GEMINI_CDP_URL", "").strip() or DEFAULT_CDP)
     try:
         data = load_config(Path(args.config))
         mode = source_mode(data)

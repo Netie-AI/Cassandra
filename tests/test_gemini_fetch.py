@@ -726,6 +726,44 @@ def test_open_gemini_tab_is_not_navigated_with_goto(tmp_path):
     assert code == 0 and page.gotos == []
 
 
+def test_close_browser_sends_browser_close_and_never_fails(monkeypatch, capsys):
+    import playwright.sync_api as pw
+    sent = []
+
+    class Session:
+        def send(self, method):
+            sent.append(method)
+
+    class Browser:
+        def new_browser_cdp_session(self):
+            return Session()
+
+    class Chromium:
+        def connect_over_cdp(self, url):
+            sent.append(url)
+            return Browser()
+
+    class P:
+        chromium = Chromium()
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+    monkeypatch.setattr(pw, "sync_playwright", lambda: P())
+    assert gf.main(["--close-browser"]) == 0
+    assert sent == ["http://127.0.0.1:9223", "Browser.close"]
+
+    def gone():
+        raise RuntimeError("cdp unreachable")
+
+    monkeypatch.setattr(pw, "sync_playwright", gone)
+    assert gf.close_browser("http://127.0.0.1:9223") == 0          # already closed is fine
+    assert "cassandra chrome closed" in capsys.readouterr().out
+
+
 # ── main() exit codes that do not need a page ───────────────────────────────
 def test_main_exit_codes(monkeypatch, tmp_path, capsys):
     def boom_login(*_a, **_k):

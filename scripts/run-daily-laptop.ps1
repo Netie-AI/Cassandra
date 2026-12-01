@@ -6,18 +6,25 @@
 #   ... -Email              also email confirmed subscribers (off by default)
 #   ... -RequireGemini      stop, like the box, when the Gemini fetch fails (default: publish the
 #                           API-key edition without the Gemini inbox and log a warning)
+#   ... -CatchUp            at Windows sign-in: if the laptop was off at the slot, build today's
+#                           missed morning (09:00-13:00), evening (after 21:00) or Sunday weekly late
+#   ... -Update             first fast-forward this checkout to the latest pushed code (the run copy
+#                           on C: uses it, so the schedule never depends on the removable E: drive)
 #
 # Gemini: scripts/gemini_fetch.py attaches to Cassandra's own Chrome (profile
 # %LOCALAPPDATA%\cassandra-chrome, debugging on 127.0.0.1:9223, signed in once by hand). This
-# script starts that Chrome if it is not running. It never types a password and never prints a key.
+# script starts that Chrome if it is not running and closes it again afterwards (the sign-in is
+# kept in the profile). It never types a password and never prints a key.
 #
 # BRIEFING_SITE_DIR: a gh-pages checkout (default ..\Cassandra-site, cloned when missing).
-# SITE_URL: the public address readers open (default the GitHub Pages URL).
-param([switch]$PublishOnly, [switch]$Email, [switch]$RequireGemini, [string]$Edition = "auto")
+# SITE_URL: the public address readers open (environment, then .env, then https://cassandra.netie.ai/briefing/).
+param([switch]$PublishOnly, [switch]$Email, [switch]$RequireGemini, [switch]$CatchUp, [switch]$Update,
+      [string]$Edition = "auto")
 
 # Continue, not Stop: Windows PowerShell 5 turns any stderr line from python or git into a
 # terminating error under Stop. Every step below checks its exit code instead.
 $ErrorActionPreference = "Continue"
+[Console]::OutputEncoding = [System.Text.Encoding]::UTF8    # python prints UTF-8 (the Chinese message)
 $Root = Split-Path $PSScriptRoot -Parent
 Set-Location $Root
 $Py = Join-Path $Root ".venv\Scripts\python.exe"
@@ -29,7 +36,7 @@ function Get-DotEnvValue([string]$Name) {
     $line = Get-Content $f | Where-Object { $_ -match "^\s*$Name\s*=" } | Select-Object -Last 1
     if ($line) { return ($line -split "=", 2)[1].Trim().Trim('"') } else { return "" }
 }
-$SiteUrl = if ($env:SITE_URL) { $env:SITE_URL } elseif (Get-DotEnvValue "SITE_URL") { Get-DotEnvValue "SITE_URL" } else { "https://netie-ai.github.io/Cassandra/briefing/" }
+$SiteUrl = if ($env:SITE_URL) { $env:SITE_URL } elseif (Get-DotEnvValue "SITE_URL") { Get-DotEnvValue "SITE_URL" } else { "https://cassandra.netie.ai/briefing/" }
 $Log = Join-Path $Root "reports\briefings\laptop-run.log"
 $env:PYTHONIOENCODING = "utf-8"
 New-Item -ItemType Directory -Force (Split-Path $Log) | Out-Null
@@ -44,31 +51,57 @@ function Invoke-Py([string[]]$PyArgs) {
     # Runs python, sends its output to the log, returns the exit code.
     $out = & $Py @PyArgs 2>&1
     $code = $LASTEXITCODE
-    foreach ($l in $out) { Write-Log ("  " + ($l | Out-String).TrimEnd()) }
+    foreach ($l in $out) {
+        $text = if ($l -is [System.Management.Automation.ErrorRecord]) { $l.Exception.Message } else { "$l" }
+        Write-Log ("  " + $text.TrimEnd())
+    }
     return $code
 }
 
 function Start-GeminiChrome {
+    # Returns $true when this run started Chrome, so the run closes it again after the fetch.
     $up = $false
     try { Invoke-RestMethod "http://127.0.0.1:9223/json/version" -TimeoutSec 3 | Out-Null; $up = $true } catch {}
-    if ($up) { return }
+    if ($up) { return $false }
     $chrome = @("$env:ProgramFiles\Google\Chrome\Application\chrome.exe",
                 "${env:ProgramFiles(x86)}\Google\Chrome\Application\chrome.exe",
                 "$env:LOCALAPPDATA\Google\Chrome\Application\chrome.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
-    if (-not $chrome) { Write-Log "WARN Chrome not found; Gemini inbox skipped"; return }
+    if (-not $chrome) { Write-Log "WARN Chrome not found; Gemini inbox skipped"; return $false }
     $profileDir = Join-Path $env:LOCALAPPDATA "cassandra-chrome"
     Start-Process -FilePath $chrome -WindowStyle Minimized -ArgumentList @(
         "--remote-debugging-port=9223", "--remote-debugging-address=127.0.0.1",
         "--user-data-dir=`"$profileDir`"", "--no-first-run", "https://gemini.google.com/app")
     Start-Sleep -Seconds 12      # let the Gemini tab render before the fetch attaches
+    return $true
 }
 
-Write-Log "=== run start (edition=$Edition publishOnly=$PublishOnly email=$Email)"
+if ($CatchUp) {
+    # The laptop was off or asleep at the slot. Build what today is missing, late, once.
+    $sgNow = [System.TimeZoneInfo]::ConvertTimeBySystemTimeZoneId([DateTime]::UtcNow, "Singapore Standard Time")
+    $day = $sgNow.ToString("yyyy-MM-dd")
+    $have = { param($e) Test-Path (Join-Path $Root "reports\briefings\$day-$e.json") }
+    $weekday = $sgNow.DayOfWeek -notin @("Saturday", "Sunday")
+    $Edition = ""
+    if ($weekday -and $sgNow.Hour -ge 21 -and -not (& $have "evening")) { $Edition = "evening" }
+    elseif ($weekday -and $sgNow.Hour -ge 9 -and $sgNow.Hour -lt 13 -and -not (& $have "morning")) { $Edition = "morning" }
+    elseif ($sgNow.DayOfWeek -eq "Sunday" -and $sgNow.Hour -ge 10 -and $sgNow.Hour -lt 18 -and -not (& $have "weekly")) { $Edition = "weekly" }
+    if (-not $Edition) { exit 0 }                  # nothing missed, or too late to be useful
+    Write-Log "catch-up: today's $Edition edition was missed (laptop off at the slot); building it late"
+}
+
+Write-Log "=== run start (edition=$Edition publishOnly=$PublishOnly email=$Email update=$Update)"
+
+if ($Update) {
+    git -C $Root pull --quiet --ff-only 2>&1 | Out-Null
+    if ($LASTEXITCODE -ne 0) { Write-Log "WARN code update failed; running the code already here" }
+    else { Write-Log ("code: " + (git -C $Root log --oneline -1)) }
+}
 
 if (-not $PublishOnly) {
     # 1. Gemini inbox (scheduled results / named chat), read from the signed-in Chrome
-    Start-GeminiChrome
+    $started = Start-GeminiChrome
     $rc = Invoke-Py @("scripts\gemini_fetch.py")
+    if ($started) { Invoke-Py @("scripts\gemini_fetch.py", "--close-browser") | Out-Null }
     if ($rc -eq 0) {
         $env:CASSANDRA_GEMINI_INBOX = "1"
         Write-Log "gemini inbox: ok"

@@ -51,7 +51,11 @@ uses credentials already on the box. The script does not mint tokens and does no
 ### Windows laptop
 
 `scripts/run-daily-laptop.ps1` is the Windows twin of `run_daily_box.sh`: Gemini inbox, build, gate,
-publish to `gh-pages`. Register it once, as the signed-in user (no admin needed):
+publish to `gh-pages`. Run it from a checkout on the internal drive, not a removable one: a task
+pointing at an unplugged drive just fails. The laptop's run copy is `C:\Users\<you>\Cassandra-run`
+(its own `.venv`, a copy of `.env`); with `-Update` each run first fast-forwards it to the latest
+pushed code, so changes reach it by `git push`. Register the tasks once from that copy, as the
+signed-in user (no admin needed):
 
 ```
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts\register-laptop-tasks.ps1
@@ -59,14 +63,23 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts\register-laptop-task
 ```
 
 That creates "Cassandra Briefing Morning" (Mon to Fri 08:05), "Evening" (Mon to Fri 20:35) and
-"Weekly" (Sun 09:05), local time. Each wakes the laptop, runs on battery, starts late if the laptop
-was off, and stops after 30 minutes. It runs only while you are signed in to Windows, because it
-needs the Cassandra Chrome window.
+"Weekly" (Sun 09:05), local time, plus "Catch-up" (at Windows sign-in, 10:00 and 22:00). Each wakes
+the laptop on mains power, runs on battery, and stops after 30 minutes. A laptop that was switched
+off at 08:05 misses the 90-minute edition window even when the task starts late, so Catch-up
+(`-CatchUp`) builds a missed morning between 09:00 and 13:00, a missed evening after 21:00, or a
+missed Sunday weekly between 10:00 and 18:00. The tasks run only while you are signed in to
+Windows, because they need the Cassandra Chrome window.
+
+Buttons (`scripts\laptop-buttons.ps1`, Desktop and Start menu): Cassandra Briefing (open the site),
+Run briefing (catch-up now, window shows the log), Briefing log, Start app and Stop app
+(`scripts\app-local.ps1`: the local app on port 8080 stops by itself after 60 idle minutes).
 
 Differences from the box runner:
 
 - The runner starts Cassandra's own Chrome (profile `%LOCALAPPDATA%\cassandra-chrome`, debugging on
-  `127.0.0.1:9223`) when it is not running. Sign in to Google in that window once by hand.
+  `127.0.0.1:9223`) when it is not running, and closes it cleanly after the fetch
+  (`gemini_fetch.py --close-browser`; the sign-in stays in the profile). Sign in to Google in that
+  window once by hand.
 - A failed Gemini fetch logs a warning and the edition is built from the feeds and API editors
   only. Pass `-RequireGemini` to stop instead, as the box does.
 - It does not email subscribers. Pass `-Email` to add `--send`.
@@ -75,7 +88,11 @@ Differences from the box runner:
 The log is `reports\briefings\laptop-run.log`. `BRIEFING_SITE_DIR` and `SITE_URL` work as on the box;
 the runner also reads `SITE_URL` from `.env`.
 
-Second home on a cPanel host (Spaceship Web Hosting, https://cassandra.netie.ai/): after building the
+The public address is https://cassandra.netie.ai/briefing/: GitHub Pages with a custom domain
+(Cloudflare DNS: CNAME `cassandra` → `netie-ai.github.io`, DNS only, so GitHub issues the
+certificate). The old https://netie-ai.github.io/Cassandra/... links redirect to it.
+
+Optional second home on a cPanel host (Spaceship Web Hosting): after building the
 site the runner calls `scripts/publish_ftp.py`, which uploads the changed files over FTP with TLS.
 Set `SITE_FTP_HOST`, `SITE_FTP_USER` and `SITE_FTP_PASSWORD` (optionally `SITE_FTP_DIR`,
 `SITE_FTP_PORT`) in `.env`; until then the step is skipped. Check the login with
@@ -84,7 +101,8 @@ dead-man still watches the GitHub Pages copy.
 
 ## Daily website (one link for phone and laptop)
 
-The box (or the Windows laptop) publishes each edition to GitHub Pages at https://netie-ai.github.io/Cassandra/briefing/.
+The box (or the Windows laptop) publishes each edition to GitHub Pages at https://cassandra.netie.ai/briefing/
+(formerly https://netie-ai.github.io/Cassandra/briefing/, which now redirects there).
 `.github/workflows/briefing.yml` is manual only (`workflow_dispatch`). The old GitHub schedule
 was removed so a cloud run cannot race the box. The link never changes: readers bookmark it or
 use "Add to Home Screen" (Android and iPhone get a Cassandra app icon). Each run's summary shows
