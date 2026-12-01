@@ -4,7 +4,7 @@
 #                                            script then watches the request log and stops the app
 #                                            after IdleMinutes with no request
 #   app-local.ps1 -Stop                      stop it now
-param([switch]$Start, [switch]$Stop, [int]$IdleMinutes = 60, [int]$Port = 8080)
+param([switch]$Start, [switch]$Stop, [switch]$NoOpen, [int]$IdleMinutes = 60, [int]$Port = 8080)
 
 $Root = Split-Path $PSScriptRoot -Parent
 $Url = "http://127.0.0.1:$Port/"
@@ -26,14 +26,14 @@ if ($Stop) {
 }
 if (-not $Start) { Write-Host "use -Start or -Stop"; exit 2 }
 
-if (Test-Up) { Start-Process $Url; exit 0 }
+if (Test-Up) { if (-not $NoOpen) { Start-Process $Url }; exit 0 }
 New-Item -ItemType Directory -Force (Split-Path $Log) | Out-Null
 $py = Join-Path $Root ".venv\Scripts\python.exe"
 $p = Start-Process -FilePath $py -WorkingDirectory $Root -NoNewWindow -PassThru `
     -ArgumentList "-m", "uvicorn", "api.main:app", "--host", "127.0.0.1", "--port", "$Port" `
     -RedirectStandardOutput $Log -RedirectStandardError "$Log.err"
 for ($i = 0; $i -lt 30 -and -not (Test-Up); $i++) { Start-Sleep -Milliseconds 500 }
-Start-Process $Url
+if (-not $NoOpen) { Start-Process $Url }
 
 # Idle stop: uvicorn writes one access-log line per request, so the log files' last write time is
 # the last request.
