@@ -80,8 +80,15 @@ Differences from the box runner:
   `127.0.0.1:9223`) when it is not running, and closes it cleanly after the fetch
   (`gemini_fetch.py --close-browser`; the sign-in stays in the profile). Sign in to Google in that
   window once by hand.
-- A failed Gemini fetch logs a warning and the edition is built from the feeds and API editors
-  only. Pass `-RequireGemini` to stop instead, as the box does.
+- A failed Gemini fetch (Google signed the window out, no results) logs a warning. On a weekday the
+  runner then tries `scripts/gemini_scout.py`: the same scout prompt (prompt 1 in
+  `BRIEFING_GEMINI_PROMPTS.md`) over the API key with Google Search grounding, no browser. It keeps
+  a row only when its link is one of the search results or opens on one of their sites, and its
+  published time is inside the edition window; it writes `inbox/gemini/<date>-scout-api.json`.
+  Google Search grounding needs billing on the key's Google project: on the free tier every model
+  answers HTTP 429 and the scout exits 3 with that reason (seen 2026-12-01). Either way the
+  edition is still built from the feeds (which include Google News searches for the same four
+  topics) and the API editors. Pass `-RequireGemini` to stop instead, as the box does.
 - It does not email subscribers. Pass `-Email` to add `--send`.
 - `-PublishOnly` republishes what is already in `reports\briefings` without fetching or building.
 

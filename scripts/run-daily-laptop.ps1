@@ -14,7 +14,9 @@
 # Gemini: scripts/gemini_fetch.py attaches to Cassandra's own Chrome (profile
 # %LOCALAPPDATA%\cassandra-chrome, debugging on 127.0.0.1:9223, signed in once by hand). This
 # script starts that Chrome if it is not running and closes it again afterwards (the sign-in is
-# kept in the profile). It never types a password and never prints a key.
+# kept in the profile). It never types a password and never prints a key. When the browser fetch
+# fails (signed out, no results) on a weekday, scripts\gemini_scout.py runs the same scout over the
+# API key with Google Search instead; that needs search enabled (billing) on the key's Google project.
 #
 # BRIEFING_SITE_DIR: a gh-pages checkout (default ..\Cassandra-site, cloned when missing).
 # SITE_URL: the public address readers open (environment, then .env, then https://cassandra.netie.ai/briefing/).
@@ -108,8 +110,18 @@ if (-not $PublishOnly) {
     } else {
         $why = switch ($rc) { 3 { "needs-login (sign in again in the Cassandra Chrome window)" } 4 { "none-found (chat or scheduled results missing)" } 5 { "unparsed (no table rows)" } default { "exit $rc" } }
         if ($RequireGemini) { Write-Log "FAIL gemini fetch: $why"; exit $rc }
-        $env:CASSANDRA_GEMINI_INBOX = "0"
-        Write-Log "WARN gemini fetch: $why; building from feeds and API editors only"
+        Write-Log "WARN gemini fetch: $why"
+        # Fallback with no browser: the same scout prompt over the API key with Google Search
+        # (scripts\gemini_scout.py). Exit 3 = search not enabled on the key (free tier), 4 = no row checked out.
+        $sgDay = ([System.TimeZoneInfo]::ConvertTimeBySystemTimeZoneId([DateTime]::UtcNow, "Singapore Standard Time")).DayOfWeek
+        $scoutEdition = if ($Edition -in @("morning", "evening")) { $Edition } else { "auto" }
+        if ($Edition -ne "weekly" -and $sgDay -notin @("Saturday", "Sunday")) {
+            $src = Invoke-Py @("scripts\gemini_scout.py", "--edition", $scoutEdition)
+            if ($src -eq 0) { $env:CASSANDRA_GEMINI_INBOX = "1"; Write-Log "gemini inbox: API scout ok" }
+            else { $env:CASSANDRA_GEMINI_INBOX = "0"; Write-Log "WARN API scout exit $src; building from feeds (Google News searches) and API editors only" }
+        } else {
+            $env:CASSANDRA_GEMINI_INBOX = "0"
+        }
     }
 
     # 2. Build the due edition (exits quietly when nothing is due)
