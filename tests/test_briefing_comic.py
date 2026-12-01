@@ -69,3 +69,9 @@ def test_lines_must_end_as_sentences_and_match_the_market_direction():
     p[2]["says"] = "市场全面回暖！"
     assert "says markets rose, the data shows no riser" in comic.check(_script(panels=p), STORIES, RULES, {"down"})
     assert comic.check(_script(panels=p), STORIES, RULES, {"up"}) == []
+
+
+def test_hype_words_are_refused_in_the_comic():
+    p = _script()["panels"]
+    p[0]["says"] = "炸裂！这周太猛了。"
+    assert "uses a banned word (炸裂)" in comic.check(_script(panels=p), STORIES, RULES)

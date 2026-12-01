@@ -38,6 +38,8 @@ SYSTEM_COMIC = """\
 
 规则：不出现任何数字或百分比；不提任何真实人物的名字；不评价、不嘲讽任何公司、政府或个人；
 不谈政治、制裁、出口管制、国家安全、军事；不给投资建议；不用破折号。
+不用网络热词和夸张词（震惊、炸裂、重磅、王炸、刚刚），不用空话（赋能、闭环、底层逻辑、至关重要、此外）；
+笑点来自具体的事，不来自感叹。中文和英文或数字之间加一个空格。
 每格台词不超过 38 个字，标题不超过 14 个字。
 
 只输出 JSON：
@@ -120,6 +122,9 @@ def check(script: Any, stories: list[dict], rules: dict, dirs: set[str] | None =
         bad.append("gossip or insult wording")
     if "—" in joined or "–" in joined:
         bad.append("contains a dash")
+    hype = [w for w in message_zh.load_zh().get("banned", []) if w in joined]
+    if hype:
+        bad.append(f"uses a banned word ({hype[0]})")
     if any(n.lower() in joined.lower() for n in _names(stories)):
         bad.append("names a person from the news")
     if dirs is not None:

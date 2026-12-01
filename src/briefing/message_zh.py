@@ -106,11 +106,13 @@ def translate(headlines: list[str], call: Callable[[str], str] | None = None) ->
     result, notes = [], []
     for en, zh in zip(headlines, out):
         zh = str(zh).strip()
-        if zh and _digits(en) == _digits(zh) and "—" not in zh:
+        hype = [w for w in load_zh().get("banned", []) if w in zh]
+        if zh and _digits(en) == _digits(zh) and "—" not in zh and not hype:
             result.append(zh)
         else:
             result.append(en)
-            notes.append(f"kept English (numbers changed in translation): {en[:60]}")
+            why = f"banned word {hype[0]}" if hype else "numbers changed in translation"
+            notes.append(f"kept English ({why}): {en[:60]}")
     return result, notes
 
 
@@ -137,8 +139,10 @@ SYSTEM_ZH = """\
 Translate each English news headline in the JSON list into a concise simplified-Chinese news
 headline for business readers. Keep every number exactly as written, with its unit and currency.
 Use the common Chinese name of a company or product when one exists, otherwise keep the original.
-Do not add facts, opinions, emojis or punctuation flourishes. No dashes. Return a JSON list of
-strings in the same order, nothing else."""
+Do not add facts, opinions, emojis or punctuation flourishes. No dashes. Write natural Chinese,
+not word for word. Never use 震惊, 炸裂, 重磅, 王炸, 刚刚, 竟然, 赋能, 抓手, 闭环, 颗粒度, 底层逻辑,
+值得一提的是, 总而言之, 此外, 至关重要. Put a space between Chinese and English words or digits.
+Return a JSON list of strings in the same order, nothing else."""
 
 
 def compose(ed: dict, url: str, *, tool: str = "", call: Callable[[str], str] | None = None,
