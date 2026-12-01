@@ -1,564 +1,629 @@
 {
-  "edition": "evening",
-  "title": "Evening Edition",
-  "date": "2026-11-30",
-  "date_label": "Mon 30 Nov 2026",
-  "generated_at": "2026-11-30T12:35:32+00:00",
-  "subject": "AI monetisation focus, Chinese equities rally",
-  "hook": "Amundi reported that commercial monetisation of artificial intelligence is becoming the primary focus for financial markets. Chinese and Hong Kong stock benchmarks advanced following state announcements of market support.",
-  "big_picture": "Technology companies are shifting focus towards commercial product launches and capital accumulation for hardware infrastructure. Meanwhile, financial strategists are demanding clearer paths to financial returns from these expanding investments.",
-  "markets": [
+ "edition": "evening",
+ "title": "Evening Edition",
+ "date": "2026-11-30",
+ "date_label": "Mon 30 Nov 2026",
+ "generated_at": "2026-11-30T12:35:32+00:00",
+ "subject": "AI monetisation focus, Chinese equities rally",
+ "hook": "Amundi reported that commercial monetisation of artificial intelligence is becoming the primary focus for financial markets. Chinese and Hong Kong stock benchmarks advanced following state announcements of market support.",
+ "big_picture": "Technology companies are shifting focus towards commercial product launches and capital accumulation for hardware infrastructure. Meanwhile, financial strategists are demanding clearer paths to financial returns from these expanding investments.",
+ "markets": [
+  {
+   "title": "Wall Street, last close",
+   "rows": [
     {
-      "title": "Wall Street, last close",
-      "rows": [
-        {
-          "label": "S&P 500",
-          "note": "500 biggest US companies",
-          "close": "7,297.49",
-          "pct": 1.597,
-          "pct_text": "+1.6%",
-          "session_date": "2026-11-27",
-          "live": false,
-          "fx": false,
-          "check": "confirmed",
-          "provider": "Yahoo Finance",
-          "old": false
-        },
-        {
-          "label": "Nasdaq Composite",
-          "note": "technology-heavy US index",
-          "close": "24,129.50",
-          "pct": 2.305,
-          "pct_text": "+2.3%",
-          "session_date": "2026-11-27",
-          "live": false,
-          "fx": false,
-          "check": "confirmed",
-          "provider": "Yahoo Finance",
-          "old": false
-        },
-        {
-          "label": "Dow Jones",
-          "note": "30 large US companies",
-          "close": "50,774.94",
-          "pct": 1.18,
-          "pct_text": "+1.2%",
-          "session_date": "2026-11-27",
-          "live": false,
-          "fx": false,
-          "check": "confirmed",
-          "provider": "Yahoo Finance",
-          "old": false
-        },
-        {
-          "label": "Semiconductors (SOX)",
-          "note": "US-listed chip companies",
-          "close": "9,186.71",
-          "pct": 4.693,
-          "pct_text": "+4.7%",
-          "session_date": "2026-11-27",
-          "live": false,
-          "fx": false,
-          "check": "single",
-          "provider": "Yahoo Finance",
-          "old": false
-        },
-        {
-          "label": "Nvidia",
-          "note": "the biggest AI chip maker",
-          "close": "150.49",
-          "pct": 0.797,
-          "pct_text": "+0.8%",
-          "session_date": "2026-11-27",
-          "live": false,
-          "fx": false,
-          "check": "confirmed",
-          "provider": "Yahoo Finance",
-          "old": false
-        },
-        {
-          "label": "TSMC (US-listed)",
-          "note": "the Taiwan firm that manufactures most AI chips",
-          "close": "353.34",
-          "pct": 3.213,
-          "pct_text": "+3.2%",
-          "session_date": "2026-11-27",
-          "live": false,
-          "fx": false,
-          "check": "confirmed",
-          "provider": "Yahoo Finance",
-          "old": false
-        }
-      ],
-      "summary": "S&P 500 rose sharply (+1.6%). Biggest move: Semiconductors (SOX) rose sharply (+4.7%).",
-      "asof": "2026-11-27",
-      "live": false,
-      "stale": false,
-      "confirmed": 5,
-      "checked": 6,
-      "providers": [
-        "Yahoo Finance"
-      ],
-      "key": "us"
+     "label": "S&P 500",
+     "note": "500 biggest US companies",
+     "close": "7,297.49",
+     "pct": 1.597,
+     "pct_text": "+1.6%",
+     "session_date": "2026-11-27",
+     "live": false,
+     "fx": false,
+     "check": "confirmed",
+     "provider": "Yahoo Finance",
+     "old": false
     },
     {
-      "title": "US futures before tonight's open",
-      "rows": [
-        {
-          "label": "S&P 500 futures",
-          "note": "an indication of how US shares may open",
-          "close": "7,342.00",
-          "pct": 0.462,
-          "pct_text": "+0.5%",
-          "session_date": "2026-11-30",
-          "live": true,
-          "fx": false,
-          "check": "single",
-          "provider": "Yahoo Finance",
-          "old": false
-        },
-        {
-          "label": "Nasdaq futures",
-          "note": "an indication of how US technology shares may open",
-          "close": "27,006.75",
-          "pct": 0.903,
-          "pct_text": "+0.9%",
-          "session_date": "2026-11-30",
-          "live": true,
-          "fx": false,
-          "check": "single",
-          "provider": "Yahoo Finance",
-          "old": false
-        }
-      ],
-      "summary": "S&P 500 futures are up (+0.5%).",
-      "asof": "2026-11-30",
-      "live": true,
-      "stale": false,
-      "confirmed": 0,
-      "checked": 2,
-      "providers": [
-        "Yahoo Finance"
-      ],
-      "key": "futures"
+     "label": "Nasdaq Composite",
+     "note": "technology-heavy US index",
+     "close": "24,129.50",
+     "pct": 2.305,
+     "pct_text": "+2.3%",
+     "session_date": "2026-11-27",
+     "live": false,
+     "fx": false,
+     "check": "confirmed",
+     "provider": "Yahoo Finance",
+     "old": false
     },
     {
-      "title": "Greater China today",
-      "rows": [
-        {
-          "label": "Shanghai Composite",
-          "note": "mainland China's main index",
-          "close": "3,674.49",
-          "pct": 1.8856,
-          "pct_text": "+1.9%",
-          "session_date": "2026-11-30",
-          "live": false,
-          "fx": false,
-          "check": "confirmed",
-          "provider": "Yahoo Finance",
-          "old": false
-        },
-        {
-          "label": "Shenzhen Component",
-          "note": "Shenzhen-listed companies, more technology",
-          "close": "11,153.74",
-          "pct": 3.141,
-          "pct_text": "+3.1%",
-          "session_date": "2026-11-30",
-          "live": false,
-          "fx": false,
-          "check": "confirmed",
-          "provider": "Yahoo Finance",
-          "old": false
-        },
-        {
-          "label": "CSI 300",
-          "note": "300 largest mainland companies",
-          "close": "4,114.32",
-          "pct": 1.26,
-          "pct_text": "+1.3%",
-          "session_date": "2026-11-30",
-          "live": false,
-          "fx": false,
-          "check": "single",
-          "provider": "Tencent Finance",
-          "old": false
-        },
-        {
-          "label": "Hang Seng",
-          "note": "Hong Kong's main index",
-          "close": "22,902.43",
-          "pct": 0.915,
-          "pct_text": "+0.9%",
-          "session_date": "2026-11-30",
-          "live": false,
-          "fx": false,
-          "check": "confirmed",
-          "provider": "Yahoo Finance",
-          "old": false
-        },
-        {
-          "label": "Hang Seng TECH",
-          "note": "large Chinese technology companies listed in Hong Kong",
-          "close": "3,671.79",
-          "pct": 0.93,
-          "pct_text": "+0.9%",
-          "session_date": "2026-11-30",
-          "live": false,
-          "fx": false,
-          "check": "single",
-          "provider": "Tencent Finance",
-          "old": false
-        },
-        {
-          "label": "US dollar in yuan",
-          "note": "yuan needed to buy one US dollar",
-          "close": "6.6409",
-          "pct": -0.1924,
-          "pct_text": "-0.2%",
-          "session_date": "2026-11-30",
-          "live": false,
-          "fx": true,
-          "check": "single",
-          "provider": "Yahoo Finance",
-          "old": false
-        }
-      ],
-      "summary": "Shanghai Composite rose sharply (+1.9%). Biggest move: Shenzhen Component rose sharply (+3.1%).",
-      "asof": "2026-11-30",
-      "live": false,
-      "stale": false,
-      "confirmed": 3,
-      "checked": 6,
-      "providers": [
-        "Tencent Finance",
-        "Yahoo Finance"
-      ],
-      "key": "china"
+     "label": "Dow Jones",
+     "note": "30 large US companies",
+     "close": "50,774.94",
+     "pct": 1.18,
+     "pct_text": "+1.2%",
+     "session_date": "2026-11-27",
+     "live": false,
+     "fx": false,
+     "check": "confirmed",
+     "provider": "Yahoo Finance",
+     "old": false
     },
     {
-      "title": "Singapore today",
-      "rows": [
-        {
-          "label": "Straits Times Index",
-          "note": "Singapore's main index",
-          "close": "4,988.56",
-          "pct": -0.134,
-          "pct_text": "-0.1%",
-          "session_date": "2026-11-30",
-          "live": false,
-          "fx": false,
-          "check": "single",
-          "provider": "Yahoo Finance",
-          "old": false
-        },
-        {
-          "label": "DBS",
-          "note": "Singapore's biggest bank",
-          "close": "66.20",
-          "pct": 0.076,
-          "pct_text": "+0.1%",
-          "session_date": "2026-11-30",
-          "live": false,
-          "fx": false,
-          "check": "single",
-          "provider": "Yahoo Finance",
-          "old": false
-        },
-        {
-          "label": "US dollar in SGD",
-          "note": "Singapore dollars needed to buy one US dollar",
-          "close": "1.2913",
-          "pct": 0.079,
-          "pct_text": "+0.1%",
-          "session_date": "2026-11-30",
-          "live": false,
-          "fx": true,
-          "check": "single",
-          "provider": "Yahoo Finance",
-          "old": false
-        }
-      ],
-      "summary": "Straits Times Index was flat (-0.1%).",
-      "asof": "2026-11-30",
-      "live": false,
-      "stale": false,
-      "confirmed": 0,
-      "checked": 3,
-      "providers": [
-        "Yahoo Finance"
-      ],
-      "key": "singapore"
+     "label": "Semiconductors (SOX)",
+     "note": "US-listed chip companies",
+     "close": "9,186.71",
+     "pct": 4.693,
+     "pct_text": "+4.7%",
+     "session_date": "2026-11-27",
+     "live": false,
+     "fx": false,
+     "check": "single",
+     "provider": "Yahoo Finance",
+     "old": false
     },
     {
-      "title": "Asia-Pacific today",
-      "rows": [
-        {
-          "label": "Nikkei 225",
-          "note": "Japan",
-          "close": "60,070.75",
-          "pct": 2.316,
-          "pct_text": "+2.3%",
-          "session_date": "2026-11-30",
-          "live": false,
-          "fx": false,
-          "check": "confirmed",
-          "provider": "Yahoo Finance",
-          "old": false
-        },
-        {
-          "label": "KOSPI",
-          "note": "South Korea, home of Samsung and SK Hynix",
-          "close": "5,221.17",
-          "pct": 6.215,
-          "pct_text": "+6.2%",
-          "session_date": "2026-11-30",
-          "live": false,
-          "fx": false,
-          "check": "confirmed",
-          "provider": "Yahoo Finance",
-          "old": false
-        },
-        {
-          "label": "Taiwan Weighted",
-          "note": "Taiwan, home of TSMC",
-          "close": "41,119.55",
-          "pct": 4.608,
-          "pct_text": "+4.6%",
-          "session_date": "2026-11-30",
-          "live": false,
-          "fx": false,
-          "check": "confirmed",
-          "provider": "Yahoo Finance",
-          "old": false
-        },
-        {
-          "label": "S&P/ASX 200",
-          "note": "Australia",
-          "close": "8,929.00",
-          "pct": 1.08,
-          "pct_text": "+1.1%",
-          "session_date": "2026-11-30",
-          "live": false,
-          "fx": false,
-          "check": "confirmed",
-          "provider": "Yahoo Finance",
-          "old": false
-        }
-      ],
-      "summary": "Nikkei 225 rose sharply (+2.3%). Biggest move: KOSPI rose sharply (+6.2%).",
-      "asof": "2026-11-30",
-      "live": false,
-      "stale": false,
-      "confirmed": 4,
-      "checked": 4,
-      "providers": [
-        "Yahoo Finance"
-      ],
-      "key": "apac"
+     "label": "Nvidia",
+     "note": "the biggest AI chip maker",
+     "close": "150.49",
+     "pct": 0.797,
+     "pct_text": "+0.8%",
+     "session_date": "2026-11-27",
+     "live": false,
+     "fx": false,
+     "check": "confirmed",
+     "provider": "Yahoo Finance",
+     "old": false
+    },
+    {
+     "label": "TSMC (US-listed)",
+     "note": "the Taiwan firm that manufactures most AI chips",
+     "close": "353.34",
+     "pct": 3.213,
+     "pct_text": "+3.2%",
+     "session_date": "2026-11-27",
+     "live": false,
+     "fx": false,
+     "check": "confirmed",
+     "provider": "Yahoo Finance",
+     "old": false
     }
-  ],
-  "market_take": "Greater China and broader Asia-Pacific equity benchmarks advanced during Monday trading while American stock futures pointed to higher opens. Singapore equities bucked the regional trend by edging lower.",
-  "stories": [
-    {
-      "id": "s22",
-      "title": "Why monetisation remains the missing piece in AI growth story",
-      "summary": "Amid the artificial intelligence race between the US and China, the monetisation of AI – rather than infrastructure buildout or adoption – will be the key focus for markets in 2027, according to asset manager Amundi. “The world doesn’t have a problem with AI adoption, the world has a problem with AI monetisation,” said Aidan Yao, senior investment strategist for Asia at Amundi Investment Institute, during a press conference on its 2027 Investment Outlook report on Monday. Yao said the AI...",
-      "url": "https://www.scmp.com/business/markets/article/3376310/why-monetisation-remains-missing-piece-ai-growth-story",
-      "source": "South China Morning Post",
-      "region": "global",
-      "published": "2026-11-30T10:30:19+00:00",
-      "channel": "ai",
-      "tier": 1,
-      "edited": true,
-      "verbatim": false,
-      "tag": "Industry",
-      "headline": "Amundi identifies monetisation as central focus for AI market growth",
-      "what": "Amundi Investment Institute said monetisation of artificial intelligence will be the key focus for markets in 2027.",
-      "why": "For investors evaluating technology stocks, commercial returns may determine long-term valuations."
-    },
-    {
-      "id": "s59",
-      "title": "Tencent launches Chatterfly voice assistant for writing and editing",
-      "summary": "Tencent launched Chatterfly on Monday, bringing its AI voice assistant to Windows, macOS, Android and iOS. The product lets users dictate loosely structured thoughts, add details or correct themselves mid-sentence, then receive organized text based on the full recording. Chatterfly combines speech recognition with task-specific “Skills” for work reports, meeting notes, project updates, marketing copy, […]",
-      "url": "https://technode.com/2026/11/30/tencent-launches-chatterfly-voice-assistant-for-writing-and-editing/",
-      "source": "TechNode",
-      "region": "global",
-      "published": "2026-11-30T07:06:51+00:00",
-      "channel": "ai",
-      "tier": 2,
-      "edited": true,
-      "verbatim": false,
-      "tag": "Consumer",
-      "headline": "Tencent launches Chatterfly voice assistant across desktop and mobile platforms",
-      "what": "Tencent launched Chatterfly on Monday to generate organised text from loosely structured speech across Windows, macOS, Android and iOS.",
-      "why": "For enterprise users creating documents, voice-to-text tools could streamline daily reporting tasks."
-    },
-    {
-      "id": "s57",
-      "title": "AI chipmaker Imvision Innovation raises over RMB 1 billion in Series C",
-      "summary": "Chinese AI chip developer Imvision Innovation has completed a Series C round exceeding RMB 1 billion, bringing its funding over the past six months to more than RMB 2 billion. The round was led by Chengtong’s reform investment fund, with participation from new investors and additional backing from existing shareholders. Founded in October 2024 and […]",
-      "url": "https://technode.com/2026/11/30/ai-chipmaker-imvision-innovation-raises-over-rmb-1-billion-in-series-c/",
-      "source": "TechNode",
-      "region": "global",
-      "published": "2026-11-30T07:09:45+00:00",
-      "channel": "ai",
-      "tier": 2,
-      "edited": true,
-      "verbatim": false,
-      "tag": "Enterprise",
-      "headline": "Imvision Innovation raises over RMB 1 billion in Series C round",
-      "what": "Imvision Innovation completed a Series C funding round exceeding RMB 1 billion, taking its six-month total above RMB 2 billion.",
-      "why": ""
-    },
-    {
-      "id": "s19",
-      "title": "Why A.I. Is Pitting Schools Against Google",
-      "summary": "A refusal to unbundle A.I. features from search for students has led some large American school districts to consider removing Google from the classroom.",
-      "url": "https://www.nytimes.com/2026/11/30/podcasts/the-daily/ai-gemini-schools-remove-google-search.html",
-      "source": "The New York Times",
-      "region": "global",
-      "published": "2026-11-30T11:00:11+00:00",
-      "channel": "ai",
-      "tier": 1,
-      "edited": true,
-      "verbatim": false,
-      "tag": "Policy",
-      "headline": "School districts consider removing Google over bundled AI search features",
-      "what": "Some large American school districts are considering removing Google from classrooms over its refusal to unbundle AI features from search.",
-      "why": "For educational organisations managing software deployments, unbundled search tools may help maintain administrative control."
-    },
-    {
-      "id": "s42",
-      "title": "China stocks rally on market support as economic woes linger",
-      "summary": "Chinese stocks extended gains after State Council support on Friday spurred the biggest market jump in more than two years. The CSI 300 index rose 1.3 per cent on Monday, following a 4.2 per cent gain in the previous trading session. The chip-heavy Star 50 gauge added 5.6 per cent, after surging 15 per cent on Friday. In Hong Kong, the Hang Seng Index added 0.9 per cent, joining a rally for stocks across Asia. The late surge made November the best month for the CSI 300 since April, with a gain...",
-      "url": "https://www.scmp.com/plus/business/china-business/article/3376296/china-stocks-rally-market-support-economic-woes-linger",
-      "source": "South China Morning Post",
-      "region": "global",
-      "published": "2026-11-30T09:20:45+00:00",
-      "channel": "markets",
-      "tier": 1,
-      "edited": true,
-      "verbatim": false,
-      "tag": "Markets",
-      "headline": "Chinese and Hong Kong stocks rise following government market support",
-      "what": "The CSI 300 index rose 1.3 per cent on Monday while the Hang Seng Index added 0.9 per cent after State Council support measures.",
-      "why": "For equity investors holding Asian assets, state backing could stabilise market sentiment."
-    },
-    {
-      "id": "s34",
-      "title": "U.S. Stocks Set to Extend Rally With Nvidia Conference in Focus",
-      "summary": "Major U.S. stock indexes were on course to open in the green, as Friday’s rebound in the AI trade continued into the new week.",
-      "url": "https://www.wsj.com/finance/stocks/u-s-stocks-set-to-extend-rally-with-nvidia-conference-in-focus-967eeb68?mod=rss_markets_main",
-      "source": "The Wall Street Journal",
-      "region": "global",
-      "published": "2026-11-30T10:00:00+00:00",
-      "channel": "markets",
-      "tier": 1,
-      "edited": true,
-      "verbatim": false,
-      "tag": "Markets",
-      "headline": "Major US stock indexes point higher as market rebound continues",
-      "what": "Major U.S. stock indexes were on course to open in the green on Monday as Friday's rebound continued.",
-      "why": "For global equity investors, extended gains in American shares could sustain broader market confidence."
-    },
-    {
-      "id": "s3",
-      "title": "Dollar Rises as Tech Stocks Recover, Markets Bet on December Fed Rate Rise",
-      "summary": "The dollar rose as tech stocks recovered and the markets bet on a December Fed rate rise.",
-      "url": "https://www.wsj.com/finance/currencies/u-s-dollar-seen-supported-unless-jobs-data-cools-df5e421d?mod=rss_markets_main",
-      "source": "The Wall Street Journal",
-      "region": "global",
-      "published": "2026-11-30T12:11:00+00:00",
-      "channel": "markets",
-      "tier": 1,
-      "edited": true,
-      "verbatim": false,
-      "tag": "Markets",
-      "headline": "US dollar rises while traders anticipate December Fed rate hike",
-      "what": "The dollar rose as tech stocks recovered and markets bet on a December Fed rate rise.",
-      "why": "For currency traders, monetary policy expectations could drive short-term foreign exchange moves."
-    }
-  ],
-  "outlook": "Market participants focus next on the upcoming United States manufacturing purchasing managers index for insight into economic momentum. Looking further ahead, the Federal Reserve interest rate decision remains a key focal point for monetary policy.",
-  "events": [
-    {
-      "name": "US Federal Reserve interest rate decision",
-      "start": "2026-12-08",
-      "end": "2026-12-09",
-      "kind": "policy",
-      "confirmed": true,
-      "where": "decision early Thu 10 Dec, Singapore time",
-      "why": "The Fed sets US interest rates. Lower rates usually help technology and AI shares, higher rates usually hurt them.",
-      "source": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
-      "days_away": 8,
-      "ongoing": false
-    }
-  ],
-  "calendar": [
-    {
-      "kind": "data",
-      "sort": "2026-12-01T15:00:00+00:00",
-      "title": "US: ISM Manufacturing PMI",
-      "when": "Tue 01 Dec, 23:00 Singapore time",
-      "plain": "a survey of how busy companies are; a reading above 50 means activity is growing"
-    }
-  ],
-  "glossary": [
-    {
-      "term": "Valuation",
-      "plain": "What a company is judged to be worth. A high valuation means investors expect a lot of future growth."
-    },
-    {
-      "term": "GPU / AI chip",
-      "plain": "A powerful computer chip that AI needs in order to learn and run. Nvidia makes most of them."
-    },
-    {
-      "term": "Index",
-      "plain": "A basket of shares used as a quick measure of a whole market. If the index is up, most big companies in it rose."
-    },
-    {
-      "term": "Interest rates / the Fed",
-      "plain": "The Fed is the US central bank. When it lowers interest rates, borrowing gets cheaper, which usually helps shares, especially technology."
-    }
-  ],
-  "writer": "gemini-3.5-flash",
-  "writer_note": "",
-  "prompt": {
-    "version": "2026-11-30.3",
-    "sections": [
-      "role",
-      "input",
-      "output",
-      "picking",
-      "writing",
-      "layout",
-      "example",
-      "accuracy",
-      "respect",
-      "format",
-      "self_check"
-    ],
-    "sha256": "c1acb0ea79b9",
-    "chars": 10142
+   ],
+   "summary": "S&P 500 rose sharply (+1.6%). Biggest move: Semiconductors (SOX) rose sharply (+4.7%).",
+   "asof": "2026-11-27",
+   "live": false,
+   "stale": false,
+   "confirmed": 5,
+   "checked": 6,
+   "providers": [
+    "Yahoo Finance"
+   ],
+   "key": "us"
   },
-  "editor_attempts": [
-    "gemini-3.5-flash: ok"
+  {
+   "title": "US futures before tonight's open",
+   "rows": [
+    {
+     "label": "S&P 500 futures",
+     "note": "an indication of how US shares may open",
+     "close": "7,342.00",
+     "pct": 0.462,
+     "pct_text": "+0.5%",
+     "session_date": "2026-11-30",
+     "live": true,
+     "fx": false,
+     "check": "single",
+     "provider": "Yahoo Finance",
+     "old": false
+    },
+    {
+     "label": "Nasdaq futures",
+     "note": "an indication of how US technology shares may open",
+     "close": "27,006.75",
+     "pct": 0.903,
+     "pct_text": "+0.9%",
+     "session_date": "2026-11-30",
+     "live": true,
+     "fx": false,
+     "check": "single",
+     "provider": "Yahoo Finance",
+     "old": false
+    }
+   ],
+   "summary": "S&P 500 futures are up (+0.5%).",
+   "asof": "2026-11-30",
+   "live": true,
+   "stale": false,
+   "confirmed": 0,
+   "checked": 2,
+   "providers": [
+    "Yahoo Finance"
+   ],
+   "key": "futures"
+  },
+  {
+   "title": "Greater China today",
+   "rows": [
+    {
+     "label": "Shanghai Composite",
+     "note": "mainland China's main index",
+     "close": "3,674.49",
+     "pct": 1.8856,
+     "pct_text": "+1.9%",
+     "session_date": "2026-11-30",
+     "live": false,
+     "fx": false,
+     "check": "confirmed",
+     "provider": "Yahoo Finance",
+     "old": false
+    },
+    {
+     "label": "Shenzhen Component",
+     "note": "Shenzhen-listed companies, more technology",
+     "close": "11,153.74",
+     "pct": 3.141,
+     "pct_text": "+3.1%",
+     "session_date": "2026-11-30",
+     "live": false,
+     "fx": false,
+     "check": "confirmed",
+     "provider": "Yahoo Finance",
+     "old": false
+    },
+    {
+     "label": "CSI 300",
+     "note": "300 largest mainland companies",
+     "close": "4,114.32",
+     "pct": 1.26,
+     "pct_text": "+1.3%",
+     "session_date": "2026-11-30",
+     "live": false,
+     "fx": false,
+     "check": "single",
+     "provider": "Tencent Finance",
+     "old": false
+    },
+    {
+     "label": "Hang Seng",
+     "note": "Hong Kong's main index",
+     "close": "22,902.43",
+     "pct": 0.915,
+     "pct_text": "+0.9%",
+     "session_date": "2026-11-30",
+     "live": false,
+     "fx": false,
+     "check": "confirmed",
+     "provider": "Yahoo Finance",
+     "old": false
+    },
+    {
+     "label": "Hang Seng TECH",
+     "note": "large Chinese technology companies listed in Hong Kong",
+     "close": "3,671.79",
+     "pct": 0.93,
+     "pct_text": "+0.9%",
+     "session_date": "2026-11-30",
+     "live": false,
+     "fx": false,
+     "check": "single",
+     "provider": "Tencent Finance",
+     "old": false
+    },
+    {
+     "label": "US dollar in yuan",
+     "note": "yuan needed to buy one US dollar",
+     "close": "6.6409",
+     "pct": -0.1924,
+     "pct_text": "-0.2%",
+     "session_date": "2026-11-30",
+     "live": false,
+     "fx": true,
+     "check": "single",
+     "provider": "Yahoo Finance",
+     "old": false
+    }
+   ],
+   "summary": "Shanghai Composite rose sharply (+1.9%). Biggest move: Shenzhen Component rose sharply (+3.1%).",
+   "asof": "2026-11-30",
+   "live": false,
+   "stale": false,
+   "confirmed": 3,
+   "checked": 6,
+   "providers": [
+    "Tencent Finance",
+    "Yahoo Finance"
+   ],
+   "key": "china"
+  },
+  {
+   "title": "Singapore today",
+   "rows": [
+    {
+     "label": "Straits Times Index",
+     "note": "Singapore's main index",
+     "close": "4,988.56",
+     "pct": -0.134,
+     "pct_text": "-0.1%",
+     "session_date": "2026-11-30",
+     "live": false,
+     "fx": false,
+     "check": "single",
+     "provider": "Yahoo Finance",
+     "old": false
+    },
+    {
+     "label": "DBS",
+     "note": "Singapore's biggest bank",
+     "close": "66.20",
+     "pct": 0.076,
+     "pct_text": "+0.1%",
+     "session_date": "2026-11-30",
+     "live": false,
+     "fx": false,
+     "check": "single",
+     "provider": "Yahoo Finance",
+     "old": false
+    },
+    {
+     "label": "US dollar in SGD",
+     "note": "Singapore dollars needed to buy one US dollar",
+     "close": "1.2913",
+     "pct": 0.079,
+     "pct_text": "+0.1%",
+     "session_date": "2026-11-30",
+     "live": false,
+     "fx": true,
+     "check": "single",
+     "provider": "Yahoo Finance",
+     "old": false
+    }
+   ],
+   "summary": "Straits Times Index was flat (-0.1%).",
+   "asof": "2026-11-30",
+   "live": false,
+   "stale": false,
+   "confirmed": 0,
+   "checked": 3,
+   "providers": [
+    "Yahoo Finance"
+   ],
+   "key": "singapore"
+  },
+  {
+   "title": "Asia-Pacific today",
+   "rows": [
+    {
+     "label": "Nikkei 225",
+     "note": "Japan",
+     "close": "60,070.75",
+     "pct": 2.316,
+     "pct_text": "+2.3%",
+     "session_date": "2026-11-30",
+     "live": false,
+     "fx": false,
+     "check": "confirmed",
+     "provider": "Yahoo Finance",
+     "old": false
+    },
+    {
+     "label": "KOSPI",
+     "note": "South Korea, home of Samsung and SK Hynix",
+     "close": "5,221.17",
+     "pct": 6.215,
+     "pct_text": "+6.2%",
+     "session_date": "2026-11-30",
+     "live": false,
+     "fx": false,
+     "check": "confirmed",
+     "provider": "Yahoo Finance",
+     "old": false
+    },
+    {
+     "label": "Taiwan Weighted",
+     "note": "Taiwan, home of TSMC",
+     "close": "41,119.55",
+     "pct": 4.608,
+     "pct_text": "+4.6%",
+     "session_date": "2026-11-30",
+     "live": false,
+     "fx": false,
+     "check": "confirmed",
+     "provider": "Yahoo Finance",
+     "old": false
+    },
+    {
+     "label": "S&P/ASX 200",
+     "note": "Australia",
+     "close": "8,929.00",
+     "pct": 1.08,
+     "pct_text": "+1.1%",
+     "session_date": "2026-11-30",
+     "live": false,
+     "fx": false,
+     "check": "confirmed",
+     "provider": "Yahoo Finance",
+     "old": false
+    }
+   ],
+   "summary": "Nikkei 225 rose sharply (+2.3%). Biggest move: KOSPI rose sharply (+6.2%).",
+   "asof": "2026-11-30",
+   "live": false,
+   "stale": false,
+   "confirmed": 4,
+   "checked": 4,
+   "providers": [
+    "Yahoo Finance"
+   ],
+   "key": "apac"
+  }
+ ],
+ "market_take": "Greater China and broader Asia-Pacific equity benchmarks advanced during Monday trading while American stock futures pointed to higher opens. Singapore equities bucked the regional trend by edging lower.",
+ "stories": [
+  {
+   "id": "s22",
+   "title": "Why monetisation remains the missing piece in AI growth story",
+   "summary": "Amid the artificial intelligence race between the US and China, the monetisation of AI – rather than infrastructure buildout or adoption – will be the key focus for markets in 2027, according to asset manager Amundi. “The world doesn’t have a problem with AI adoption, the world has a problem with AI monetisation,” said Aidan Yao, senior investment strategist for Asia at Amundi Investment Institute, during a press conference on its 2027 Investment Outlook report on Monday. Yao said the AI...",
+   "url": "https://www.scmp.com/business/markets/article/3376310/why-monetisation-remains-missing-piece-ai-growth-story",
+   "source": "South China Morning Post",
+   "region": "global",
+   "published": "2026-11-30T10:30:19+00:00",
+   "channel": "ai",
+   "tier": 1,
+   "edited": true,
+   "verbatim": false,
+   "tag": "Industry",
+   "headline": "Amundi identifies monetisation as central focus for AI market growth",
+   "what": "Amundi Investment Institute said monetisation of artificial intelligence will be the key focus for markets in 2027.",
+   "why": "For investors evaluating technology stocks, commercial returns may determine long-term valuations."
+  },
+  {
+   "id": "s59",
+   "title": "Tencent launches Chatterfly voice assistant for writing and editing",
+   "summary": "Tencent launched Chatterfly on Monday, bringing its AI voice assistant to Windows, macOS, Android and iOS. The product lets users dictate loosely structured thoughts, add details or correct themselves mid-sentence, then receive organized text based on the full recording. Chatterfly combines speech recognition with task-specific “Skills” for work reports, meeting notes, project updates, marketing copy, […]",
+   "url": "https://technode.com/2026/11/30/tencent-launches-chatterfly-voice-assistant-for-writing-and-editing/",
+   "source": "TechNode",
+   "region": "global",
+   "published": "2026-11-30T07:06:51+00:00",
+   "channel": "ai",
+   "tier": 2,
+   "edited": true,
+   "verbatim": false,
+   "tag": "Consumer",
+   "headline": "Tencent launches Chatterfly voice assistant across desktop and mobile platforms",
+   "what": "Tencent launched Chatterfly on Monday to generate organised text from loosely structured speech across Windows, macOS, Android and iOS.",
+   "why": "For enterprise users creating documents, voice-to-text tools could streamline daily reporting tasks."
+  },
+  {
+   "id": "s57",
+   "title": "AI chipmaker Imvision Innovation raises over RMB 1 billion in Series C",
+   "summary": "Chinese AI chip developer Imvision Innovation has completed a Series C round exceeding RMB 1 billion, bringing its funding over the past six months to more than RMB 2 billion. The round was led by Chengtong’s reform investment fund, with participation from new investors and additional backing from existing shareholders. Founded in October 2024 and […]",
+   "url": "https://technode.com/2026/11/30/ai-chipmaker-imvision-innovation-raises-over-rmb-1-billion-in-series-c/",
+   "source": "TechNode",
+   "region": "global",
+   "published": "2026-11-30T07:09:45+00:00",
+   "channel": "ai",
+   "tier": 2,
+   "edited": true,
+   "verbatim": false,
+   "tag": "Enterprise",
+   "headline": "Imvision Innovation raises over RMB 1 billion in Series C round",
+   "what": "Imvision Innovation completed a Series C funding round exceeding RMB 1 billion, taking its six-month total above RMB 2 billion.",
+   "why": ""
+  },
+  {
+   "id": "s19",
+   "title": "Why A.I. Is Pitting Schools Against Google",
+   "summary": "A refusal to unbundle A.I. features from search for students has led some large American school districts to consider removing Google from the classroom.",
+   "url": "https://www.nytimes.com/2026/11/30/podcasts/the-daily/ai-gemini-schools-remove-google-search.html",
+   "source": "The New York Times",
+   "region": "global",
+   "published": "2026-11-30T11:00:11+00:00",
+   "channel": "ai",
+   "tier": 1,
+   "edited": true,
+   "verbatim": false,
+   "tag": "Policy",
+   "headline": "School districts consider removing Google over bundled AI search features",
+   "what": "Some large American school districts are considering removing Google from classrooms over its refusal to unbundle AI features from search.",
+   "why": "For educational organisations managing software deployments, unbundled search tools may help maintain administrative control."
+  },
+  {
+   "id": "s42",
+   "title": "China stocks rally on market support as economic woes linger",
+   "summary": "Chinese stocks extended gains after State Council support on Friday spurred the biggest market jump in more than two years. The CSI 300 index rose 1.3 per cent on Monday, following a 4.2 per cent gain in the previous trading session. The chip-heavy Star 50 gauge added 5.6 per cent, after surging 15 per cent on Friday. In Hong Kong, the Hang Seng Index added 0.9 per cent, joining a rally for stocks across Asia. The late surge made November the best month for the CSI 300 since April, with a gain...",
+   "url": "https://www.scmp.com/plus/business/china-business/article/3376296/china-stocks-rally-market-support-economic-woes-linger",
+   "source": "South China Morning Post",
+   "region": "global",
+   "published": "2026-11-30T09:20:45+00:00",
+   "channel": "markets",
+   "tier": 1,
+   "edited": true,
+   "verbatim": false,
+   "tag": "Markets",
+   "headline": "Chinese and Hong Kong stocks rise following government market support",
+   "what": "The CSI 300 index rose 1.3 per cent on Monday while the Hang Seng Index added 0.9 per cent after State Council support measures.",
+   "why": "For equity investors holding Asian assets, state backing could stabilise market sentiment."
+  },
+  {
+   "id": "s34",
+   "title": "U.S. Stocks Set to Extend Rally With Nvidia Conference in Focus",
+   "summary": "Major U.S. stock indexes were on course to open in the green, as Friday’s rebound in the AI trade continued into the new week.",
+   "url": "https://www.wsj.com/finance/stocks/u-s-stocks-set-to-extend-rally-with-nvidia-conference-in-focus-967eeb68?mod=rss_markets_main",
+   "source": "The Wall Street Journal",
+   "region": "global",
+   "published": "2026-11-30T10:00:00+00:00",
+   "channel": "markets",
+   "tier": 1,
+   "edited": true,
+   "verbatim": false,
+   "tag": "Markets",
+   "headline": "Major US stock indexes point higher as market rebound continues",
+   "what": "Major U.S. stock indexes were on course to open in the green on Monday as Friday's rebound continued.",
+   "why": "For global equity investors, extended gains in American shares could sustain broader market confidence."
+  },
+  {
+   "id": "s3",
+   "title": "Dollar Rises as Tech Stocks Recover, Markets Bet on December Fed Rate Rise",
+   "summary": "The dollar rose as tech stocks recovered and the markets bet on a December Fed rate rise.",
+   "url": "https://www.wsj.com/finance/currencies/u-s-dollar-seen-supported-unless-jobs-data-cools-df5e421d?mod=rss_markets_main",
+   "source": "The Wall Street Journal",
+   "region": "global",
+   "published": "2026-11-30T12:11:00+00:00",
+   "channel": "markets",
+   "tier": 1,
+   "edited": true,
+   "verbatim": false,
+   "tag": "Markets",
+   "headline": "US dollar rises while traders anticipate December Fed rate hike",
+   "what": "The dollar rose as tech stocks recovered and markets bet on a December Fed rate rise.",
+   "why": "For currency traders, monetary policy expectations could drive short-term foreign exchange moves."
+  }
+ ],
+ "outlook": "Market participants focus next on the upcoming United States manufacturing purchasing managers index for insight into economic momentum. Looking further ahead, the Federal Reserve interest rate decision remains a key focal point for monetary policy.",
+ "events": [
+  {
+   "name": "US Federal Reserve interest rate decision",
+   "start": "2026-12-08",
+   "end": "2026-12-09",
+   "kind": "policy",
+   "confirmed": true,
+   "where": "decision early Thu 10 Dec, Singapore time",
+   "why": "The Fed sets US interest rates. Lower rates usually help technology and AI shares, higher rates usually hurt them.",
+   "source": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+   "days_away": 8,
+   "ongoing": false
+  }
+ ],
+ "calendar": [
+  {
+   "kind": "data",
+   "sort": "2026-12-01T15:00:00+00:00",
+   "title": "US: ISM Manufacturing PMI",
+   "when": "Tue 01 Dec, 23:00 Singapore time",
+   "plain": "a survey of how busy companies are; a reading above 50 means activity is growing"
+  }
+ ],
+ "glossary": [
+  {
+   "term": "Valuation",
+   "plain": "What a company is judged to be worth. A high valuation means investors expect a lot of future growth."
+  },
+  {
+   "term": "GPU / AI chip",
+   "plain": "A powerful computer chip that AI needs in order to learn and run. Nvidia makes most of them."
+  },
+  {
+   "term": "Index",
+   "plain": "A basket of shares used as a quick measure of a whole market. If the index is up, most big companies in it rose."
+  },
+  {
+   "term": "Interest rates / the Fed",
+   "plain": "The Fed is the US central bank. When it lowers interest rates, borrowing gets cheaper, which usually helps shares, especially technology."
+  }
+ ],
+ "writer": "gemini-3.5-flash",
+ "writer_note": "",
+ "prompt": {
+  "version": "2026-11-30.3",
+  "sections": [
+   "role",
+   "input",
+   "output",
+   "picking",
+   "writing",
+   "layout",
+   "example",
+   "accuracy",
+   "respect",
+   "format",
+   "self_check"
   ],
-  "rejected": [
-    "5 sensitive stories left out before editing",
-    "s57.why: says something rose, source does not"
-  ],
-  "problems": [
-    "news feed 'The Guardian' unavailable (HTTPStatusError)",
-    "news feed 'Breaking Defense' unavailable (HTTPStatusError)",
-    "news feed 'e27' unavailable (HTTPStatusError)",
-    "company results calendar incomplete (5 day(s) unavailable)"
-  ],
-  "notes": [
-    "company results calendar incomplete (5 day(s) unavailable)"
-  ],
-  "candidates": 121,
-  "held": false,
-  "held_reason": ""
+  "sha256": "c1acb0ea79b9",
+  "chars": 10142
+ },
+ "editor_attempts": [
+  "gemini-3.5-flash: ok"
+ ],
+ "rejected": [
+  "5 sensitive stories left out before editing",
+  "s57.why: says something rose, source does not"
+ ],
+ "problems": [
+  "news feed 'The Guardian' unavailable (HTTPStatusError)",
+  "news feed 'Breaking Defense' unavailable (HTTPStatusError)",
+  "news feed 'e27' unavailable (HTTPStatusError)",
+  "company results calendar incomplete (5 day(s) unavailable)"
+ ],
+ "notes": [
+  "company results calendar incomplete (5 day(s) unavailable)"
+ ],
+ "candidates": 121,
+ "held": false,
+ "held_reason": "",
+ "zh": {
+  "500 biggest US companies": "美国市值最大的500家公司",
+  "technology-heavy US index": "以科技股为主的美国指数",
+  "30 large US companies": "美国30家大型企业",
+  "US-listed chip companies": "在美国上市的芯片公司",
+  "the biggest AI chip maker": "最大的AI芯片制造商",
+  "the Taiwan firm that manufactures most AI chips": "制造大部分AI芯片的台湾企业",
+  "mainland China's main index": "中国内地主要指数",
+  "Shenzhen-listed companies, more technology": "深圳上市企业，科技属性更强",
+  "300 largest mainland companies": "中国内地市值最大的300家公司",
+  "Hong Kong's main index": "香港主要指数",
+  "large Chinese technology companies listed in Hong Kong": "在香港上市的大型中国科技公司",
+  "yuan needed to buy one US dollar": "美元兑人民币汇率",
+  "Singapore's main index": "新加坡主要指数",
+  "Singapore's biggest bank": "新加坡最大银行",
+  "Singapore dollars needed to buy one US dollar": "美元兑新加坡元汇率",
+  "Japan": "日本",
+  "South Korea, home of Samsung and SK Hynix": "韩国，三星和SK海力士所在地",
+  "Taiwan, home of TSMC": "台湾，台积电（TSMC）所在地",
+  "Australia": "澳大利亚",
+  "US: ISM Manufacturing PMI": "美国：ISM制造业采购经理指数（PMI）",
+  "Tue 01 Dec, 23:00 Singapore time": "12月1日（周二）新加坡时间23:00",
+  "a survey of how busy companies are; a reading above 50 means activity is growing": "一项衡量企业业务繁忙程度的调查；读数在50以上意味着活动正在增长",
+  "US Federal Reserve interest rate decision": "美国联邦储备委员会（美联储）利率决议",
+  "decision early Thu 10 Dec, Singapore time": "决议将于新加坡时间12月10日（周四）清晨公布",
+  "The Fed sets US interest rates. Lower rates usually help technology and AI shares, higher rates usually hurt them.": "美联储负责制定美国利率。较低的利率通常有利于科技股和AI股票，较高的利率通常会对其造成打击。",
+  "Interest rates / the Fed": "利率 / 美联储（The Fed）",
+  "The Fed is the US central bank. When it lowers interest rates, borrowing gets cheaper, which usually helps shares, especially technology.": "美联储是美国的中枢银行。当其下调利率时，借贷成本会降低，这通常有利于股票，尤其是科技股。",
+  "Amundi reported that commercial monetisation of artificial intelligence is becoming the primary focus for financial markets. Chinese and Hong Kong stock benchmarks advanced following state announcements of market support.": "东方汇理（Amundi）指出，人工智能（AI）的商业变现正成为金融市场的核心焦点。在国家宣布市场支持政策后，中国内地及香港股市基准指数上涨。",
+  "Technology companies are shifting focus towards commercial product launches and capital accumulation for hardware infrastructure. Meanwhile, financial strategists are demanding clearer paths to financial returns from these expanding investments.": "科技公司的重心正转向商业产品发布和硬件基础设施的资金积累。同时，金融策略师要求这些不断扩大的投资展现出更清晰的财务回报路径。",
+  "Amundi identifies monetisation as central focus for AI market growth": "东方汇理认为变现是AI市场增长的核心焦点",
+  "Amundi Investment Institute said monetisation of artificial intelligence will be the key focus for markets in 2027.": "东方汇理研究院（Amundi Investment Institute）表示，人工智能的商业变现将是2027年市场的关键焦点。",
+  "For investors evaluating technology stocks, commercial returns may determine long-term valuations.": "对于评估科技股的投资者而言，商业回报可能决定长期估值。",
+  "Tencent launches Chatterfly voice assistant across desktop and mobile platforms": "腾讯在桌面和移动平台推出语音助手Chatterfly",
+  "Tencent launched Chatterfly on Monday to generate organised text from loosely structured speech across Windows, macOS, Android and iOS.": "腾讯于周一推出了Chatterfly，支持在Windows、macOS、Android和iOS平台上将结构松散的语音转化为有条理的文本。",
+  "For enterprise users creating documents, voice-to-text tools could streamline daily reporting tasks.": "对于创建文档的企业用户而言，语音转文本工具可以简化日常报告任务。",
+  "Imvision Innovation raises over RMB 1 billion in Series C round": "昂楷科技（Imvision Innovation）C轮融资超过10亿元人民币",
+  "School districts consider removing Google over bundled AI search features": "由于捆绑AI搜索功能，学区考虑禁用谷歌（Google）",
+  "Some large American school districts are considering removing Google from classrooms over its refusal to unbundle AI features from search.": "美国一些大型学区正考虑将谷歌从课堂中移除，因其拒绝将AI功能从搜索中剥离。",
+  "For educational organisations managing software deployments, unbundled search tools may help maintain administrative control.": "对于管理软件部署的教育机构而言，未捆绑的搜索工具可能有助于保持行政控制。",
+  "Chinese and Hong Kong stocks rise following government market support": "在政府出台市场支持政策后，中国内地及香港股市上涨",
+  "The CSI 300 index rose 1.3 per cent on Monday while the Hang Seng Index added 0.9 per cent after State Council support measures.": "在国务院出台支持措施后，沪深300指数周一上涨1.3%，恒生指数上涨0.9%。",
+  "For equity investors holding Asian assets, state backing could stabilise market sentiment.": "对于持有亚洲资产的股票投资者而言，国家背书可以稳定市场情绪。",
+  "Major US stock indexes point higher as market rebound continues": "随着市场反弹持续，美国主要股票指数指向更高",
+  "Major U.S. stock indexes were on course to open in the green on Monday as Friday's rebound continued.": "随着周五的反弹持续，美国主要股票指数周一有望高开。",
+  "For global equity investors, extended gains in American shares could sustain broader market confidence.": "对于全球股票投资者而言，美股的持续上涨可以维持更广泛的市场信心。",
+  "US dollar rises while traders anticipate December Fed rate hike": "在交易员预计美联储12月加息之际美元上涨",
+  "The dollar rose as tech stocks recovered and markets bet on a December Fed rate rise.": "随着科技股复苏以及市场押注美联储12月加息，美元上涨。",
+  "For currency traders, monetary policy expectations could drive short-term foreign exchange moves.": "对于外汇交易员而言，货币政策预期可能会驱动短期的外汇走势.",
+  "Greater China and broader Asia-Pacific equity benchmarks advanced during Monday trading while American stock futures pointed to higher opens. Singapore equities bucked the regional trend by edging lower.": "大中华区及亚太地区其他股市基准指数周一交易时段上涨，美股期货则指向高开。新加坡股市逆势微跌。",
+  "S&P 500 rose sharply (+1.6%). Biggest move: Semiconductors (SOX) rose sharply (+4.7%).": "标普500指数大幅上涨（+1.6%）。最大变动板块：半导体指数（SOX）大幅上涨（+4.7%）。",
+  "S&P 500 futures are up (+0.5%).": "标普500指数期货上涨（+0.5%）。",
+  "an indication of how US shares may open": "美股可能开盘走势的迹象",
+  "an indication of how US technology shares may open": "美国科技股可能开盘走势的迹象",
+  "Shanghai Composite rose sharply (+1.9%). Biggest move: Shenzhen Component rose sharply (+3.1%).": "上证综合指数大幅上涨（+1.9%）。最大变动板块：深圳成指大幅上涨（+3.1%）。",
+  "Straits Times Index was flat (-0.1%).": "海峡时报指数持平（-0.1%）。",
+  "Nikkei 225 rose sharply (+2.3%). Biggest move: KOSPI rose sharply (+6.2%).": "日经225指数大幅上涨（+2.3%）。最大变动板块：韩国综合股价指数（KOSPI）大幅上涨（+6.2%）。",
+  "Market participants focus next on the upcoming United States manufacturing purchasing managers index for insight into economic momentum. Looking further ahead, the Federal Reserve interest rate decision remains a key focal point for monetary policy.": "市场参与者接下来将关注即将发布的美国制造业采购经理指数，以洞察经济动能。放眼更长远，美联储的利率决定依然是货币政策的关键焦点。",
+  "Valuation": "估值（Valuation）",
+  "What a company is judged to be worth. A high valuation means investors expect a lot of future growth.": "对公司价值的判断。高估值意味着投资者对其未来增长有很高期望。",
+  "GPU / AI chip": "图形处理器（GPU）/ AI芯片（GPU / AI chip）",
+  "A powerful computer chip that AI needs in order to learn and run. Nvidia makes most of them.": "AI学习和运行所需的强大计算机芯片。英伟达（Nvidia）制造了其中大部分芯片。",
+  "Index": "指数（Index）",
+  "A basket of shares used as a quick measure of a whole market. If the index is up, most big companies in it rose.": "用作衡量整个市场快速指标的一篮子股票。如果指数上涨，其中大多数大公司都在上涨。"
+ }
 }
