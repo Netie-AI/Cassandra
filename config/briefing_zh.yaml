@@ -21,6 +21,8 @@ names:
   "S&P/ASX 200": 澳洲ASX200
   "S&P 500 futures": 标普500期货
   "Nasdaq futures": 纳指期货
+  "US dollar in yuan": 美元兑人民币
+  "US dollar in SGD": 美元兑新元
 
 # Table titles by block key.
 blocks: {china: 大中华区, singapore: 新加坡, apac: 亚太, us: 美股, futures: 美股期货}

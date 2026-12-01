@@ -125,6 +125,20 @@ falls back to wire copy is still published after one retry, labelled on the page
 does not publish wire copy. The page is public: it carries public news and links only. Build it
 locally with `python scripts/briefing_site.py OUT_DIR reports/briefings URL`.
 
+The page is Chinese first, with an EN button in the masthead (the choice is remembered on the
+phone). `src/briefing/zh_page.py` translates every string the page shows once, with
+`gemini-3.1-flash-lite` first (`GEMINI_TRANSLATE_MODELS` overrides; about 4 s per 40 strings), and
+keeps a translation only when its numbers have the same values as the English ("$2 billion" =
+"20亿美元"; an invented date or a rounded figure is refused and that sentence stays English).
+Translations are saved in the edition JSON and in `briefing/data/zh_memory.json`, so a rebuild asks
+again only for refused strings. Market names and table titles come from `config/briefing_zh.yaml`,
+never from a model, and the group message uses the same Chinese headlines as the page. No web
+fonts: the page uses each phone's own Chinese face (Google Fonts is slow and blocked in mainland
+China). Pictures are our own: the original story art, a heat map of the day's market moves, a
+one-month trend line per market row (daily closes kept as `series` in each row), and market tiles
+on the `share.png` link preview. Publisher photos are never used, and AI image generation answers
+HTTP 429 on this key's free tier, like search grounding.
+
 ### Dead-man
 
 `.github/workflows/briefing-deadman.yml` runs every 6 hours (`0 */6 * * *`) and on demand.

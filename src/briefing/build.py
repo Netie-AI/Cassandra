@@ -79,7 +79,8 @@ def market_block(title: str, quotes: list[sources.Quote], *, weekly: bool = Fals
             pct, note = None, f"{q.note} · figure withheld, sources disagree"
         rows.append({"label": q.label, "note": note, "close": f"{q.close:,.4f}" if q.fx else f"{q.close:,.2f}",
                      "pct": pct, "pct_text": _pct(pct), "session_date": q.session_date,
-                     "live": q.live and not q.fx, "fx": q.fx, "check": q.check, "provider": q.provider})
+                     "live": q.live and not q.fx, "fx": q.fx, "check": q.check, "provider": q.provider,
+                     "series": [float(f"{c:.6g}") for c in q.series]})
     # currencies trade around the clock, so they say nothing about which session the table shows
     dated = [r for r in rows if not r["fx"]] or rows
     asof = max(r["session_date"] for r in dated)
