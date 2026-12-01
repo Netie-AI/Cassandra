@@ -92,21 +92,9 @@ def translate(headlines: list[str], call: Callable[[str], str] | None = None) ->
     if not headlines:
         return [], []
     if call is None:
-        key = os.getenv("GEMINI_API_KEY")
-        if not key:
-            return headlines, ["no GEMINI_API_KEY: headlines left in English"]
-        from src.report import _gemini_generate
-        models = [m.strip() for m in os.getenv("GEMINI_BRIEFING_MODELS", writer.DEFAULT_MODELS).split(",") if m.strip()]
-
-        def call(prompt: str) -> str:
-            last: Exception | None = None
-            for m in models:
-                try:
-                    return _gemini_generate(key, prompt, SYSTEM_ZH, model=m, max_tokens=1024,
-                                            temperature=0.2, json_mode=True, timeout=60)
-                except Exception as exc:          # never str(exc): the URL carries the key
-                    last = exc
-            raise RuntimeError(type(last).__name__ if last else "no model")
+        call = any_editor(SYSTEM_ZH)
+        if call is None:
+            return headlines, ["no AI editor key set: headlines left in English"]
     try:
         out = json.loads(writer._strip_fences(call(json.dumps(headlines, ensure_ascii=False))))
         if isinstance(out, dict):                 # {"headlines": [...]}: take the list inside
@@ -118,20 +106,43 @@ def translate(headlines: list[str], call: Callable[[str], str] | None = None) ->
     result, notes = [], []
     for en, zh in zip(headlines, out):
         zh = str(zh).strip()
-        if zh and _digits(en) == _digits(zh) and "—" not in zh:
+        hype = [w for w in load_zh().get("banned", []) if w in zh]
+        if zh and _digits(en) == _digits(zh) and "—" not in zh and not hype:
             result.append(zh)
         else:
             result.append(en)
-            notes.append(f"kept English (numbers changed in translation): {en[:60]}")
+            why = f"banned word {hype[0]}" if hype else "numbers changed in translation"
+            notes.append(f"kept English ({why}): {en[:60]}")
     return result, notes
+
+
+def any_editor(system: str):
+    """A call that tries every configured editor in order (Gemini if its key is set, then the writers
+    in config/briefing.yaml whose keys are set, e.g. OpenVault on the box). None when none is set."""
+    editors = writer._editors(os.getenv("GEMINI_API_KEY", "").strip(),
+                              sources.load_config().get("writers") or [], system=system)
+    if not editors:
+        return None
+
+    def call(prompt: str) -> str:
+        errors = []
+        for label, fn in editors:
+            try:
+                return fn(prompt)
+            except Exception as exc:              # never str(exc): a URL may carry a key
+                errors.append(f"{label}: {type(exc).__name__}")
+        raise RuntimeError("; ".join(errors))
+    return call
 
 
 SYSTEM_ZH = """\
 Translate each English news headline in the JSON list into a concise simplified-Chinese news
 headline for business readers. Keep every number exactly as written, with its unit and currency.
 Use the common Chinese name of a company or product when one exists, otherwise keep the original.
-Do not add facts, opinions, emojis or punctuation flourishes. No dashes. Return a JSON list of
-strings in the same order, nothing else."""
+Do not add facts, opinions, emojis or punctuation flourishes. No dashes. Write natural Chinese,
+not word for word. Never use 震惊, 炸裂, 重磅, 王炸, 刚刚, 竟然, 赋能, 抓手, 闭环, 颗粒度, 底层逻辑,
+值得一提的是, 总而言之, 此外, 至关重要. Put a space between Chinese and English words or digits.
+Return a JSON list of strings in the same order, nothing else."""
 
 
 def compose(ed: dict, url: str, *, tool: str = "", call: Callable[[str], str] | None = None,

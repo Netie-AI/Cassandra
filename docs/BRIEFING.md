@@ -26,6 +26,8 @@ python -m src.briefing --edition auto --send        # what the scheduler calls
 Preview the last build at `/briefing` on the local API, or open `reports/briefings/latest.html`.
 Schedule on Windows: `scripts/register-briefing-tasks.ps1` (calls `scripts/run-briefing.ps1`).
 
+Step-by-step setup on your own machine: `docs/RUN_ON_YOUR_COMPUTER.md`.
+
 On the box (no systemd unit), cron calls `scripts/run_daily_box.sh`. That script fetches the
 Gemini chat (scheduled actions only when `GEMINI_SOURCE` is `scheduled` or `both`), builds the
 edition, and pushes a `gh-pages` checkout as `cassandra-briefing`.

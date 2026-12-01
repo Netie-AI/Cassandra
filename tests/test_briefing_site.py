@@ -19,7 +19,7 @@ def _ed(edition, date, at, headline):
 
 
 def test_site_has_latest_editions_newest_first_an_app_icon_and_the_group_message(tmp_path, monkeypatch):
-    monkeypatch.delenv("GEMINI_API_KEY", raising=False)                     # no network in tests
+    monkeypatch.setattr(briefing_site.message_zh, "any_editor", lambda system: None)   # no network in tests
     data = tmp_path / "data"
     data.mkdir()
     for name, ed in (("2026-11-20-evening", _ed("evening", "2026-11-20", "2026-11-20T12:35:00+00:00", "Old evening")),
@@ -39,3 +39,19 @@ def test_site_has_latest_editions_newest_first_an_app_icon_and_the_group_message
     assert (tmp_path / "site" / "icon-512.png").stat().st_size > 0
     assert text.splitlines()[0] == "Cassandra Morning Edition · Mon 23 Nov 2026"
     assert "• Alibaba ships a model" in text and text.rstrip().endswith("https://example.org/briefing/")
+
+
+def test_weekly_comic_is_on_the_page_and_announced_on_its_day(tmp_path, monkeypatch):
+    monkeypatch.setattr(briefing_site.message_zh, "any_editor", lambda system: None)
+    data = tmp_path / "data"
+    data.mkdir()
+    (data / "2026-11-27-evening.json").write_text(json.dumps(
+        _ed("evening", "2026-11-27", "2026-11-27T12:35:00+00:00", "Fri story")), encoding="utf-8")
+    site = tmp_path / "site"
+    site.mkdir()
+    (site / "comic-2026-11-27.png").write_bytes(b"png")
+    (site / "comic-2026-11-13.png").write_bytes(b"png")                       # older than a week: ignored
+    briefing_site.build(site, data, "https://example.org/b/", card=False)
+    html = (site / "index.html").read_text(encoding="utf-8")
+    assert 'src="comic-2026-11-27.png"' in html and "comic-2026-11-13" not in html
+    assert "【每周漫画】https://example.org/b/comic-2026-11-27.png" in (site / "message_zh.txt").read_text(encoding="utf-8")

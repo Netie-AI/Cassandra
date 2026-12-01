@@ -11,6 +11,7 @@ SITE_DIR/message_zh.txt      the Chinese group message (src/briefing/message_zh.
 SITE_DIR/latest.json         the newest edition, for scripts/briefing_message_zh.py on the laptop
 DATA_DIR holds the edition JSON files written by `python -m src.briefing`.
 """
+import datetime as dt
 import json
 import pathlib
 import shutil
@@ -90,15 +91,31 @@ def share_card(site: pathlib.Path, ed: dict, teaser: str, headlines: list[str]) 
         page_file.unlink(missing_ok=True)
 
 
+def latest_comic(site: pathlib.Path, newest: dict) -> pathlib.Path | None:
+    """The newest weekly comic in SITE_DIR made in the 7 days up to the newest edition."""
+    day = dt.date.fromisoformat(newest["date"])
+    found = sorted(p for p in site.glob("comic-????-??-??.png")
+                   if 0 <= (day - dt.date.fromisoformat(p.stem[6:])).days < 7)
+    return found[-1] if found else None
+
+
 def build(site: pathlib.Path, data: pathlib.Path, url: str, *, card: bool = True) -> str:
     eds = load_editions(data)
     newest = eds[0]
     site.mkdir(parents=True, exist_ok=True)
     zh_text, zh_notes = message_zh.compose(newest, url)
+    comic = latest_comic(site, newest)
+    if comic and comic.stem[6:] == newest["date"]:      # announced in the group on the day it is made
+        zh_text = zh_text.rstrip("\n") + f"\n\n【每周漫画】{url}{comic.name}\n"
     teaser = message_zh.teaser(newest, message_zh.load_zh())
     desc = " · ".join(s["headline"] for s in newest["stories"][:2])
+    page = render(eds)
+    if comic:
+        page = page.replace("<footer", f'<section class="comic" style="margin-top:28px"><h2>本周漫画 · Comic of the week</h2>'
+                                       f'<img src="{comic.name}" alt="Cassandra weekly comic" loading="lazy" '
+                                       f'style="width:100%;height:auto;border:1px solid var(--rule)"></section><footer', 1)
     (site / "index.html").write_text(head(f"{teaser} | Cassandra {newest['date_label']}", desc, url)
-                                     + render(eds) + "</html>\n", encoding="utf-8")
+                                     + page + "</html>\n", encoding="utf-8")
     (site / "manifest.webmanifest").write_text(MANIFEST, encoding="utf-8")
     for n in (192, 512):
         shutil.copyfile(ROOT / "scripts" / "briefing_site_assets" / f"icon-{n}.png", site / f"icon-{n}.png")

@@ -55,3 +55,16 @@ tips:
     body: 复杂任务一次性交给 AI 往往效果差。先拆成"收集资料、整理要点、起草、检查"几步，每步单独做、单独确认，整体准确率会明显提高。
   - title: 记录好用的提示词
     body: 效果好的提示词要保存下来，形成团队的模板库。下次直接复用、逐步改进，比每次从零开始更快，也让不同同事的输出质量更一致。
+
+# Chinese sensitive terms (substring match, Chinese has no word breaks). Text written in Chinese
+# by a model (the weekly comic) that contains one is refused. Mirrors sensitive_terms in briefing.yaml.
+sensitive: ["华为", "海思", "中芯", "出口管制", "出口限制", "制裁", "实体清单", "黑名单", "国家安全", "间谍",
+            "贸易战", "关税", "脱钩", "台海", "台湾海峡", "军事", "军方", "军队", "解放军", "五角大楼",
+            "新疆", "西藏", "维吾尔", "天安门", "达赖", "习近平", "共产党", "政治局", "芯片禁令", "禁令"]
+
+# Words a model may not write in Chinese copy (translated headlines, the comic). Hype and clickbait
+# that damage trust, and documented AI tells / corporate padding. Research 2026-12-01: CAC rules on
+# exaggerated titles, sspai.com/post/99838, developer.aliyun.com/article/1724473; the rest is
+# editorial judgment.
+banned: ["震惊", "炸裂", "重磅", "王炸", "刚刚", "竟然", "你绝对想不到", "赋能", "抓手", "闭环", "颗粒度",
+         "底层逻辑", "值得一提的是", "总而言之", "此外", "至关重要", "深入探讨", "不仅仅是"]

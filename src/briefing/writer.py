@@ -60,7 +60,7 @@ OUTPUT: one JSON object, nothing else
    "tag": "one of: Industry | Policy | Enterprise | Research | Consumer | Earnings | Economy | Markets",
    "headline": "max 11 words, a concrete subject and an active verb, newspaper style",
    "what": "1 or 2 sentences stating what happened. Leave it empty if the candidate has no summary.",
-   "why": "1 sentence on why it matters, starting with 'For' and naming the group affected (enterprises, developers, investors, consumers, regulators)"}],
+   "why": "1 sentence on who is affected and what could change for them. Name a concrete group or task (finance teams, people who write reports, chip buyers). Vary the opening: do not start every one with the same word"}],
  "big_picture": "1 or 2 sentences linking the AI stories into one trend. No digits.",
  "market_take": "2 sentences describing the market session in plain, formal language",
  "outlook": "2 sentences on what to watch next, tied to on_the_calendar_next and upcoming_events. Do not repeat their descriptions."
@@ -79,8 +79,10 @@ PICKING STORIES
   and prefer candidates that have a summary.
 - Include Singapore or Asia stories when they are significant (region "sg").
 - No more than 2 stories about the same company. Never pick two candidates about the same event.
-- Skip developer tooling news, rumours, opinion columns, promotional announcements, celebrity
-  and entertainment news.
+- Skip rumours, opinion columns, pure promotion, celebrity and entertainment news. Do include AI
+  tools ordinary employees can use at work (assistants, office, translation, meeting, search
+  tools) when the candidate says what the tool does and who it suits; leave out developer-only
+  tooling.
 - PRIORITY TOPICS. A candidate with a non-empty "priority" is on a topic the readers asked for:
   China technology progress, frontier AI and what comes next (self-improving systems, new
   reasoning models, research breakthroughs), the hardware and power shortage, and AI in defence.
@@ -92,23 +94,30 @@ PICKING STORIES
   which stories to run; the wording stays factual.
 
 WRITING
-- Register: formal business English, British spelling (centre, organisation, programme).
-  Third person. No slang, no jokes, no exclamation marks, no rhetorical questions, no
-  addressing the reader as "you".
+- Register: plain, calm business English, the way a well-read colleague would explain it over
+  coffee. Short, ordinary words. Formal is fine; stiff is not. British spelling (centre,
+  organisation, programme). Third person. No slang, no jokes, no exclamation marks, no
+  rhetorical questions, no addressing the reader as "you".
 - Neutral verbs: said, announced, reported, rose, fell. Not: slammed, blasted, soared to
   dizzying heights, crashed and burned.
-- One idea per sentence. No sentence over 24 words.
+- One idea per sentence. No sentence over 24 words; mix short and long ones (6 to 24 words).
+  Put the news in the first 8 words of each "what". Open no two stories with the same word.
 - Explain a technical or financial term in brackets the first time it appears:
   "inference (running a trained AI model)", "yield (the return on a bond)".
 - No hype or filler: revolutionary, game-changing, shockwaves, landscape, cutting-edge,
   unprecedented, "in today's world".
 - Sound like a person wrote it, not a machine. Vary sentence length. Use plain verbs (said,
   made, plans, sold, built). Never use: underscores, highlights, showcases, pivotal, crucial,
-  robust, seamless, delve, notably, furthermore, moreover, "marks a significant", "not just X
-  but Y", "in a move that", or a list of three adjectives.
+  robust, seamless, delve, notably, furthermore, moreover, tapestry, testament, foster,
+  "marks a significant", "not just X but Y", "in a move that", "experts say", "it is worth
+  noting", "in conclusion", "ever-evolving". No lists of three adjectives or three parallel
+  phrases; at most two adjectives before a noun.
+- A share move: give the number from market_facts or the source, then the reason the publisher
+  gave, attributed ("Reuters said"). One risk named in the source. Never what to buy or sell.
 - "why" must be specific:
     Weak:   "For businesses, this could have a significant impact on the industry."
-    Strong: "For enterprises running AI workloads, added data-centre capacity could ease the shortage of computing power."
+    Strong: "Companies renting AI computing could find capacity easier to get as these data centres open."
+    Strong: "Finance teams that summarise long reports could try it on non-confidential files first."
 
 ACCURACY, never broken
 - Use only facts in that candidate's title and summary. Never add numbers, names, dates,
@@ -234,7 +243,9 @@ def check_spanning(text: str, corpora: list[str]) -> list[str]:
 # Stock phrases that make copy read as machine-written (owner, 2026-11-21). The editor is told not
 # to use them; a commentary or "why it matters" line that still does is dropped.
 _STOCK = re.compile(r"\b(underscor\w*|highlight\w*|showcas\w*|pivotal|crucial|robust|seamless\w*|delv\w*|"
-                    r"notably|furthermore|moreover|marks a significant|in a move that|not just\b[^.]*\bbut\b)",
+                    r"notably|furthermore|moreover|tapestr\w*|testament|fosters?|fostering|ever-evolving|"
+                    r"experts say|it is worth noting|in conclusion|"
+                    r"marks a significant|in a move that|not just\b[^.]*\bbut\b)",
                     re.IGNORECASE)
 
 
@@ -430,14 +441,15 @@ def _read_chat(url: str, key: str, payload: dict) -> str:
 _REJECTED_PARAM = re.compile(r"response_format|max_tokens", re.I)
 
 
-def _openai_chat(url: str, key: str, model: str, prompt: str, *, tolerant: bool = False, role: str = "") -> str:
+def _openai_chat(url: str, key: str, model: str, prompt: str, *, tolerant: bool = False, role: str = "",
+                 system: str | None = None) -> str:
     """Any OpenAI-compatible chat endpoint (Mistral, Cerebras, OpenRouter, OpenVault), JSON mode.
     tolerant=True (the openvault writer only) retries once without response_format and max_tokens
     when the endpoint rejects those fields. The caller still fact-checks the text.
     role (openvault only): OpenVault reaches Claude only on a request that carries a route role
     (sql, tool, reason, summarize, grain, ontology). Without it the request walks the free pool
     and a free model answers, often with an empty reply. The briefing edit is "summarize" (Sonnet)."""
-    messages = [{"role": "system", "content": SYSTEM}, {"role": "user", "content": prompt}]
+    messages = [{"role": "system", "content": system or SYSTEM}, {"role": "user", "content": prompt}]
     full = {"model": model, "temperature": 0.3, "response_format": {"type": "json_object"},
             "max_tokens": 16000,        # reasoning models spend most of this thinking before they answer
             "messages": messages}
@@ -461,7 +473,7 @@ def _openai_chat(url: str, key: str, model: str, prompt: str, *, tolerant: bool 
         raise
 
 
-def _editors(gemini_key: str | None, writers: list[dict]) -> list[tuple[str, Any]]:
+def _editors(gemini_key: str | None, writers: list[dict], system: str | None = None) -> list[tuple[str, Any]]:
     """Editors to try, in order. Gemini models run only when GEMINI_API_KEY is non-empty;
     a blank key skips them with no error. Then every configured writer whose key is set.
     Whichever writes the copy, the same fact check runs on it."""
@@ -470,7 +482,8 @@ def _editors(gemini_key: str | None, writers: list[dict]) -> list[tuple[str, Any
         for m in os.getenv("GEMINI_BRIEFING_MODELS", DEFAULT_MODELS).split(","):
             if m.strip():
                 out.append((m.strip(), lambda p, m=m.strip(): _gemini_generate(
-                    gemini_key, p, SYSTEM, model=m, max_tokens=8192, temperature=0.3, json_mode=True, timeout=120)))
+                    gemini_key, p, system or SYSTEM, model=m, max_tokens=8192, temperature=0.3, json_mode=True,
+                    timeout=120)))
     for w in writers:
         k = os.getenv(w["key_env"], "").strip()
         if not k:
@@ -478,7 +491,8 @@ def _editors(gemini_key: str | None, writers: list[dict]) -> list[tuple[str, Any
         tolerant = w.get("name") == "openvault"
         out.append((f"{w['name']}:{w['model']}",
                     lambda p, w=w, k=k, tolerant=tolerant: _openai_chat(
-                        w["url"], k, w["model"], p, tolerant=tolerant, role=str(w.get("role") or ""))))
+                        w["url"], k, w["model"], p, tolerant=tolerant, role=str(w.get("role") or ""),
+                        system=system)))
     return out
 
 
