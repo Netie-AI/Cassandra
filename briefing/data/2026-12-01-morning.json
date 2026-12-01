@@ -1,0 +1,499 @@
+{
+  "edition": "morning",
+  "title": "Morning Edition",
+  "date": "2026-12-01",
+  "date_label": "Tue 01 Dec 2026",
+  "generated_at": "2026-12-01T02:24:24+00:00",
+  "subject": "Calls to limit AI pace, Akeso share price rally",
+  "hook": "Anthropic Chief Executive Dario Amodei called for legislative limits to pace frontier artificial intelligence development. Shares in Chinese firm Akeso rose more than 30 per cent after its flagship cancer therapy outperformed a rival drug in a trial.",
+  "big_picture": "As technology firms launch specialised models, the rapid expansion of artificial intelligence infrastructure is pushing against supply constraints for basic electronic components. At the same time, industry leaders are pressing for formal governance to control the pace of model development.",
+  "markets": [
+    {
+      "title": "Greater China, trading now",
+      "rows": [
+        {
+          "label": "Shanghai Composite",
+          "note": "mainland China's main index",
+          "close": "3,659.04",
+          "pct": -0.4205,
+          "pct_text": "-0.4%",
+          "session_date": "2026-12-01",
+          "live": true,
+          "fx": false,
+          "check": "single",
+          "provider": "Yahoo Finance",
+          "old": false
+        },
+        {
+          "label": "Shenzhen Component",
+          "note": "Shenzhen-listed companies, more technology",
+          "close": "11,130.26",
+          "pct": -0.21,
+          "pct_text": "-0.2%",
+          "session_date": "2026-12-01",
+          "live": true,
+          "fx": false,
+          "check": "single",
+          "provider": "Yahoo Finance",
+          "old": false
+        },
+        {
+          "label": "CSI 300",
+          "note": "300 largest mainland companies",
+          "close": "4,090.63",
+          "pct": -0.58,
+          "pct_text": "-0.6%",
+          "session_date": "2026-12-01",
+          "live": false,
+          "fx": false,
+          "check": "single",
+          "provider": "Tencent Finance",
+          "old": false
+        },
+        {
+          "label": "Hang Seng",
+          "note": "Hong Kong's main index",
+          "close": "22,684.42",
+          "pct": -0.952,
+          "pct_text": "-1.0%",
+          "session_date": "2026-12-01",
+          "live": true,
+          "fx": false,
+          "check": "single",
+          "provider": "Yahoo Finance",
+          "old": false
+        },
+        {
+          "label": "Hang Seng TECH",
+          "note": "large Chinese technology companies listed in Hong Kong",
+          "close": "3,590.54",
+          "pct": -2.21,
+          "pct_text": "-2.2%",
+          "session_date": "2026-12-01",
+          "live": false,
+          "fx": false,
+          "check": "single",
+          "provider": "Tencent Finance",
+          "old": false
+        },
+        {
+          "label": "US dollar in yuan",
+          "note": "yuan needed to buy one US dollar",
+          "close": "6.6517",
+          "pct": 0.1491,
+          "pct_text": "+0.1%",
+          "session_date": "2026-12-01",
+          "live": false,
+          "fx": true,
+          "check": "single",
+          "provider": "Yahoo Finance",
+          "old": false
+        }
+      ],
+      "summary": "Shanghai Composite is down slightly (-0.4%). Biggest move: Hang Seng TECH is down sharply (-2.2%).",
+      "asof": "2026-12-01",
+      "live": true,
+      "stale": false,
+      "confirmed": 0,
+      "checked": 6,
+      "providers": [
+        "Tencent Finance",
+        "Yahoo Finance"
+      ],
+      "key": "china"
+    },
+    {
+      "title": "Asia-Pacific, trading now",
+      "rows": [
+        {
+          "label": "Nikkei 225",
+          "note": "Japan",
+          "close": "60,290.19",
+          "pct": 0.365,
+          "pct_text": "+0.4%",
+          "session_date": "2026-12-01",
+          "live": true,
+          "fx": false,
+          "check": "single",
+          "provider": "Yahoo Finance",
+          "old": false
+        },
+        {
+          "label": "KOSPI",
+          "note": "South Korea, home of Samsung and SK Hynix",
+          "close": "5,323.92",
+          "pct": 1.968,
+          "pct_text": "+2.0%",
+          "session_date": "2026-12-01",
+          "live": true,
+          "fx": false,
+          "check": "single",
+          "provider": "Yahoo Finance",
+          "old": false
+        },
+        {
+          "label": "Taiwan Weighted",
+          "note": "Taiwan, home of TSMC",
+          "close": "41,864.34",
+          "pct": 1.81,
+          "pct_text": "+1.8%",
+          "session_date": "2026-12-01",
+          "live": true,
+          "fx": false,
+          "check": "single",
+          "provider": "Yahoo Finance",
+          "old": false
+        },
+        {
+          "label": "S&P/ASX 200",
+          "note": "Australia",
+          "close": "8,980.70",
+          "pct": 0.579,
+          "pct_text": "+0.6%",
+          "session_date": "2026-12-01",
+          "live": true,
+          "fx": false,
+          "check": "single",
+          "provider": "Yahoo Finance",
+          "old": false
+        }
+      ],
+      "summary": "Nikkei 225 is up slightly (+0.4%). Biggest move: KOSPI is up sharply (+2.0%).",
+      "asof": "2026-12-01",
+      "live": true,
+      "stale": false,
+      "confirmed": 0,
+      "checked": 4,
+      "providers": [
+        "Yahoo Finance"
+      ],
+      "key": "apac"
+    },
+    {
+      "title": "Singapore, trading now",
+      "rows": [
+        {
+          "label": "Straits Times Index",
+          "note": "Singapore's main index",
+          "close": "4,998.65",
+          "pct": 0.202,
+          "pct_text": "+0.2%",
+          "session_date": "2026-12-01",
+          "live": true,
+          "fx": false,
+          "check": "single",
+          "provider": "Yahoo Finance",
+          "old": false
+        },
+        {
+          "label": "DBS",
+          "note": "Singapore's biggest bank",
+          "close": "66.76",
+          "pct": 0.846,
+          "pct_text": "+0.8%",
+          "session_date": "2026-12-01",
+          "live": true,
+          "fx": false,
+          "check": "single",
+          "provider": "Yahoo Finance",
+          "old": false
+        },
+        {
+          "label": "US dollar in SGD",
+          "note": "Singapore dollars needed to buy one US dollar",
+          "close": "1.2905",
+          "pct": 0.0116,
+          "pct_text": "flat",
+          "session_date": "2026-12-01",
+          "live": false,
+          "fx": true,
+          "check": "single",
+          "provider": "Yahoo Finance",
+          "old": false
+        }
+      ],
+      "summary": "Straits Times Index is up slightly (+0.2%).",
+      "asof": "2026-12-01",
+      "live": true,
+      "stale": false,
+      "confirmed": 0,
+      "checked": 3,
+      "providers": [
+        "Yahoo Finance"
+      ],
+      "key": "singapore"
+    },
+    {
+      "title": "Wall Street overnight",
+      "rows": [
+        {
+          "label": "S&P 500",
+          "note": "500 biggest US companies",
+          "close": "7,344.73",
+          "pct": 0.647,
+          "pct_text": "+0.6%",
+          "session_date": "2026-11-30",
+          "live": false,
+          "fx": false,
+          "check": "confirmed",
+          "provider": "Yahoo Finance",
+          "old": false
+        },
+        {
+          "label": "Nasdaq Composite",
+          "note": "technology-heavy US index",
+          "close": "24,479.21",
+          "pct": 1.449,
+          "pct_text": "+1.4%",
+          "session_date": "2026-11-30",
+          "live": false,
+          "fx": false,
+          "check": "confirmed",
+          "provider": "Yahoo Finance",
+          "old": false
+        },
+        {
+          "label": "Dow Jones",
+          "note": "30 large US companies",
+          "close": "50,823.73",
+          "pct": 0.096,
+          "pct_text": "+0.1%",
+          "session_date": "2026-11-30",
+          "live": false,
+          "fx": false,
+          "check": "confirmed",
+          "provider": "Yahoo Finance",
+          "old": false
+        },
+        {
+          "label": "Semiconductors (SOX)",
+          "note": "US-listed chip companies",
+          "close": "9,438.71",
+          "pct": 2.743,
+          "pct_text": "+2.7%",
+          "session_date": "2026-11-30",
+          "live": false,
+          "fx": false,
+          "check": "single",
+          "provider": "Yahoo Finance",
+          "old": false
+        },
+        {
+          "label": "Nvidia",
+          "note": "the biggest AI chip maker",
+          "close": "152.55",
+          "pct": 1.369,
+          "pct_text": "+1.4%",
+          "session_date": "2026-11-30",
+          "live": false,
+          "fx": false,
+          "check": "confirmed",
+          "provider": "Yahoo Finance",
+          "old": false
+        },
+        {
+          "label": "TSMC (US-listed)",
+          "note": "the Taiwan firm that manufactures most AI chips",
+          "close": "365.37",
+          "pct": 3.405,
+          "pct_text": "+3.4%",
+          "session_date": "2026-11-30",
+          "live": false,
+          "fx": false,
+          "check": "confirmed",
+          "provider": "Yahoo Finance",
+          "old": false
+        }
+      ],
+      "summary": "S&P 500 rose (+0.6%). Biggest move: TSMC (US-listed) rose sharply (+3.4%).",
+      "asof": "2026-11-30",
+      "live": false,
+      "stale": false,
+      "confirmed": 5,
+      "checked": 6,
+      "providers": [
+        "Yahoo Finance"
+      ],
+      "key": "us"
+    }
+  ],
+  "market_take": "Wall Street equity indices rose overnight while broader Asia-Pacific benchmark indices traded higher during early sessions. In contrast, mainland Chinese and Hong Kong equity markets declined across main indices.",
+  "stories": [
+    {
+      "id": "s105",
+      "title": "Anthropic’s CEO is still calling for someone to put the brakes on AI",
+      "summary": "Anthropic CEO Dario Amodei is once again calling for a slowdown on AI development, even as the company continues to release new frontier models at a steady pace. In a lengthy post on Monday, Amodei lays out possible legislation for regulating frontier AI, which includes a \"speed limit\" on using AI to develop next-gen models. […]",
+      "url": "https://www.theverge.com/ai-artificial-intelligence/1046511/anthropic-ceo-dario-amodei-ai-slowdown",
+      "source": "The Verge",
+      "region": "global",
+      "published": "2026-11-30T15:10:04+00:00",
+      "channel": "ai",
+      "tier": 2,
+      "edited": true,
+      "verbatim": false,
+      "tag": "Policy",
+      "headline": "Anthropic chief executive proposes legislation to limit artificial intelligence pace",
+      "what": "Anthropic Chief Executive Dario Amodei proposed legislation on Monday to regulate frontier artificial intelligence, including a speed limit on developing next-generation models.",
+      "why": "For regulators, official limits could establish clear safety boundaries for frontier model development."
+    },
+    {
+      "id": "s123",
+      "title": "Global AI buildout faces bottleneck as MLCC makers max out capacity into 2027",
+      "summary": "A widening supply shortage of a tiny component known as the “rice of the electronics industry” threatens to throttle the global compute infrastructure boom, as surging demand for AI servers outpaces manufacturing capacity into next year, analysts say. Supplies of multilayer ceramic capacitors (MLCCs) – essential components used to regulate voltage and filter electrical noise across virtually all modern electronics – are tightening as data centre buildouts show no signs of waning, according to a...",
+      "url": "https://www.scmp.com/tech/tech-trends/article/3376318/global-ai-buildout-faces-bottleneck-mlcc-makers-max-out-capacity-2027",
+      "source": "South China Morning Post",
+      "region": "global",
+      "published": "2026-11-30T13:30:08+00:00",
+      "channel": "ai",
+      "tier": 1,
+      "edited": true,
+      "verbatim": false,
+      "tag": "Industry",
+      "headline": "Capacitor supply shortages threaten to slow global artificial intelligence infrastructure",
+      "what": "Analysts reported that a widening supply shortage of multilayer ceramic capacitors threatens to throttle global compute infrastructure as server demand outpaces manufacturing capacity into next year.",
+      "why": "For enterprises building data centres, shortages of passive components could delay server deployments."
+    },
+    {
+      "id": "s32",
+      "title": "Tencent releases Hy3D 3.6 AI to turn images into 3D assets",
+      "summary": "Tencent said the Hy3D model family has surpassed 6.53 million community downloads since its first release in November 2024.",
+      "url": "https://www.techinasia.com/news/tencent-releases-hy3d-36-ai-turn-images-3d-assets",
+      "source": "Tech in Asia",
+      "region": "global",
+      "published": "2026-12-01T00:09:34+00:00",
+      "channel": "ai",
+      "tier": 2,
+      "edited": false,
+      "verbatim": false,
+      "tag": "Enterprise",
+      "headline": "Tencent releases Hy3D 3.6 artificial intelligence model for asset creation",
+      "what": "Tencent said the Hy3D model family has surpassed 6.53 million community downloads since its first release in November 2024.",
+      "why": ""
+    },
+    {
+      "id": "s2",
+      "title": "‘Global efficacy’: Akeso’s cancer therapy drives share price, US partner’s skyrocketing",
+      "summary": "Chinese firm Akeso jumped more than 30 per cent after its flagship cancer therapy outperformed the world’s top-selling cancer drug in a major global clinical trial, nearly doubling its US partner’s shares overnight and boosting sentiment across China’s biotechnology sector. Akeso’s ivonescimab beat Merck’s Keytruda in a large global trial that evaluates the drugs, used in combination with chemotherapy, in the treatment of metastatic non-small cell lung cancer, the US firm Summit Therapeutics,...",
+      "url": "https://www.scmp.com/business/china-business/article/3376363/global-efficacy-akesos-cancer-therapy-drives-share-price-us-partners-skyrocketing",
+      "source": "South China Morning Post",
+      "region": "global",
+      "published": "2026-12-01T02:19:12+00:00",
+      "channel": "markets",
+      "tier": 1,
+      "edited": true,
+      "verbatim": false,
+      "tag": "Markets",
+      "headline": "Akeso shares rise after clinical trial beats rival cancer drug",
+      "what": "Chinese firm Akeso saw its share price jump more than 30 per cent after its flagship cancer therapy outperformed Merck's Keytruda in a global clinical trial.",
+      "why": "For investors in biotechnology, strong clinical trial results could boost market confidence across the broader healthcare sector."
+    },
+    {
+      "id": "s125",
+      "title": "HKEX adds 7-day repo rate to Swap Connect to hedge against yuan risks",
+      "summary": "Hong Kong Exchanges and Clearing (HKEX), which operates Asia’s third-largest stock market, has introduced a seven-day repo rate into its Swap Connect programme to help investors hedge against Chinese yuan interest rate risks. The new product offering under Swap Connect – which allows global investors to participate in mainland China’s derivatives market – will support the internationalisation of the yuan, according to HKEX. The addition of FDR007 – which reflects the seven-day repo rate used by...",
+      "url": "https://www.scmp.com/business/banking-finance/article/3376326/hkex-adds-7-day-repo-rate-swap-connect-hedge-against-yuan-risks",
+      "source": "South China Morning Post",
+      "region": "global",
+      "published": "2026-11-30T13:19:37+00:00",
+      "channel": "markets",
+      "tier": 1,
+      "edited": true,
+      "verbatim": false,
+      "tag": "Markets",
+      "headline": "HKEX adds repo rate product to Swap Connect hedging programme",
+      "what": "Hong Kong Exchanges and Clearing introduced a seven-day repo rate into its Swap Connect programme to allow global investors to hedge against Chinese yuan interest rate risks.",
+      "why": "For investors trading Chinese assets, additional hedging tools could reduce exposure to offshore currency fluctuations."
+    },
+    {
+      "id": "s117",
+      "title": "US stocks open higher as AI recovery continues after choppy run",
+      "summary": "All things related to the tech are in focus after Nvidia’s leadership turmoil and Anthropic’s record debut",
+      "url": "https://www.businesstimes.com.sg/international/us-stocks-open-higher-ai-recovery-continues-after-choppy-run",
+      "source": "The Business Times",
+      "region": "global",
+      "published": "2026-11-30T14:12:00+00:00",
+      "channel": "markets",
+      "tier": 1,
+      "edited": true,
+      "verbatim": false,
+      "tag": "Markets",
+      "headline": "United States stocks open higher following technology sector recovery",
+      "what": "United States stock markets opened higher as technology shares recovered after recent trading volatility.",
+      "why": "For investors tracking global sentiment, rising equity markets may provide a positive lead for Asian trading sessions."
+    }
+  ],
+  "outlook": "Investors will monitor upcoming United States manufacturing data for signals on industrial activity. Attention will also turn to the Federal Reserve interest rate decision next week, as central bank policy impacts asset valuations.",
+  "events": [
+    {
+      "name": "US Federal Reserve interest rate decision",
+      "start": "2026-12-08",
+      "end": "2026-12-09",
+      "kind": "policy",
+      "confirmed": true,
+      "where": "decision early Thu 10 Dec, Singapore time",
+      "why": "The Fed sets US interest rates. Lower rates usually help technology and AI shares, higher rates usually hurt them.",
+      "source": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+      "days_away": 7,
+      "ongoing": false
+    }
+  ],
+  "calendar": [
+    {
+      "kind": "data",
+      "sort": "2026-12-01T15:00:00+00:00",
+      "title": "US: ISM Manufacturing PMI",
+      "when": "Tue 01 Dec, 23:00 Singapore time",
+      "plain": "a survey of how busy companies are; a reading above 50 means activity is growing"
+    }
+  ],
+  "glossary": [
+    {
+      "term": "Data centre",
+      "plain": "A warehouse full of computers. AI runs inside these buildings, and they use a lot of electricity and water."
+    },
+    {
+      "term": "Interest rates / the Fed",
+      "plain": "The Fed is the US central bank. When it lowers interest rates, borrowing gets cheaper, which usually helps shares, especially technology."
+    }
+  ],
+  "writer": "gemini-3.5-flash",
+  "writer_note": "",
+  "prompt": {
+    "version": "2026-11-30.3",
+    "sections": [
+      "role",
+      "input",
+      "output",
+      "picking",
+      "writing",
+      "layout",
+      "example",
+      "accuracy",
+      "respect",
+      "format",
+      "self_check"
+    ],
+    "sha256": "c1acb0ea79b9",
+    "chars": 10142
+  },
+  "editor_attempts": [
+    "gemini-3.5-flash: ok"
+  ],
+  "rejected": [
+    "9 sensitive stories left out before editing",
+    "s32.what: numbers not in source ['three']",
+    "s32.why: numbers not in source ['three']"
+  ],
+  "problems": [
+    "news feed 'The Guardian' unavailable (HTTPStatusError)",
+    "news feed 'Breaking Defense' unavailable (HTTPStatusError)",
+    "news feed 'e27' unavailable (HTTPStatusError)",
+    "company results calendar incomplete (5 day(s) unavailable)"
+  ],
+  "notes": [
+    "company results calendar incomplete (5 day(s) unavailable)"
+  ],
+  "candidates": 141,
+  "held": false,
+  "held_reason": ""
+}
