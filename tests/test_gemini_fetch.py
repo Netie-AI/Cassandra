@@ -29,6 +29,7 @@ CHAT = "AI Briefing Automation Setup"
 ACTIONS = ["Morning scout", "Market check", "Editor's check before posting", "Evening scout"]  # fixtures
 CONFIG_ACTIONS = ["Scout morning AI briefing news", "Verify morning briefing market data",
                   "Audit morning AI briefing stories", "Scout evening AI briefing news",
+                  "Verify evening briefing market data", "Audit evening AI briefing stories",
                   "Review weekly AI briefing editions"]                                    # config file
 APP = "https://gemini.google.com/app"
 

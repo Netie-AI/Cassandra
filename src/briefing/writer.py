@@ -27,6 +27,7 @@ import httpx
 from src.report import _gemini_generate
 from src.tools.copy_lint import lint_no_em_dash
 
+from . import claude_editor
 from .sources import Story, has_term
 
 # Tried in order; GEMINI_BRIEFING_MODELS overrides. On 2026-11-30 gemini-3.8-flash answered 503
@@ -560,10 +561,11 @@ def _openai_chat(url: str, key: str, model: str, prompt: str, *, tolerant: bool 
 
 
 def _editors(gemini_key: str | None, writers: list[dict], system: str | None = None) -> list[tuple[str, Any]]:
-    """Editors to try, in order. Gemini models run only when GEMINI_API_KEY is non-empty;
-    a blank key skips them with no error. Then every configured writer whose key is set.
-    Whichever writes the copy, the same fact check runs on it."""
-    out: list[tuple[str, Any]] = []
+    """Editors to try, in order. Claude first when ANTHROPIC_API_KEY is set (founder, 2026-12-01),
+    then the Gemini models when GEMINI_API_KEY is non-empty (a blank key skips them with no error),
+    then every configured writer whose key is set. Whichever writes the copy, the same fact check
+    runs on it."""
+    out: list[tuple[str, Any]] = list(claude_editor.editor_calls(system or SYSTEM))
     if gemini_key:
         for m in os.getenv("GEMINI_BRIEFING_MODELS", DEFAULT_MODELS).split(","):
             if m.strip():
@@ -616,7 +618,7 @@ def _write_copy(stories: list[Story], *, edition: str, date_label: str, market_f
         return wire_copy([], "no stories in the window")
     key = gemini_key()
     if not _editors(key, writers or []):
-        return wire_copy(stories, "no editor key set (GEMINI_API_KEY / GOOGLE_API_KEY or a writers: key_env)")
+        return wire_copy(stories, "no editor key set (ANTHROPIC_API_KEY, GEMINI_API_KEY / GOOGLE_API_KEY or a writers: key_env)")
 
     # Gossip and opinion pieces are never offered to the editor. A big event is covered by many
     # sources, so it then picks a respectful one instead of losing the story at the check stage.
@@ -664,6 +666,6 @@ def _write_copy(stories: list[Story], *, edition: str, date_label: str, market_f
         except Exception as exc:
             # never str(exc): httpx errors embed the request URL, which carries the API key
             status = getattr(getattr(exc, "response", None), "status_code", "")
-            detail = str(exc) if isinstance(exc, EditorError) else status
+            detail = str(exc) if isinstance(exc, (EditorError, claude_editor.ClaudeStop)) else status
             errors.append(f"{label}: {type(exc).__name__} {detail}".strip())
     return wire_copy(stories, "AI editor unavailable: " + "; ".join(errors)[-300:])

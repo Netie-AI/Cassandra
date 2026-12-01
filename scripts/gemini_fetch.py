@@ -458,20 +458,29 @@ def html_to_response(fragment: str) -> str:
     return text.strip()
 
 
-def _signed_in(page) -> bool:
+# A fresh Gemini tab draws the sidebar (and its account link) several seconds after
+# domcontentloaded. 2026-12-01: a 1.5 s look reported `needs-login signin` on a signed-in Chrome.
+ACCOUNT_WAIT_MS = 15000
+
+
+def _signed_in(page, wait_ms: int = 0) -> bool:
     """The signed-in Gemini shell has a "Google Account: <name>" link in the sidebar. A signed-out
-    visit shows a "Sign in" link instead."""
-    if page.get_by_role("link", name=re.compile(r"^Google Account", re.I)).count():
-        return True
-    return False
+    visit shows a "Sign in" link instead. wait_ms gives a loading page that long to draw it."""
+    loc = page.get_by_role("link", name=re.compile(r"^Google Account", re.I))
+    if wait_ms and not loc.count():
+        try:
+            loc.first.wait_for(state="attached", timeout=wait_ms)
+        except Exception:             # timed out: decided by the count below
+            pass
+    return bool(loc.count())
 
 
 def _guard(page, *, need_account: bool = False) -> None:
     reason = login_reason(page.url)
     if reason:
         raise NeedsLogin(reason)
-    if need_account and not _signed_in(page):
-        raise NeedsLogin("signin")
+    if need_account and not _signed_in(page, wait_ms=ACCOUNT_WAIT_MS):
+        raise NeedsLogin(login_reason(page.url) or "signin")
 
 
 def _enter(page) -> None:

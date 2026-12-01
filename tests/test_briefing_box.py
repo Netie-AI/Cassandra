@@ -431,10 +431,12 @@ def test_configured_actions_are_the_titles_gemini_shows_and_checks_are_recognise
     titles = gf.load_actions(ROOT / "config" / "gemini_actions.yaml")
     assert titles == ["Scout morning AI briefing news", "Verify morning briefing market data",
                       "Audit morning AI briefing stories", "Scout evening AI briefing news",
+                      "Verify evening briefing market data", "Audit evening AI briefing stories",
                       "Review weekly AI briefing editions"]
     from src.briefing import gemini_inbox
     checks = [t for t in titles if gemini_inbox._is_check(t, gf.slugify(t))]
-    assert checks == ["Verify morning briefing market data", "Audit morning AI briefing stories"]
+    assert checks == ["Verify morning briefing market data", "Audit morning AI briefing stories",
+                      "Verify evening briefing market data", "Audit evening AI briefing stories"]
     assert gemini_inbox._is_check("Market check", "2026-11-27-market-check.json")      # old names still count
 
 

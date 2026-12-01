@@ -16,4 +16,6 @@ actions:
   - {title: "Verify morning briefing market data"}
   - {title: "Audit morning AI briefing stories"}
   - {title: "Scout evening AI briefing news"}
+  - {title: "Verify evening briefing market data"}    # added 2026-12-01, 20:50 Mon-Fri
+  - {title: "Audit evening AI briefing stories"}      # added 2026-12-01, 20:50 Mon-Fri
   - {title: "Review weekly AI briefing editions"}
