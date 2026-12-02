@@ -31,9 +31,22 @@ def test_translation_that_changes_a_number_keeps_the_english():
 
 
 def test_no_key_leaves_english_and_says_so(monkeypatch):
-    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    monkeypatch.setattr(message_zh, "any_editor", lambda system: None)
     heads, notes = message_zh.translate(["Fed holds rates"])
-    assert heads == ["Fed holds rates"] and "GEMINI_API_KEY" in notes[0]
+    assert heads == ["Fed holds rates"] and "no AI editor key" in notes[0]
+
+
+def test_any_editor_uses_configured_writers_when_gemini_is_blank(monkeypatch):
+    """On the box GEMINI_API_KEY may be blank: OpenVault (first writer) must still translate."""
+    monkeypatch.setenv("GEMINI_API_KEY", "")
+    for k in ("MISTRAL_API_KEY", "CEREBRAS_API_KEY", "OPENROUTER_API_KEY"):
+        monkeypatch.delenv(k, raising=False)
+    monkeypatch.setenv("OV_CASSANDRA_TOKEN", "t")
+    seen = {}
+    monkeypatch.setattr(message_zh.writer, "_openai_chat",
+                        lambda url, key, model, p, **kw: seen.update(url=url, system=kw.get("system")) or "[]")
+    assert message_zh.any_editor("SYS")("x") == "[]"
+    assert seen["system"] == "SYS" and "127.0.0.1" in seen["url"]
 
 
 def test_message_has_risk_note_tip_and_tool_only_when_given():

@@ -79,7 +79,8 @@ def market_block(title: str, quotes: list[sources.Quote], *, weekly: bool = Fals
             pct, note = None, f"{q.note} · figure withheld, sources disagree"
         rows.append({"label": q.label, "note": note, "close": f"{q.close:,.4f}" if q.fx else f"{q.close:,.2f}",
                      "pct": pct, "pct_text": _pct(pct), "session_date": q.session_date,
-                     "live": q.live and not q.fx, "fx": q.fx, "check": q.check, "provider": q.provider})
+                     "live": q.live and not q.fx, "fx": q.fx, "check": q.check, "provider": q.provider,
+                     "series": [float(f"{c:.6g}") for c in q.series]})
     # currencies trade around the clock, so they say nothing about which session the table shows
     dated = [r for r in rows if not r["fx"]] or rows
     asof = max(r["session_date"] for r in dated)
@@ -205,7 +206,8 @@ def build_edition(edition: str, *, now: dt.datetime | None = None, cfg: dict | N
     held, held_reason = False, ""
     if gemini_inbox.enabled():
         extra, inotes, held, held_reason = gemini_inbox.read_inbox(
-            gemini_inbox.inbox_dir(), stories, now=local, market_keywords=cfg.get("market_keywords"))
+            gemini_inbox.inbox_dir(), stories, now=local, market_keywords=cfg.get("market_keywords"),
+            blocked_domains=cfg.get("gemini_blocked_sources"))
         problems.extend(inotes)
         if extra:
             stories = extra + stories
@@ -254,6 +256,8 @@ def build_edition(edition: str, *, now: dt.datetime | None = None, cfg: dict | N
         "glossary": sources.glossary_hits(glossary_text),
         "writer": copy["writer"],
         "writer_note": copy.get("writer_note", ""),
+        "prompt": writer.prompt_manifest(),                   # which editor prompt wrote this edition
+        "editor_attempts": copy.get("editor_attempts", []),   # editors tried before the one that wrote it
         "rejected": copy.get("rejected", []),
         "problems": list(dict.fromkeys(problems)),            # everything, for the run log and the audit
         "notes": reader_notes(problems, len(cfg["feeds"])),   # what is printed to readers

@@ -1,5 +1,2 @@
-Set-Location (Split-Path $PSScriptRoot -Parent)
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt --quiet
-Write-Host "Ready. Run: .\scripts\start.ps1"
+# Legacy name — use demo.ps1 for full install + launch.
+& (Join-Path $PSScriptRoot "demo-ready.ps1") -InstallOnly

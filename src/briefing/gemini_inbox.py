@@ -30,7 +30,9 @@ MAX_SOURCE = 80
 MAX_TOPIC = 80
 MAX_STORIES = 32
 _NAME = re.compile(r"^(\d{4}-\d{2}-\d{2})-([a-z0-9][a-z0-9-]*)\.json$")
-_CHECK = re.compile(r"market[\s-]check|editor", re.I)
+# Old titles (Market check, Editor's check) and Gemini's 2026-11-30 names (Verify ... market data,
+# Audit ... briefing stories); filenames are slugs, so hyphens count as spaces.
+_CHECK = re.compile(r"market[\s-]check|editor|verify[\s-].*market|audit[\s-].*briefing", re.I)
 _INJECT = re.compile(
     r"(?i)(ignore\s+(?:all\s+|any\s+)?(?:previous|prior|above)\s+instructions|"
     r"you\s+are\s+now|system\s+prompt|do\s+not\s+follow|disregard\s+(?:all\s+)?(?:previous|prior)|"
@@ -217,8 +219,26 @@ def _channel(topic: str, title: str, keywords: list[str] | None) -> str:
     return "ai"
 
 
+def _blocked(url: str, blocked: list[str]) -> bool:
+    """True when the link's host, or host plus path, starts with a blocked entry (host or host/path)."""
+    parts = urlsplit(url)
+    host = (parts.hostname or "").lower().removeprefix("www.")
+    where = f"{host}{parts.path.lower()}"
+    for entry in blocked:
+        e = entry.lower().strip().removeprefix("www.")
+        if not e:
+            continue
+        if "/" in e:
+            if where.startswith(e):
+                return True
+        elif host == e or host.endswith("." + e):
+            return True
+    return False
+
+
 def read_inbox(directory: Path, existing: list[Story], *, now: dt.datetime,
-               market_keywords: list[str] | None = None) -> tuple[list[Story], list[str], bool, str]:
+               market_keywords: list[str] | None = None,
+               blocked_domains: list[str] | None = None) -> tuple[list[Story], list[str], bool, str]:
     """(stories, operator notes, held, held_reason).
 
     Operator notes are prefixed 'gemini inbox ' so the page can hide them.
@@ -267,13 +287,16 @@ def read_inbox(directory: Path, existing: list[Story], *, now: dt.datetime,
             if signals:
                 reasons.append(f"{action} reported {' and '.join(signals)}.")
             continue
-        skipped_link = skipped_dup = skipped_when = skipped_empty = 0
+        skipped_link = skipped_dup = skipped_when = skipped_empty = skipped_blocked = 0
         for row in rows:
             if len(stories) >= MAX_STORIES:
                 break
             url = _http_url(str(row.get("link") or ""))
             if not url:
                 skipped_link += 1
+                continue
+            if _blocked(url, blocked_domains or []):
+                skipped_blocked += 1
                 continue
             key = _url_key(url)
             if key in seen:
@@ -298,6 +321,8 @@ def read_inbox(directory: Path, existing: list[Story], *, now: dt.datetime,
             seen.add(key)
         if skipped_link:
             notes.append(f"gemini inbox {path.name}: {skipped_link} row(s) skipped, no http(s) link")
+        if skipped_blocked:
+            notes.append(f"gemini inbox {path.name}: {skipped_blocked} row(s) skipped, blocked source")
         if skipped_dup:
             notes.append(f"gemini inbox {path.name}: {skipped_dup} duplicate row(s) skipped")
         if skipped_when:

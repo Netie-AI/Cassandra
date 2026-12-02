@@ -2,6 +2,8 @@
 # Times are LOCAL machine time. Malaysia and Singapore share UTC+8, so no conversion is needed
 # on a machine set to either. Keep these in step with config/briefing.yaml (the Python side
 # re-checks the slot, so a task firing on the wrong day sends nothing).
+# These tasks email but do not publish the website. To publish as well, use
+# register-laptop-tasks.ps1 instead (it removes these three); do not register both.
 # Run from an elevated PowerShell. Pass -WeLink to also post each edition into the WeLink chats
 # listed in config/welink.yaml.
 param([switch]$WeLink)

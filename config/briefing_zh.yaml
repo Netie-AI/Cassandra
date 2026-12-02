@@ -21,13 +21,17 @@ names:
   "S&P/ASX 200": 澳洲ASX200
   "S&P 500 futures": 标普500期货
   "Nasdaq futures": 纳指期货
+  "US dollar in yuan": 美元兑人民币
+  "US dollar in SGD": 美元兑新元
 
 # Table titles by block key.
 blocks: {china: 大中华区, singapore: 新加坡, apac: 亚太, us: 美股, futures: 美股期货}
 
-# Teaser questions, picked by date so the same day always gets the same line.
-ask_up: ["真的王者归来了？", "反弹能持续吗？", "AI 行情又回来了？", "这波上涨靠得住吗？"]
-ask_down: ["AI 泡沫要破了吗？", "恐慌到底了吗？", "这是回调还是转势？", "市场在担心什么？"]
+# Teaser endings, picked by date so the same day always gets the same line. The teaser names the
+# biggest move in the tables, so these only say where it ranks: no question, no cause, no forecast
+# (owner, 2026-11-30: a question such as "AI 行情又回来了？" hinted at a cause the figures do not show).
+ask_up: ["涨幅居表内之首", "为表内最大单日涨幅", "领涨表内各主要市场", "全表涨幅最大"]
+ask_down: ["跌幅居表内之首", "为表内最大单日跌幅", "领跌表内各主要市场", "全表跌幅最大"]
 
 # 一天一个AI小知识: one per weekday, in rotation. Practical use in ordinary business work.
 tips:
@@ -55,3 +59,9 @@ tips:
     body: 复杂任务一次性交给 AI 往往效果差。先拆成"收集资料、整理要点、起草、检查"几步，每步单独做、单独确认，整体准确率会明显提高。
   - title: 记录好用的提示词
     body: 效果好的提示词要保存下来，形成团队的模板库。下次直接复用、逐步改进，比每次从零开始更快，也让不同同事的输出质量更一致。
+
+# Chinese sensitive terms (substring match, Chinese has no word breaks). Text written in Chinese
+# by a model (the weekly comic) that contains one is refused. Mirrors sensitive_terms in briefing.yaml.
+sensitive: ["华为", "海思", "中芯", "出口管制", "出口限制", "制裁", "实体清单", "黑名单", "国家安全", "间谍",
+            "贸易战", "关税", "脱钩", "台海", "台湾海峡", "军事", "军方", "军队", "解放军", "五角大楼",
+            "新疆", "西藏", "维吾尔", "天安门", "达赖", "习近平", "共产党", "政治局", "芯片禁令", "禁令"]

@@ -79,6 +79,11 @@ feeds:
   - {name: "Google News: frontier AI", tier: 3, ai_only: false, trusted_only: true, url: "https://news.google.com/rss/search?q=%28AGI+OR+superintelligence+OR+%22self-improving+AI%22+OR+%22recursive+self-improvement%22+OR+%22AI+breakthrough%22+OR+%22reasoning+model%22%29+when%3A1d&hl=en-SG&gl=SG&ceid=SG%3Aen"}
   - {name: "Google News: AI hardware", tier: 3, ai_only: false, trusted_only: true, url: "https://news.google.com/rss/search?q=%28%22chip+shortage%22+OR+HBM+OR+%22memory+chip%22+OR+%22GPU+shortage%22+OR+%22data+center+power%22+OR+%22AI+power+demand%22%29+when%3A1d&hl=en-SG&gl=SG&ceid=SG%3Aen"}
   - {name: "Google News: AI in defence", tier: 3, ai_only: false, trusted_only: true, url: "https://news.google.com/rss/search?q=%28%22military+AI%22+OR+%22defense+AI%22+OR+%22AI+drones%22+OR+%22Pentagon+AI%22+OR+%22autonomous+weapons%22%29+when%3A1d&hl=en-SG&gl=SG&ceid=SG%3Aen"}
+  # Added 2026-12-01 (owner: "use Google search for most things"): keyless Google News searches,
+  # trusted publishers only, same rules as above.
+  - {name: "Google News: AI agents", tier: 3, ai_only: false, trusted_only: true, url: "https://news.google.com/rss/search?q=%28%22AI+agent%22+OR+%22AI+agents%22+OR+%22agentic+AI%22%29+when%3A1d&hl=en-SG&gl=SG&ceid=SG%3Aen"}
+  - {name: "Google News: Southeast Asia AI", tier: 3, region: sg, ai_only: false, trusted_only: true, url: "https://news.google.com/rss/search?q=%28AI+OR+%22artificial+intelligence%22%29+%28Malaysia+OR+Indonesia+OR+Vietnam+OR+Thailand+OR+Philippines+OR+ASEAN%29+when%3A1d&hl=en-SG&gl=SG&ceid=SG%3Aen"}
+  - {name: "Google News: AI labs", tier: 3, ai_only: false, trusted_only: true, url: "https://news.google.com/rss/search?q=%28OpenAI+OR+Anthropic+OR+%22Google+Gemini%22+OR+DeepMind+OR+%22Meta+AI%22+OR+xAI+OR+Mistral%29+%28launch+OR+launches+OR+release+OR+releases+OR+unveils%29+when%3A1d&hl=en-SG&gl=SG&ceid=SG%3Aen"}
 
   # Markets channel: Greater China, Singapore and Asia-Pacific desks first, then global markets desks.
   - {name: South China Morning Post, tier: 1, channel: markets, url: "https://www.scmp.com/rss/92/feed"}
@@ -96,6 +101,13 @@ feeds:
   - {name: Bloomberg,             tier: 1, channel: markets, url: "https://feeds.bloomberg.com/markets/news.rss"}
   - {name: BBC News,              tier: 1, channel: markets, url: "https://feeds.bbci.co.uk/news/business/rss.xml"}
   - {name: The Guardian,          tier: 1, channel: markets, url: "https://www.theguardian.com/uk/business/rss"}
+  - {name: "Google News: Asia markets", tier: 3, channel: markets, trusted_only: true, url: "https://news.google.com/rss/search?q=%28%22Hang+Seng%22+OR+%22Shanghai+Composite%22+OR+%22CSI+300%22+OR+Nikkei+OR+KOSPI+OR+%22Asian+shares%22+OR+%22Asia+stocks%22%29+when%3A1d&hl=en-SG&gl=SG&ceid=SG%3Aen"}
+  - {name: "Google News: Singapore markets", tier: 3, region: sg, channel: markets, trusted_only: true, url: "https://news.google.com/rss/search?q=%28SGX+OR+%22Straits+Times+Index%22+OR+%22Singapore+shares%22+OR+%22Singapore+stocks%22+OR+%22Monetary+Authority+of+Singapore%22%29+when%3A1d&hl=en-SG&gl=SG&ceid=SG%3Aen"}
+
+# Gemini scout rows linking here are dropped (host, or host/path prefix). From Gemini's weekly review
+# of 2026-11-29: secondary market wraps and press-release wires, not reporting.
+gemini_blocked_sources: ["kucoin.com", "sttinfo.fi", "technode.global/prnasia", "prnewswire.com",
+                         "globenewswire.com", "businesswire.com", "einpresswire.com"]
 
 # whole-word matches, lowercase
 market_keywords: ["shares", "stocks", "stock market", "wall street", "nasdaq", "s&p", "dow", "index", "indices",
@@ -149,7 +161,7 @@ trusted_publishers: [
   "DIGITIMES Asia", "digitimes", "TrendForce", "The Information", "WIRED", "The Verge", "TechCrunch",
   "Ars Technica", "MIT Technology Review", "IEEE Spectrum", "Tom's Hardware", "The Register",
   "SemiAnalysis", "Defense One", "Breaking Defense", "DefenseScoop", "C4ISRNET", "Nature", "Science",
-  "36Kr", "eu.36kr.com", "Singapore Business Review",
+  "36Kr", "eu.36kr.com", "Singapore Business Review", "联合早报", "Lianhe Zaobao", "The Edge Malaysia",
   "Nanyang Technological University - NTU Singapore"]
 
 # Topics the editor puts first (owner's choice, 2026-11-21). Matching stories are offered to the
@@ -257,6 +269,9 @@ calendar:
 # the writer retries once without those fields. The same fact check runs whichever editor wrote it.
 writers:
   - {name: openvault,  key_env: OV_CASSANDRA_TOKEN, model: claude-sonnet-5-5,          role: summarize, url: "http://127.0.0.1:5000/v1/chat/completions"}
+  # API-key-only editors (no local proxy, no browser). Gemini runs before all of these when
+  # GEMINI_API_KEY or GOOGLE_API_KEY is set. Groq's free tier answers with gpt-oss-120b.
+  - {name: groq,       key_env: GROQ_API_KEY,       model: openai/gpt-oss-120b,         url: "https://api.groq.com/openai/v1/chat/completions"}
+  - {name: openrouter, key_env: OPENROUTER_API_KEY, model: anthropic/claude-sonnet-5.5, url: "https://openrouter.ai/api/v1/chat/completions"}
   - {name: mistral,    key_env: MISTRAL_API_KEY,    model: mistral-large-latest,        url: "https://api.mistral.ai/v1/chat/completions"}
   - {name: cerebras,   key_env: CEREBRAS_API_KEY,   model: gpt-oss-120b,                url: "https://api.cerebras.ai/v1/chat/completions"}
-  - {name: openrouter, key_env: OPENROUTER_API_KEY, model: anthropic/claude-sonnet-4-6, url: "https://openrouter.ai/api/v1/chat/completions"}

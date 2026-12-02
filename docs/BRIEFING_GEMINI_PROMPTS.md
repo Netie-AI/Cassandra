@@ -98,6 +98,47 @@ and the story links instead.
 Same as prompt 1, with these two changes: "the last 14 hours", and add as topic 0: "How mainland
 China, Hong Kong and Singapore markets closed today, and the main reason given by the publisher."
 
+## 7. Evening market check (20:50, Mon to Fri)
+
+Created 2026-12-01 by sending this text in the "AI Briefing Automation Setup" chat, so its results
+land in the chat `scripts/gemini_fetch.py` reads. It reads the edition's JSON file, not the page:
+on 1 Dec the morning check could not open `netie-ai.github.io/Cassandra/briefing/` (it now
+redirects to your briefing host) and marked every row "not found".
+
+```
+Create a scheduled action named "Verify evening briefing market data" that runs every Monday to Friday at 8:50 PM Singapore time, with this task:
+
+Read today's Evening edition data file: https://<YOUR_BRIEFING_HOST>/briefing/data/YYYY-MM-DD-evening.json where YYYY-MM-DD is today's date in Singapore time (replace <YOUR_BRIEFING_HOST> with the host in SITE_URL). If that link does not open, use https://raw.githubusercontent.com/Netie-AI/Cassandra/gh-pages/briefing/data/YYYY-MM-DD-evening.json instead. If neither has today's evening file, reply "NO EDITION YET" and stop.
+
+In the file, "markets" is a list of tables. Each row has label, close, pct_text, session_date and live (true means that market was still trading when the edition was built). For each row, look up the latest close on Google Finance or the exchange's own site and compare it with the newsletter.
+
+Give one row per instrument:
+| Instrument | Newsletter close and % | Your close and % | Session date | Source link | Match? |
+
+A match means the same session date, the close within 0.1%, and the % change within 0.1 points. For a row with live true, compare only that the direction (up or down) agrees. At the end write either "ALL MATCH" or "MISMATCH:" followed by the rows that do not match. Do not guess a figure you could not find: write "not found" instead. Before you answer, re-check any 0.00% row on the exchange's own site: a 0.00% change on a day the stock is in the news is almost always a missing figure.
+```
+
+## 8. Evening editor's check (20:50, Mon to Fri)
+
+```
+Create a scheduled action named "Audit evening AI briefing stories" that runs every Monday to Friday at 8:50 PM Singapore time, with this task:
+
+Read today's Evening edition data file: https://<YOUR_BRIEFING_HOST>/briefing/data/YYYY-MM-DD-evening.json where YYYY-MM-DD is today's date in Singapore time (replace <YOUR_BRIEFING_HOST> with the host in SITE_URL). If that link does not open, use https://raw.githubusercontent.com/Netie-AI/Cassandra/gh-pages/briefing/data/YYYY-MM-DD-evening.json instead. If neither has today's evening file, reply "NO EDITION YET" and stop.
+
+In the file, "stories" lists the stories. Each has headline, what (what happened), why (why it matters), source and url. "hook" and "big_picture" are the summary at the top. "zh" maps each English line to the Chinese line readers see first on https://<YOUR_BRIEFING_HOST>/briefing/ (Evening tab, 晚报).
+
+For every story:
+1. Open the story's url.
+2. Check that the headline and the "what" sentence say only what the source says: same names, same numbers with the same units and currency, same direction (rose or fell), and any doubt in the source (may, plans to, reportedly, denies) kept.
+3. Check that the Chinese headline in "zh" keeps the same names and numbers.
+4. Check that the story is not about: Huawei, sanctions, export controls, US chip sales to China, China ties or allegations, national security, political leaders, or China's military.
+
+Reply with one row per story:
+| Headline | OK or PROBLEM | What is wrong, quoting the source |
+
+Then check hook and big_picture against the stories. End with one line: "POST" if every story is OK, or "HOLD" with the reason. Be strict: a wrong number or a dropped "may" is a PROBLEM.
+```
+
 ## 6. 一天一个AI小知识 research (Sunday 09:00, weekly)
 
 ```

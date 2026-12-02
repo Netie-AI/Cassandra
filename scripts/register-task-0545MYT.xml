@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-16"?>
 <Task version="1.4" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
   <RegistrationInfo>
-    <Description>Cassandra daily pipeline — 04:00 UTC slot</Description>
+    <Description>Cassandra daily accuracy audit — 05:45 MYT (21:45 UTC)</Description>
   </RegistrationInfo>
   <Triggers>
     <CalendarTrigger>
-      <StartBoundary>2026-01-01T04:00:00Z</StartBoundary>
+      <StartBoundary>2026-01-01T21:45:00Z</StartBoundary>
       <Enabled>true</Enabled>
       <ScheduleByDay>
         <DaysInterval>1</DaysInterval>
@@ -29,13 +29,13 @@
       <Interval>PT5M</Interval>
       <Count>1</Count>
     </RestartOnFailure>
-    <ExecutionTimeLimit>PT2H</ExecutionTimeLimit>
+    <ExecutionTimeLimit>PT1H</ExecutionTimeLimit>
   </Settings>
   <Actions Context="Author">
     <Exec>
       <Command>powershell.exe</Command>
-      <Arguments>-NoProfile -ExecutionPolicy Bypass -File "C:\Users\OoiJianHong\Cassandra\scripts\run-daily.ps1"</Arguments>
-      <WorkingDirectory>C:\Users\OoiJianHong\Cassandra</WorkingDirectory>
+      <Arguments>-NoProfile -ExecutionPolicy Bypass -File "%USERPROFILE%\Cassandra\scripts\run-audit.ps1"</Arguments>
+      <WorkingDirectory>%USERPROFILE%\Cassandra</WorkingDirectory>
     </Exec>
   </Actions>
 </Task>

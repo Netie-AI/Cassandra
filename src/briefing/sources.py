@@ -16,7 +16,7 @@ import html
 import math
 import re
 import xml.etree.ElementTree as ET
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 from email.utils import parsedate_to_datetime
 from pathlib import Path
 from typing import Any
@@ -191,6 +191,8 @@ class Quote:
     check: str = "single"   # confirmed | single | conflict  (see crosscheck.reconcile)
     check_note: str = ""
     in_hours: bool = False  # the exchange's regular hours contain "now", whatever the last bar says
+    pre_open: bool = False  # today's regular session has not started yet
+    series: list[float] = field(default_factory=list)   # daily closes, oldest first (about a month), for the chart
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -221,6 +223,16 @@ def parse_chart(payload: dict, *, symbol: str, label: str, note: str,
         else:
             missing.add(local_date(t))
     period = (meta.get("currentTradingPeriod") or {}).get("regular") or {}
+    now = now or dt.datetime.now(UTC)
+    # Before today's session opens, Yahoo may already list a bar or a price tick dated today at the
+    # previous close (live 2026-11-30 09:24 SGT: every China row printed "today, flat" before the
+    # 09:30 open). Such a placeholder is not a session: drop it, and Yahoo's change figure with it.
+    pre_open = (local_date(period["start"]) if as_of is None and period.get("start")
+                and now.timestamp() < period["start"] else None)
+    if pre_open:
+        by_date.pop(pre_open, None)
+        missing.discard(pre_open)
+    meta_day = local_date(meta["regularMarketTime"]) if meta.get("regularMarketTime") else None
     if as_of is not None:
         # the exchange's closing time of day, from today's trading hours (16:00 New York, 15:00 Shanghai ...)
         close_at = ((dt.datetime.fromtimestamp(period["end"], UTC) + off).time() if period.get("end")
@@ -235,7 +247,7 @@ def parse_chart(payload: dict, *, symbol: str, label: str, note: str,
             raise ValueError("latest closed session has no close")
     # Yahoo often leaves the newest daily bar empty for hours after the close; the meta block
     # has the real last price. Without this the "latest close" is silently a day old.
-    elif ok(meta.get("regularMarketPrice")) and meta.get("regularMarketTime"):
+    elif ok(meta.get("regularMarketPrice")) and meta_day and meta_day != pre_open:
         by_date[local_date(meta["regularMarketTime"])] = float(meta["regularMarketPrice"])
     bars = sorted(by_date.items())
     if len(bars) < 2:
@@ -243,7 +255,6 @@ def parse_chart(payload: dict, *, symbol: str, label: str, note: str,
     last_d, last_c = bars[-1]
     prev_c = bars[-2][1]
     week_c = bars[-6][1] if len(bars) >= 6 else None
-    now = now or dt.datetime.now(UTC)
     in_hours = (as_of is None and bool(period)
                 and period.get("start", 0) <= now.timestamp() < period.get("end", 0))
     live = in_hours and last_d == (now + off).date()     # a holiday has trading hours but no trades
@@ -251,7 +262,8 @@ def parse_chart(payload: dict, *, symbol: str, label: str, note: str,
     # One-day change, in order of trust: (1) the figure Yahoo itself reports for the session;
     # (2) our own, but only when the previous session's close is really there. A missing bar in
     # between would turn a two-session move into a "one-day" figure (live: Taiwan -8.5% vs real -3.1%).
-    reported = None if as_of is not None else meta.get("regularMarketChangePercent")   # today's, not then
+    reported = (None if as_of is not None or (pre_open and meta_day == pre_open)   # then, or a placeholder
+                else meta.get("regularMarketChangePercent"))
     # An exact 0.0 is what Yahoo shows before a session opens, not a real reading: fall through.
     if (isinstance(reported, (int, float)) and not isinstance(reported, bool)
             and math.isfinite(reported) and reported != 0):
@@ -267,6 +279,8 @@ def parse_chart(payload: dict, *, symbol: str, label: str, note: str,
         session_date=last_d.isoformat(),
         live=live,
         in_hours=in_hours,
+        pre_open=bool(pre_open),
+        series=[c for _, c in bars[-23:]],
     )
 
 
@@ -287,14 +301,26 @@ def fetch_quotes(rows: list[dict], *, problems: list[str] | None = None,
     problems = problems if problems is not None else []
     readings = ({} if as_of is not None else
                 crosscheck.fetch_readings([r["verify"] for r in rows if r.get("verify")], problems))
-    out: list[Quote] = []
+    fetched: list[tuple[dict, Quote | Exception]] = []
     for row in rows:
-        reading = readings.get(row.get("verify", ""))
         try:
-            q = _yahoo_quote(row, as_of)
+            fetched.append((row, _yahoo_quote(row, as_of)))
         except Exception as exc:
+            fetched.append((row, exc))
+    # A table's rows share one time zone (config/briefing.yaml groups them by region). When its markets
+    # have not opened yet, the last real session is the newest one Yahoo shows for them.
+    waiting = [q.session_date for _, q in fetched if isinstance(q, Quote) and q.pre_open]
+    last_real = max(waiting) if waiting else None
+    out: list[Quote] = []
+    for row, q in fetched:
+        reading = readings.get(row.get("verify", ""))
+        if isinstance(q, Exception):
             if reading is None:
-                problems.append(f"price for {row['label']} unavailable ({type(exc).__name__})")
+                problems.append(f"price for {row['label']} unavailable ({type(q).__name__})")
+                continue
+            if last_real and reading.session_date > last_real:
+                # live 2026-11-30 09:27 SGT: Tencent's pre-open auction price for CSI 300, dated today
+                problems.append(f"{row['label']}: no figure before the market opens")
                 continue
             # Yahoo cannot serve this instrument (CSI 300, Hang Seng TECH): the second source stands alone
             out.append(Quote(symbol=row["symbol"], label=row["label"], note=row.get("note", ""),
@@ -303,8 +329,13 @@ def fetch_quotes(rows: list[dict], *, problems: list[str] | None = None,
                              provider=crosscheck.NAMES[reading.provider]))
             continue
         status, note = crosscheck.reconcile(q.pct_1d, q.session_date, q.live, reading)
+        if status == "newer" and q.pre_open:
+            # before the open a "newer" reading is a pre-open auction or placeholder tick, not a session
+            # (live 2026-11-30 09:27 SGT: Tencent's auction price replaced Friday's close)
+            status, note = "single", ""
         if status == "newer":                      # Yahoo has not caught up with the latest session yet
             q.close, q.pct_1d, q.session_date = reading.price, reading.pct_1d, reading.session_date
+            q.series = q.series + [reading.price] if q.series else []
             q.live, q.provider, status, note = q.in_hours, crosscheck.NAMES[reading.provider], "single", ""
         elif status == "conflict":
             problems.append(f"{row['label']}: figure withheld because sources disagree "

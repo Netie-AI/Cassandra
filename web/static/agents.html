@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Cassandra · Research Agents</title>
+  <link rel="icon" href="/static/img/favicon.svg" type="image/svg+xml"/>
+  <link rel="icon" href="/static/img/favicon-32.png" type="image/png" sizes="32x32"/>
+  <link rel="apple-touch-icon" href="/static/img/apple-touch-icon.png"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/tokens.css" />
+  <link rel="stylesheet" href="/static/styles.css" />
+  <script src="/static/components/nav.js" defer></script>
+  <script src="/static/components/auth-overlay.js" defer></script>
+</head>
+<body class="home-page">
+  <div class="home-wrap">
+    <div class="agents-page">
+      <div class="page-dateline">Agents · Research Intelligence</div>
+      <h1 class="agents-headline">Cassandra Research Agents</h1>
+      <p class="agents-sub">
+        Autonomous research agents generated daily by the Cassandra pipeline.
+        VIP subscribers access agent outputs. Agent generation is master-only.
+      </p>
+      <div id="agents-today-list" class="sd-list">Loading latest run...</div>
+      <div class="agents-coming">
+        <div class="coming-item">Research Director · Weekly arXiv digest → methodology proposals</div>
+        <div class="coming-item">Accuracy Auditor · Daily signal verification</div>
+        <div class="coming-item">Analog Engine · Historical regime matching</div>
+      </div>
+    </div>
+  </div>
+  <script src="/static/config.js"></script>
+  <script src="/static/common.js"></script>
+  <script>
+    (async function () {
+      const el = document.getElementById("agents-today-list");
+      try {
+        const r = await fetch("/api/ops/run/latest");
+        if (!r.ok) throw new Error("no latest run");
+        const d = await r.json();
+        const outputs = d.agent_outputs || [];
+        if (!outputs.length) {
+          el.innerHTML = '<div class="sd-list-row">No agent outputs available in the latest run.</div>';
+          return;
+        }
+        el.innerHTML = outputs.map((row) => `<div class="sd-list-row rb">${row}</div>`).join("");
+      } catch (_) {
+        el.innerHTML = '<div class="sd-list-row">No latest run available yet.</div>';
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -24,7 +24,12 @@ python -m src.briefing --edition auto --send        # what the scheduler calls
 ```
 
 Preview the last build at `/briefing` on the local API, or open `reports/briefings/latest.html`.
-Schedule on Windows: `scripts/register-briefing-tasks.ps1` (calls `scripts/run-briefing.ps1`).
+Schedule on Windows: `scripts/register-laptop-tasks.ps1` (see "Windows laptop" below). The
+older `scripts/register-briefing-tasks.ps1` (calls `scripts/run-briefing.ps1`) emails and posts to
+WeLink but does not publish the website, and needs an elevated PowerShell. Register one or the
+other, not both.
+
+Step-by-step setup on your own machine: `docs/RUN_ON_YOUR_COMPUTER.md`.
 
 On the box (no systemd unit), cron calls `scripts/run_daily_box.sh`. That script fetches the
 Gemini chat (scheduled actions only when `GEMINI_SOURCE` is `scheduled` or `both`), builds the
@@ -43,9 +48,68 @@ window, and after the 07:50 checks):
 clones `https://github.com/Netie-AI/Cassandra.git` (branch `gh-pages`) next to the repo. Push
 uses credentials already on the box. The script does not mint tokens and does not print key values.
 
+### Windows laptop
+
+`scripts/run-daily-laptop.ps1` is the Windows twin of `run_daily_box.sh`: Gemini inbox, build, gate,
+publish to `gh-pages`. Run it from a checkout on the internal drive, not a removable one: a task
+pointing at an unplugged drive just fails. The laptop's run copy is `C:\Users\<you>\Cassandra-run`
+(its own `.venv`, a copy of `.env`); with `-Update` each run first fast-forwards it to the latest
+pushed code, so changes reach it by `git push`. Register the tasks once from that copy, as the
+signed-in user (no admin needed):
+
+```
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\register-laptop-tasks.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\register-laptop-tasks.ps1 -Remove
+```
+
+That creates "Cassandra Briefing Morning" (Mon to Fri 08:05), "Evening" (Mon to Fri 20:35) and
+"Weekly" (Sun 09:05), local time, plus "Catch-up" (at Windows sign-in, 10:00 and 22:00). Each wakes
+the laptop on mains power, runs on battery, and stops after 30 minutes. A laptop that was switched
+off at 08:05 misses the 90-minute edition window even when the task starts late, so Catch-up
+(`-CatchUp`) builds a missed morning between 09:00 and 13:00, a missed evening after 21:00, or a
+missed Sunday weekly between 10:00 and 18:00. The tasks run only while you are signed in to
+Windows, because they need the Cassandra Chrome window.
+
+Buttons (`scripts\laptop-buttons.ps1`, Desktop and Start menu): Cassandra Briefing (open the site),
+Run briefing (catch-up now, window shows the log), Briefing log, Start app and Stop app
+(`scripts\app-local.ps1`: the local app on port 8080 stops by itself after 60 idle minutes).
+
+Differences from the box runner:
+
+- The runner starts Cassandra's own Chrome (profile `%LOCALAPPDATA%\cassandra-chrome`, debugging on
+  `127.0.0.1:9223`) when it is not running, and closes it cleanly after the fetch
+  (`gemini_fetch.py --close-browser`; the sign-in stays in the profile). Sign in to Google in that
+  window once by hand.
+- A failed Gemini fetch (Google signed the window out, no results) logs a warning. On a weekday the
+  runner then tries `scripts/gemini_scout.py`: the same scout prompt (prompt 1 in
+  `BRIEFING_GEMINI_PROMPTS.md`) over the API key with Google Search grounding, no browser. It keeps
+  a row only when its link is one of the search results or opens on one of their sites, and its
+  published time is inside the edition window; it writes `inbox/gemini/<date>-scout-api.json`.
+  Google Search grounding needs billing on the key's Google project: on the free tier every model
+  answers HTTP 429 and the scout exits 3 with that reason (seen 2026-12-01). Either way the
+  edition is still built from the feeds (which include Google News searches for the same four
+  topics) and the API editors. Pass `-RequireGemini` to stop instead, as the box does.
+- It does not email subscribers. Pass `-Email` to add `--send`.
+- `-PublishOnly` republishes what is already in `reports\briefings` without fetching or building.
+
+The log is `reports\briefings\laptop-run.log`. `BRIEFING_SITE_DIR` and `SITE_URL` work as on the box;
+the runner also reads `SITE_URL` from `.env`.
+
+The public address is your `SITE_URL` from `.env` (example: `https://<YOUR_BRIEFING_HOST>/briefing/`): GitHub Pages with a custom domain
+(Cloudflare DNS: CNAME `cassandra` → `netie-ai.github.io`, DNS only, so GitHub issues the
+certificate). The old https://netie-ai.github.io/Cassandra/... links redirect to it.
+
+Optional second home on a cPanel host (Spaceship Web Hosting): after building the
+site the runner calls `scripts/publish_ftp.py`, which uploads the changed files over FTP with TLS.
+Set `SITE_FTP_HOST`, `SITE_FTP_USER` and `SITE_FTP_PASSWORD` (optionally `SITE_FTP_DIR`,
+`SITE_FTP_PORT`) in `.env`; until then the step is skipped. Check the login with
+`python scripts/publish_ftp.py <site>\briefing --check`. GitHub Pages keeps publishing, and the
+dead-man still watches the GitHub Pages copy.
+
 ## Daily website (one link for phone and laptop)
 
-The box publishes each edition to GitHub Pages at https://netie-ai.github.io/Cassandra/briefing/.
+The box (or the Windows laptop) publishes each edition to GitHub Pages at the configured `SITE_URL`
+(formerly https://netie-ai.github.io/Cassandra/briefing/, which now redirects there).
 `.github/workflows/briefing.yml` is manual only (`workflow_dispatch`). The old GitHub schedule
 was removed so a cloud run cannot race the box. The link never changes: readers bookmark it or
 use "Add to Home Screen" (Android and iPhone get a Cassandra app icon). Each run's summary shows
@@ -60,6 +124,20 @@ tab, "Daily AI Briefing", Run workflow. A held edition is not pushed. A manual c
 falls back to wire copy is still published after one retry, labelled on the page. The box runner
 does not publish wire copy. The page is public: it carries public news and links only. Build it
 locally with `python scripts/briefing_site.py OUT_DIR reports/briefings URL`.
+
+The page is Chinese first, with an EN button in the masthead (the choice is remembered on the
+phone). `src/briefing/zh_page.py` translates every string the page shows once, with
+`gemini-3.1-flash-lite` first (`GEMINI_TRANSLATE_MODELS` overrides; about 4 s per 40 strings), and
+keeps a translation only when its numbers have the same values as the English ("$2 billion" =
+"20亿美元"; an invented date or a rounded figure is refused and that sentence stays English).
+Translations are saved in the edition JSON and in `briefing/data/zh_memory.json`, so a rebuild asks
+again only for refused strings. Market names and table titles come from `config/briefing_zh.yaml`,
+never from a model, and the group message uses the same Chinese headlines as the page. No web
+fonts: the page uses each phone's own Chinese face (Google Fonts is slow and blocked in mainland
+China). Pictures are our own: the original story art, a heat map of the day's market moves, a
+one-month trend line per market row (daily closes kept as `series` in each row), and market tiles
+on the `share.png` link preview. Publisher photos are never used, and AI image generation answers
+HTTP 429 on this key's free tier, like search grounding.
 
 ### Dead-man
 
@@ -138,6 +216,46 @@ and the home page charts show the last real run instead of a 404. Refresh the se
 `python -m src.pipeline --history store/seed/score_history.json`. Keyless runs have low coverage
 (about 25%: most factors sit at neutral defaults); the home page says so.
 
+## API-key-only mode (no browser, no local proxy)
+
+The edition can run on API keys alone. Leave `CASSANDRA_GEMINI_INBOX` unset (the default) so the
+signed-in-Chrome Gemini inbox is never read, and set any of these in `.env`:
+
+| Key | Editor | Notes (2026-11-30) |
+|---|---|---|
+| `ANTHROPIC_API_KEY` (vault label) | claude-opus-5-5 (`CLAUDE_BRIEFING_MODELS` overrides), effort high, server-side refusal fallback | runs first since 2026-12-01 when OpenVault reveals this label at runtime (see `docs/RUN_ON_YOUR_COMPUTER.md`). Never stored in the run copy's `.env` unless `BRIEFING_ALLOW_ENV_PROVIDER_KEYS=1` |
+| `GEMINI_API_KEY` or `GOOGLE_API_KEY` | gemini-3.8-flash, then 3.5-flash, then 3-flash-preview | 3.8 answered 503 (busy) all afternoon; 3-flash-preview answered in about 2 s |
+| `GROQ_API_KEY` | openai/gpt-oss-120b | free tier; answers in about 1 s; wrote the 30 Nov morning rebuild |
+| `OPENROUTER_API_KEY` | anthropic/claude-sonnet-5.5 | needs credit on the OpenRouter account (402 on a free-tier key) |
+
+Every editor gets the same prompt and the same fact check. The edition JSON records which editor
+wrote it (`writer`), the ones that failed first (`editor_attempts`) and the prompt version (`prompt`).
+
+## Editor prompt
+
+`src/briefing/writer.py` builds the system prompt from named sections (`PROMPT_SECTIONS`): role,
+input, output, picking, writing, house layout, a worked example, accuracy, respect, format, and a
+self-check that repeats the tests the fact checker runs. Bump `PROMPT_VERSION` when any section
+changes. `tests/test_briefing_prompt.py` keeps the prompt and the checker in step: the worked
+example's strong copy must pass the checker, its weak copy must fail, and every stock phrase the
+checker rejects must be named in the self-check.
+
+## Harness (simulate yesterday, today, tomorrow)
+
+```
+python scripts/briefing_harness.py                  # plan only: no news fetch, no model call
+python scripts/briefing_harness.py --run --probe    # rebuild past slots, ping editors and the site
+```
+
+For each day it lists the scheduled slots. A slot that has passed is rebuilt the way `--as-of`
+does it (news up to then, prices as closed then) and saved under `reports/briefings/`. A future
+slot is planned: news window, market tables, which exchanges trade that day, dated events in range
+and the editors it will try. Controls checked every run: API-key-only mode, editor chain, keys
+present (names only), prompt version, the scheduler firing each slot once, and the send guards
+(a future `--as-of` and `--as-of --send` are both refused). `--probe` adds a live answer from each
+editor and the published site. Output: `reports/harness/<stamp>.json` and `latest.html`. Nothing
+is sent or published.
+
 ## Where the information comes from
 
 | Part | Source | Key needed |
@@ -147,7 +265,7 @@ and the home page charts show the last real run instead of a 404. Refresh the se
 | What to expect next | US data releases from the ForexFactory weekly calendar (US, high and medium impact, only those with a plain-English meaning in `config/briefing.yaml`), and results dates for a watchlist of big tech names from Nasdaq's public calendar | none |
 | Events | `config/events.yaml`, hand-curated with a source URL per event | none |
 | Jargon buster | `config/glossary.yaml`, hand-written definitions | none |
-| Rewrite into plain English | Gemini when `GEMINI_API_KEY` is set, else the first configured writer whose key is set. On the box that is OpenVault (`OV_CASSANDRA_TOKEN`) | optional |
+| Rewrite into plain English | Gemini when `GEMINI_API_KEY` or `GOOGLE_API_KEY` is set, then each writer in `config/briefing.yaml` whose key is set (Groq, OpenRouter, Mistral, Cerebras; OpenVault only when `OV_CASSANDRA_TOKEN` is set) | optional |
 | Extra candidates | Gemini chat inbox in `inbox/gemini/`, only if `CASSANDRA_GEMINI_INBOX=1` | no (signed-in Chrome over CDP) |
 | Delivery | Resend or SMTP, same as the CRS digest | yes |
 

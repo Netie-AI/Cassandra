@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-16"?>
 <Task version="1.4" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
   <RegistrationInfo>
-    <Description>Cassandra daily pipeline — 16:00 UTC slot</Description>
+    <Description>Cassandra morning pipeline — 06:00 MYT (22:00 UTC previous day)</Description>
   </RegistrationInfo>
   <Triggers>
     <CalendarTrigger>
-      <StartBoundary>2026-01-01T16:00:00Z</StartBoundary>
+      <StartBoundary>2026-01-01T22:00:00Z</StartBoundary>
       <Enabled>true</Enabled>
       <ScheduleByDay>
         <DaysInterval>1</DaysInterval>
@@ -34,8 +34,8 @@
   <Actions Context="Author">
     <Exec>
       <Command>powershell.exe</Command>
-      <Arguments>-NoProfile -ExecutionPolicy Bypass -File "C:\Users\OoiJianHong\Cassandra\scripts\run-daily.ps1"</Arguments>
-      <WorkingDirectory>C:\Users\OoiJianHong\Cassandra</WorkingDirectory>
+      <Arguments>-NoProfile -ExecutionPolicy Bypass -File "%USERPROFILE%\Cassandra\scripts\run-daily.ps1"</Arguments>
+      <WorkingDirectory>%USERPROFILE%\Cassandra</WorkingDirectory>
     </Exec>
   </Actions>
 </Task>

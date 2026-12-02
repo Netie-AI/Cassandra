@@ -63,6 +63,11 @@ fi
 git -C "$SITE" pull --ff-only
 mkdir -p "$SITE/briefing/data"
 cp -f reports/briefings/????-??-??-*.json "$SITE/briefing/data/"
+# Weekly comic on the Friday evening run (Singapore time). A failure is reported and does not stop
+# the edition; the page simply keeps last week's comic.
+if [[ "$(TZ=Asia/Singapore date +%u)" == "5" && "$(TZ=Asia/Singapore date +%H)" -ge 18 ]]; then
+  python -m src.briefing.comic "$SITE/briefing/data" "$SITE/briefing" || echo "weekly comic failed, edition continues" >&2
+fi
 python scripts/briefing_site.py "$SITE/briefing" "$SITE/briefing/data" \
   "${SITE_URL:-https://netie-ai.github.io/Cassandra/briefing/}"
 git -C "$SITE" config user.name "cassandra-briefing"
