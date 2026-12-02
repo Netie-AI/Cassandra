@@ -1,10 +1,10 @@
-Cassandra Morning Edition · Tue 01 Dec 2026
+Cassandra Evening Edition · Wed 02 Dec 2026
 
-• Anthropic chief executive proposes legislation to limit artificial intelligence pace
-• Capacitor supply shortages threaten to slow global artificial intelligence infrastructure
-• Tencent releases Hy3D 3.6 artificial intelligence model for asset creation
-• Akeso shares rise after clinical trial beats rival cancer drug
+• Baidu releases open-source model that turns images into vector graphics
+• Insilico Medicine ends software sales to pursue AI drug deals
+• Japan plans to steer data centres to power-rich sites
+• India's Jio plans to form $480 million enterprise AI venture with Accenture
 
-Shanghai Composite is down slightly (-0.4%). Biggest move: Hang Seng TECH is down sharply (-2.2%).
+S&P 500 rose (+0.8%). Biggest move: Semiconductors (SOX) rose sharply (+4.7%).
 
 Read in 3 minutes: https://cassandra.netie.ai/briefing/
