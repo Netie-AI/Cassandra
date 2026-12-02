@@ -42,7 +42,7 @@ jobs:
         run: |
           set -euo pipefail
           uid="$(docker run --rm --entrypoint id cassandra:ci -u)"
-          test "${uid}" = "10001"
+          test "${uid}" = "1200"
           docker run --rm --entrypoint /opt/venv/bin/python cassandra:ci -c "import pathlib; assert not pathlib.Path('/app/.env').exists(); assert not pathlib.Path('/app/.env.local').exists(); assert not pathlib.Path('/app/config/settings.yaml').exists()"
       - name: Run image and wait until HEALTHCHECK is healthy
         run: |

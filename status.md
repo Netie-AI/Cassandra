@@ -74,7 +74,7 @@ Reference docs: `docs/NEWSLETTER.md`, `TIER_SPEC.md`, `files4/DEBUG_REASONING_LO
 
 See `docs/DEPLOY.md`. Local dev: `.\scripts\start.ps1` (or `python -m uvicorn api.main:app --port 8080`). CF Worker + Pages wiring ⏳ Phase 3.
 
-Container image: `ghcr.io/netie-ai/cassandra`. Multi-stage, uid 10001, `GET /api/health`. Publish workflow runs only after CI succeeds on master/main and tags `main` plus the full commit SHA. Secrets stay in the host environment. NAS pull, backup, and rollback are outside this repo. Phase 9 acceptance (unattended trading-day cycle) is not met by the image alone.
+Container image: `ghcr.io/netie-ai/cassandra`. Multi-stage, uid/gid 1200 (`APP_UID` / `APP_GID`), `GET /api/health`. Publish workflow runs only after CI succeeds on master/main and tags `main` plus the full commit SHA. Secrets stay in the host environment. NAS pull, backup, and rollback are outside this repo. Phase 9 acceptance (unattended trading-day cycle) is not met by the image alone.
 
 ---
 

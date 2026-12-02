@@ -16,20 +16,25 @@ RUN pip install --upgrade pip \
 
 FROM python:3.12.16-slim-bookworm@sha256:44cf1793efa7c7a476bb0f2cff81443f4a072c90c1cb127e2924933daa3e8c64 AS runtime
 
+ARG APP_UID=1200
+ARG APP_GID=1200
+
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PATH="/opt/venv/bin:${PATH}"
 
-# uid 10001 owns /app. A mounted store volume on the NAS must be writable by this uid.
-RUN groupadd --gid 10001 cassandra \
- && useradd --uid 10001 --gid cassandra --create-home --shell /usr/sbin/nologin cassandra
+# NAS mounts the store as this uid/gid. Override only if the host user differs.
+RUN groupadd --gid ${APP_GID} cassandra \
+ && useradd --uid ${APP_UID} --gid ${APP_GID} --create-home --shell /usr/sbin/nologin cassandra
 
 COPY --from=builder /opt/venv /opt/venv
 
 WORKDIR /app
-COPY --chown=cassandra:cassandra . .
+COPY --chown=${APP_UID}:${APP_GID} . .
+RUN mkdir -p /app/store \
+ && chown -R ${APP_UID}:${APP_GID} /app/store
 
-USER cassandra
+USER ${APP_UID}:${APP_GID}
 
 ARG REVISION=unknown
 LABEL org.opencontainers.image.title="cassandra" \
