@@ -3,6 +3,13 @@ from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
 
+import pytest
+
+
+@pytest.fixture(autouse=True)
+def _public_site(monkeypatch):
+    monkeypatch.setenv("PUBLIC_SITE_URL", "https://crash.netie.ai")
+
 from src.entitlement import effective_tier
 from src.newsletter.send import dispatch_digest, print_dry_run, resolve_recipient_tier
 from src.newsletter.render import preview_tier_bodies, render_edition_text

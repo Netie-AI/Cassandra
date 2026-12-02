@@ -1,12 +1,21 @@
 """Render newsletter HTML from template + store data."""
 from __future__ import annotations
 
+import os
 import re
 from html import escape
 from pathlib import Path
 from urllib.parse import quote
 
 _TEMPLATE = Path(__file__).resolve().parent / "template.html"
+
+
+def public_site_base() -> str:
+    """Public desk origin from PUBLIC_SITE_URL (no trailing slash)."""
+    base = (os.getenv("PUBLIC_SITE_URL") or "").strip().rstrip("/")
+    if not base or "<YOUR_" in base:
+        raise ValueError("PUBLIC_SITE_URL is not configured (copy .env.example)")
+    return base
 
 
 def crs_color(crs: float | None) -> str:
@@ -91,14 +100,17 @@ def render_edition_html(
     conf_pct = int(round((phase_conf or 0) * 100)) if phase_conf is not None else 0
     crs_val = f"{crs:.0f}" if crs is not None else "—"
     color = crs_color(crs)
-    share_text = quote(f"Cassandra CRS {crs_val} today - {phase_label} https://crash.netie.ai")
+    site = public_site_base()
+    report_url = f"{site}/newspaper-report"
+    unsub_url = f"{site}/api/digest/unsubscribe?token={unsub_token}"
+    share_text = quote(f"Cassandra CRS {crs_val} today - {phase_label} {site}")
     share_x = (
         "https://x.com/intent/tweet?text="
-        + quote(f"Cassandra CRS {crs_val} · {phase_label} @netie_ai https://crash.netie.ai")
+        + quote(f"Cassandra CRS {crs_val} · {phase_label} @netie_ai {site}")
     )
     share_linkedin = (
         "https://www.linkedin.com/sharing/share-offsite/?url="
-        + quote("https://crash.netie.ai/newspaper-report")
+        + quote(report_url)
     )
     depth = newsletter_depth(tier)
     return tpl.format(
@@ -111,7 +123,8 @@ def render_edition_html(
         share_whatsapp=f"https://wa.me/?text={share_text}",
         share_x=share_x,
         share_linkedin=share_linkedin,
-        unsub_token=unsub_token,
+        report_url=report_url,
+        unsub_url=unsub_url,
         tier_label=depth,
     )
 
@@ -129,11 +142,12 @@ def render_edition_text(
     crs_val = f"{crs:.0f}" if crs is not None else "n/a"
     depth = newsletter_depth(tier)
     name = normalize_tier(tier)
+    report_url = f"{public_site_base()}/newspaper-report"
     return (
         f"Cassandra desk · {asof}\n"
         f"CRS: {crs_val} · Phase: {phase_label}\n"
         f"Edition depth: {depth} (effective_tier={name})\n"
-        f"Read the full edition: https://crash.netie.ai/newspaper-report\n"
+        f"Read the full edition: {report_url}\n"
     )
 
 
