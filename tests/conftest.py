@@ -26,5 +26,6 @@ def _isolated_store_db(tmp_path, monkeypatch):
 @pytest.fixture(autouse=True)
 def _no_real_llm_keys(monkeypatch):
     monkeypatch.setenv("_CASSANDRA_ENV_LOADED", "1")       # load_env() must not refill keys from .env
+    monkeypatch.setenv("BRIEFING_ALLOW_ENV_PROVIDER_KEYS", "1")  # unit tests use fake env keys, not OpenVault
     for name in _LLM_KEYS:
         monkeypatch.delenv(name, raising=False)

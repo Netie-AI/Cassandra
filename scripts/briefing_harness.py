@@ -35,7 +35,7 @@ from src.tools._env import load_env  # noqa: E402
 load_env()
 
 from src.briefing import __main__ as cli  # noqa: E402
-from src.briefing import build, sources, writer  # noqa: E402
+from src.briefing import build, editor_keys, sources, writer  # noqa: E402
 
 OUT = ROOT / "reports" / "harness"
 EXCHANGES = {"Singapore": "XSES", "Hong Kong": "XHKG", "Shanghai": "XSHG", "Tokyo": "XTKS",
@@ -89,8 +89,12 @@ def controls(cfg: dict, tz: ZoneInfo, now: dt.datetime, *, probe: bool) -> list[
     def add(name: str, ok: bool | None, detail: str) -> None:
         checks.append({"name": name, "ok": ok, "detail": detail})
 
-    keys = {k: bool(os.getenv(k, "").strip()) for k in KEY_NAMES}
+    keys = {k: bool(editor_keys.provider_key(k)) for k in KEY_NAMES}
     chain = editor_chain(cfg)
+    vault_default = not editor_keys.allow_env_provider_keys()
+    add("Editor keys from OpenVault", vault_default,
+        "provider keys come from OpenVault (BRIEFING_ALLOW_ENV_PROVIDER_KEYS is not 1)"
+        if vault_default else "BRIEFING_ALLOW_ENV_PROVIDER_KEYS=1: keys read from .env")
     add("API-key-only mode", os.getenv("CASSANDRA_GEMINI_INBOX", "") != "1",
         "the signed-in-browser Gemini inbox is off; editors are reached by API key"
         if os.getenv("CASSANDRA_GEMINI_INBOX", "") != "1" else "CASSANDRA_GEMINI_INBOX=1 needs a signed-in Chrome")

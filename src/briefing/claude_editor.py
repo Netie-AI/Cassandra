@@ -4,14 +4,14 @@ Runs first in writer._editors when the key is set: the founder asked for Claude 
 briefing (2026-12-01). The same fact check runs on its copy as on every other editor's, and
 Gemini and the configured writers stay behind it as fallbacks.
 
-The key lives in the laptop's OpenVault; scripts/vault-key-to-env.ps1 copies it into the run
-copy's .env so a scheduled run never depends on the vault being up.
+By default the key is revealed from the laptop's OpenVault at call time (see editor_keys.py).
+Set BRIEFING_ALLOW_ENV_PROVIDER_KEYS=1 only for local dev with keys in .env.
 """
 from __future__ import annotations
 
 import os
 
-from src.tools._env import get_key
+from .editor_keys import provider_key
 
 DEFAULT_MODEL = "claude-opus-5-5"
 # The edit picks stories and writes every line the fact check then holds it to: thinking work.
@@ -26,7 +26,7 @@ class ClaudeStop(ValueError):
 
 
 def claude_key() -> str:
-    return get_key("ANTHROPIC_API_KEY")
+    return provider_key("ANTHROPIC_API_KEY")
 
 
 def models() -> list[str]:

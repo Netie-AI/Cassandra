@@ -204,9 +204,10 @@ def main(argv: list[str] | None = None) -> int:
 
     from src.tools._env import load_env
     load_env()
-    key = (os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY") or "").strip()
+    from src.briefing.editor_keys import provider_key
+    key = provider_key("GEMINI_API_KEY", "GOOGLE_API_KEY")
     if not key:
-        print("api scout: no GEMINI_API_KEY or GOOGLE_API_KEY in .env")
+        print("api scout: GEMINI_API_KEY not available (OpenVault or BRIEFING_ALLOW_ENV_PROVIDER_KEYS=1)")
         return 2
     now = _now()
     edition = edition_for(now) if args.edition == "auto" else args.edition

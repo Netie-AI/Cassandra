@@ -21,13 +21,17 @@ Check it: `python -m pytest tests/test_briefing*.py -q` should end with `passed`
 
 ## 2. Keys (5 min)
 
-Copy `.env.example` to `.env` (git ignores `.env`) and set:
+Copy `.env.example` to `.env` (git ignores `.env`). **Editor API keys are not stored here by default.**
+The briefing run reveals them from **OpenVault** at call time (never printed to the log).
 
 | Variable | What for | Needed? |
 |---|---|---|
-| `OV_CASSANDRA_TOKEN` | OpenVault on this machine (`http://127.0.0.1:5000`), the editor | yes, with OpenVault running |
-| `GEMINI_API_KEY` | Gemini as editor, before OpenVault | optional; blank skips it |
-| `MISTRAL_API_KEY`, `CEREBRAS_API_KEY` | fallback editors | optional (the current keys return 403 and 402) |
+| `OPENVAULT_HOME` | Folder with OpenVault `admin_token` (Windows default: `C:\netie-run\openvault-home`) | yes on the laptop when OpenVault manages keys |
+| `OPENVAULT_URL` | OpenVault HTTP base (default `http://127.0.0.1:5000`) | optional |
+| Vault labels `OV_CASSANDRA_TOKEN`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, … | Same names as in `.env.example`; add them with your DMS `Add-Keys.ps1` | yes for editors |
+| `BRIEFING_ALLOW_ENV_PROVIDER_KEYS=1` | **Dev only:** read provider keys from `.env` instead of OpenVault | off by default; only `1` enables |
+
+Do not copy vault secrets into `.env` for scheduled runs. Start OpenVault before the Task Scheduler slot (or use the Netie run stack).
 
 ## 3. Chrome signed in to Gemini (5 min)
 

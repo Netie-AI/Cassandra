@@ -10,9 +10,10 @@ dropped denials or "reportedly", invented quotes, advice words, market mood that
 the data. What they cannot catch: a wrong name or a wrong claim that has no such marker, so
 every story always carries its source link.
 
-An empty GEMINI_API_KEY skips Gemini and is not an error. If no editor key is set, or every
-model fails, wire_copy() keeps the original headlines and says so. The openvault route is retried
-once without JSON mode when that endpoint rejects it. The fact check does not change.
+If no editor key is set, or every model fails, wire_copy() keeps the original headlines and says
+so. Provider keys come from OpenVault by default (BRIEFING_ALLOW_ENV_PROVIDER_KEYS=1 opts into
+plain .env). The openvault route is retried once without JSON mode when that endpoint rejects it.
+The fact check does not change.
 """
 from __future__ import annotations
 
@@ -28,6 +29,7 @@ from src.report import _gemini_generate
 from src.tools.copy_lint import lint_no_em_dash
 
 from . import claude_editor
+from .editor_keys import provider_key
 from .sources import Story, has_term
 
 # Tried in order; GEMINI_BRIEFING_MODELS overrides. On 2026-11-30 gemini-3.8-flash answered 503
@@ -232,7 +234,7 @@ SYSTEM = system_prompt()
 
 def gemini_key() -> str:
     """Gemini API key. GOOGLE_API_KEY is the name Google's own tools use, so either works."""
-    return (os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY") or "").strip()
+    return provider_key("GEMINI_API_KEY", "GOOGLE_API_KEY")
 
 # -- fact-check primitives ---------------------------------------------------
 _UNIT = {"%": "pct", "percent": "pct", "per cent": "pct", "k": "k", "thousand": "k", "m": "m", "mn": "m",
@@ -575,7 +577,7 @@ def _editors(gemini_key: str | None, writers: list[dict], system: str | None = N
                     gemini_key, p, system or SYSTEM, model=m, max_tokens=16000, temperature=0.3, json_mode=True,
                     timeout=120)))
     for w in writers:
-        k = os.getenv(w["key_env"], "").strip()
+        k = provider_key(str(w["key_env"]))
         if not k:
             continue
         tolerant = w.get("name") == "openvault"

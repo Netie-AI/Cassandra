@@ -223,7 +223,7 @@ signed-in-Chrome Gemini inbox is never read, and set any of these in `.env`:
 
 | Key | Editor | Notes (2026-11-30) |
 |---|---|---|
-| `ANTHROPIC_API_KEY` | claude-opus-5-5 (`CLAUDE_BRIEFING_MODELS` overrides), effort high, server-side refusal fallback | runs first since 2026-12-01; wrote the 1 Dec evening test edition on the first try (7 of 176 candidates). On the laptop the key lives in OpenVault; `scripts/vault-key-to-env.ps1` copies it into the run copy's `.env` (run it again after the key changes) |
+| `ANTHROPIC_API_KEY` (vault label) | claude-opus-5-5 (`CLAUDE_BRIEFING_MODELS` overrides), effort high, server-side refusal fallback | runs first since 2026-12-01 when OpenVault reveals this label at runtime (see `docs/RUN_ON_YOUR_COMPUTER.md`). Never stored in the run copy's `.env` unless `BRIEFING_ALLOW_ENV_PROVIDER_KEYS=1` |
 | `GEMINI_API_KEY` or `GOOGLE_API_KEY` | gemini-3.8-flash, then 3.5-flash, then 3-flash-preview | 3.8 answered 503 (busy) all afternoon; 3-flash-preview answered in about 2 s |
 | `GROQ_API_KEY` | openai/gpt-oss-120b | free tier; answers in about 1 s; wrote the 30 Nov morning rebuild |
 | `OPENROUTER_API_KEY` | anthropic/claude-sonnet-5.5 | needs credit on the OpenRouter account (402 on a free-tier key) |
