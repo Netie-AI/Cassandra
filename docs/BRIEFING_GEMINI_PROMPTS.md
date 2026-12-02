@@ -103,12 +103,12 @@ China, Hong Kong and Singapore markets closed today, and the main reason given b
 Created 2026-12-01 by sending this text in the "AI Briefing Automation Setup" chat, so its results
 land in the chat `scripts/gemini_fetch.py` reads. It reads the edition's JSON file, not the page:
 on 1 Dec the morning check could not open `netie-ai.github.io/Cassandra/briefing/` (it now
-redirects to cassandra.netie.ai) and marked every row "not found".
+redirects to your briefing host) and marked every row "not found".
 
 ```
 Create a scheduled action named "Verify evening briefing market data" that runs every Monday to Friday at 8:50 PM Singapore time, with this task:
 
-Read today's Evening edition data file: https://cassandra.netie.ai/briefing/data/YYYY-MM-DD-evening.json where YYYY-MM-DD is today's date in Singapore time. If that link does not open, use https://raw.githubusercontent.com/Netie-AI/Cassandra/gh-pages/briefing/data/YYYY-MM-DD-evening.json instead. If neither has today's evening file, reply "NO EDITION YET" and stop.
+Read today's Evening edition data file: https://<YOUR_BRIEFING_HOST>/briefing/data/YYYY-MM-DD-evening.json where YYYY-MM-DD is today's date in Singapore time (replace <YOUR_BRIEFING_HOST> with the host in SITE_URL). If that link does not open, use https://raw.githubusercontent.com/Netie-AI/Cassandra/gh-pages/briefing/data/YYYY-MM-DD-evening.json instead. If neither has today's evening file, reply "NO EDITION YET" and stop.
 
 In the file, "markets" is a list of tables. Each row has label, close, pct_text, session_date and live (true means that market was still trading when the edition was built). For each row, look up the latest close on Google Finance or the exchange's own site and compare it with the newsletter.
 
@@ -123,9 +123,9 @@ A match means the same session date, the close within 0.1%, and the % change wit
 ```
 Create a scheduled action named "Audit evening AI briefing stories" that runs every Monday to Friday at 8:50 PM Singapore time, with this task:
 
-Read today's Evening edition data file: https://cassandra.netie.ai/briefing/data/YYYY-MM-DD-evening.json where YYYY-MM-DD is today's date in Singapore time. If that link does not open, use https://raw.githubusercontent.com/Netie-AI/Cassandra/gh-pages/briefing/data/YYYY-MM-DD-evening.json instead. If neither has today's evening file, reply "NO EDITION YET" and stop.
+Read today's Evening edition data file: https://<YOUR_BRIEFING_HOST>/briefing/data/YYYY-MM-DD-evening.json where YYYY-MM-DD is today's date in Singapore time (replace <YOUR_BRIEFING_HOST> with the host in SITE_URL). If that link does not open, use https://raw.githubusercontent.com/Netie-AI/Cassandra/gh-pages/briefing/data/YYYY-MM-DD-evening.json instead. If neither has today's evening file, reply "NO EDITION YET" and stop.
 
-In the file, "stories" lists the stories. Each has headline, what (what happened), why (why it matters), source and url. "hook" and "big_picture" are the summary at the top. "zh" maps each English line to the Chinese line readers see first on https://cassandra.netie.ai/briefing/ (Evening tab, 晚报).
+In the file, "stories" lists the stories. Each has headline, what (what happened), why (why it matters), source and url. "hook" and "big_picture" are the summary at the top. "zh" maps each English line to the Chinese line readers see first on https://<YOUR_BRIEFING_HOST>/briefing/ (Evening tab, 晚报).
 
 For every story:
 1. Open the story's url.

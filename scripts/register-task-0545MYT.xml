@@ -34,8 +34,8 @@
   <Actions Context="Author">
     <Exec>
       <Command>powershell.exe</Command>
-      <Arguments>-NoProfile -ExecutionPolicy Bypass -File "C:\Users\OoiJianHong\Cassandra\scripts\run-audit.ps1"</Arguments>
-      <WorkingDirectory>C:\Users\OoiJianHong\Cassandra</WorkingDirectory>
+      <Arguments>-NoProfile -ExecutionPolicy Bypass -File "%USERPROFILE%\Cassandra\scripts\run-audit.ps1"</Arguments>
+      <WorkingDirectory>%USERPROFILE%\Cassandra</WorkingDirectory>
     </Exec>
   </Actions>
 </Task>

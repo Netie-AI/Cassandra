@@ -19,7 +19,7 @@
 # API key with Google Search instead; that needs search enabled (billing) on the key's Google project.
 #
 # BRIEFING_SITE_DIR: a gh-pages checkout (default ..\Cassandra-site, cloned when missing).
-# SITE_URL: the public address readers open (environment, then .env, then https://cassandra.netie.ai/briefing/).
+# SITE_URL: the public address readers open (environment, then .env; see SITE_URL in .env.example).
 param([switch]$PublishOnly, [switch]$Email, [switch]$RequireGemini, [switch]$CatchUp, [switch]$Update,
       [string]$Edition = "auto")
 
@@ -38,7 +38,15 @@ function Get-DotEnvValue([string]$Name) {
     $line = Get-Content $f | Where-Object { $_ -match "^\s*$Name\s*=" } | Select-Object -Last 1
     if ($line) { return ($line -split "=", 2)[1].Trim().Trim('"') } else { return "" }
 }
-$SiteUrl = if ($env:SITE_URL) { $env:SITE_URL } elseif (Get-DotEnvValue "SITE_URL") { Get-DotEnvValue "SITE_URL" } else { "https://cassandra.netie.ai/briefing/" }
+function Resolve-SiteUrl {
+    if ($env:SITE_URL) { return $env:SITE_URL }
+    $fromEnv = Get-DotEnvValue "SITE_URL"
+    if ($fromEnv) { return $fromEnv }
+    $pub = if ($env:PUBLIC_SITE_URL) { $env:PUBLIC_SITE_URL } else { Get-DotEnvValue "PUBLIC_SITE_URL" }
+    if ($pub -and $pub -notmatch '<YOUR_') { return ($pub.TrimEnd('/') + "/briefing/") }
+    throw "SITE_URL is not set. Add SITE_URL=... to .env (see .env.example)."
+}
+$SiteUrl = Resolve-SiteUrl
 $Log = Join-Path $Root "reports\briefings\laptop-run.log"
 $env:PYTHONIOENCODING = "utf-8"
 New-Item -ItemType Directory -Force (Split-Path $Log) | Out-Null

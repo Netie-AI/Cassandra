@@ -95,7 +95,7 @@ Differences from the box runner:
 The log is `reports\briefings\laptop-run.log`. `BRIEFING_SITE_DIR` and `SITE_URL` work as on the box;
 the runner also reads `SITE_URL` from `.env`.
 
-The public address is https://cassandra.netie.ai/briefing/: GitHub Pages with a custom domain
+The public address is your `SITE_URL` from `.env` (example: `https://<YOUR_BRIEFING_HOST>/briefing/`): GitHub Pages with a custom domain
 (Cloudflare DNS: CNAME `cassandra` → `netie-ai.github.io`, DNS only, so GitHub issues the
 certificate). The old https://netie-ai.github.io/Cassandra/... links redirect to it.
 
@@ -108,7 +108,7 @@ dead-man still watches the GitHub Pages copy.
 
 ## Daily website (one link for phone and laptop)
 
-The box (or the Windows laptop) publishes each edition to GitHub Pages at https://cassandra.netie.ai/briefing/
+The box (or the Windows laptop) publishes each edition to GitHub Pages at the configured `SITE_URL`
 (formerly https://netie-ai.github.io/Cassandra/briefing/, which now redirects there).
 `.github/workflows/briefing.yml` is manual only (`workflow_dispatch`). The old GitHub schedule
 was removed so a cloud run cannot race the box. The link never changes: readers bookmark it or

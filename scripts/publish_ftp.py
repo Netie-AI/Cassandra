@@ -1,7 +1,7 @@
 """
 scripts/publish_ftp.py: copy the built briefing site to a cPanel host over FTP with TLS
 (Spaceship Web Hosting and similar). GitHub Pages keeps its copy; this is a second home for the
-same files, e.g. https://cassandra.netie.ai/.
+same files when SITE_URL points at your custom domain (see SITE_URL in .env.example).
 
   python scripts/publish_ftp.py SITE_DIR             upload the files that changed since last time
   python scripts/publish_ftp.py SITE_DIR --all       upload every file

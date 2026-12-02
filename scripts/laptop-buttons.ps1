@@ -4,7 +4,7 @@
 #   powershell -NoProfile -ExecutionPolicy Bypass -File scripts\laptop-buttons.ps1 -Remove  delete
 #
 # Buttons:
-#   Cassandra Briefing          open today's briefing (https://cassandra.netie.ai/briefing/)
+#   Cassandra Briefing          open today's briefing (SITE_URL from .env)
 #   Cassandra - Run briefing    build and publish now if today's edition is missing (window stays
 #                               open with the log; nothing is emailed)
 #   Cassandra - Briefing log    open reports\briefings\laptop-run.log
@@ -18,7 +18,13 @@ $Ps = "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe"
 $Dirs = @([Environment]::GetFolderPath("Desktop"), (Join-Path ([Environment]::GetFolderPath("Programs")) "Cassandra"))
 New-Item -ItemType Directory -Force $Dirs[1] | Out-Null
 $Shell = New-Object -ComObject WScript.Shell
-$SiteUrl = "https://cassandra.netie.ai/briefing/"
+function Get-DotEnvValue([string]$Name) {
+    $f = Join-Path $Root ".env"
+    if (-not (Test-Path $f)) { return "" }
+    $line = Get-Content $f | Where-Object { $_ -match "^\s*$Name\s*=" } | Select-Object -Last 1
+    if ($line) { return ($line -split "=", 2)[1].Trim().Trim('"') } else { return "" }
+}
+$SiteUrl = if ($env:SITE_URL) { $env:SITE_URL } elseif (Get-DotEnvValue "SITE_URL") { Get-DotEnvValue "SITE_URL" } else { "" }
 
 $Buttons = @(
     @{ Name = "Cassandra - Run briefing"; Target = $Ps; Icon = "$env:SystemRoot\System32\shell32.dll,238"
@@ -46,6 +52,7 @@ foreach ($dir in $Dirs) {
     $url = Join-Path $dir "Cassandra Briefing.url"
     Remove-Item $url -ErrorAction SilentlyContinue
     if (-not $Remove) {
+        if (-not $SiteUrl) { throw "Set SITE_URL in $Root\.env before creating the briefing shortcut (see .env.example)." }
         Set-Content -Path $url -Encoding ascii -Value "[InternetShortcut]`r`nURL=$SiteUrl`r`nIconFile=$env:SystemRoot\System32\shell32.dll`r`nIconIndex=13`r`n"
     }
 }

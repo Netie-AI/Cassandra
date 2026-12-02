@@ -97,7 +97,10 @@ def construct_event(payload: bytes | str, sig_header: str, secret: str | None = 
 
 
 def _site_base() -> str:
-    return (os.getenv("PUBLIC_SITE_URL") or "https://crash.netie.ai").rstrip("/")
+    base = (os.getenv("PUBLIC_SITE_URL") or "").strip().rstrip("/")
+    if not base or "<YOUR_" in base:
+        raise BillingError("PUBLIC_SITE_URL is not configured (copy .env.example)")
+    return base
 
 
 def create_checkout_session(
