@@ -138,7 +138,7 @@ def _run_main(monkeypatch, tmp_path, post, *, key="KEY"):
 
 def test_main_without_key_exits_2(monkeypatch, tmp_path, capsys):
     assert _run_main(monkeypatch, tmp_path, lambda *a, **k: None, key="") == 2
-    assert "no GEMINI_API_KEY" in capsys.readouterr().out
+    assert "GEMINI_API_KEY not available" in capsys.readouterr().out
 
 
 def test_main_search_not_enabled_exits_3_and_never_prints_the_key(monkeypatch, tmp_path, capsys):
