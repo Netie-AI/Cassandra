@@ -7,6 +7,9 @@ on:
     branches: [master, main]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -23,3 +26,47 @@ jobs:
         run: python -c "import api.main"
       - name: Pytest
         run: python -m pytest tests/ -q -rs
+
+  image-smoke:
+    name: Image smoke
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build image
+        run: docker build --build-arg "REVISION=${GITHUB_SHA}" -t cassandra:ci .
+      - name: Refuse a baked-in env file and refuse root
+        run: |
+          set -euo pipefail
+          uid="$(docker run --rm --entrypoint id cassandra:ci -u)"
+          test "${uid}" = "10001"
+          docker run --rm --entrypoint /opt/venv/bin/python cassandra:ci -c "import pathlib; assert not pathlib.Path('/app/.env').exists(); assert not pathlib.Path('/app/.env.local').exists(); assert not pathlib.Path('/app/config/settings.yaml').exists()"
+      - name: Run image and wait until HEALTHCHECK is healthy
+        run: |
+          set -euo pipefail
+          docker rm -f cassandra-smoke >/dev/null 2>&1 || true
+          docker run -d --name cassandra-smoke -p 127.0.0.1:8080:8080 cassandra:ci
+          deadline=$((SECONDS + 120))
+          while [ "${SECONDS}" -lt "${deadline}" ]; do
+            status="$(docker inspect --format '{{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}}' cassandra-smoke)"
+            running="$(docker inspect --format '{{.State.Status}}' cassandra-smoke)"
+            echo "health=${status} state=${running}"
+            if [ "${status}" = "healthy" ]; then
+              body="$(curl -fsS http://127.0.0.1:8080/api/health)"
+              echo "${body}"
+              python3 -c 'import json,sys; p=json.loads(sys.argv[1]); assert p.get("status")=="ok"' "${body}"
+              docker logs cassandra-smoke
+              exit 0
+            fi
+            if [ "${status}" = "unhealthy" ] || [ "${running}" != "running" ]; then
+              docker logs cassandra-smoke
+              exit 1
+            fi
+            sleep 5
+          done
+          echo "timed out waiting for HEALTHCHECK healthy"
+          docker logs cassandra-smoke
+          exit 1
