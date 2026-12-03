@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import os
+from html import escape
 import platform
 import sys
 from datetime import datetime, timezone
@@ -118,11 +119,12 @@ def format_contact_body(
         f"--- Diagnostic log ---\n"
         f"{json.dumps(bundle, indent=2, default=str)}\n"
     )
+    # Visitor input and the client bundle are text, never markup, in the desk inbox.
     html = (
         f"<h2>Cassandra contact</h2>"
-        f"<p><strong>Email:</strong> {email or '(not provided)'}</p>"
-        f"<p><strong>Message:</strong></p><pre>{message.strip()}</pre>"
+        f"<p><strong>Email:</strong> {escape(email or '(not provided)')}</p>"
+        f"<p><strong>Message:</strong></p><pre>{escape(message.strip())}</pre>"
         f"<p><strong>Diagnostic log:</strong></p>"
-        f"<pre>{json.dumps(bundle, indent=2, default=str)}</pre>"
+        f"<pre>{escape(json.dumps(bundle, indent=2, default=str))}</pre>"
     )
     return plain, html
