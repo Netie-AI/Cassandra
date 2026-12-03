@@ -311,6 +311,26 @@ def stock_demo(ticker: str):
     return _coming_soon("stock-agent", ticker=sym)
 
 
+AGENTS_DIR = ROOT / "knowledge" / "agents"
+
+
+@app.get("/api/agents/latest")
+def agents_latest():
+    """Public: section names of the newest agent-output file. No payloads, no run id."""
+    files = sorted(AGENTS_DIR.glob("*-agent-outputs.md"), reverse=True)
+    if not files:
+        return {"asof": None, "edition": None, "agent_outputs": []}
+    meta: dict[str, str] = {}
+    outputs: list[str] = []
+    for line in files[0].read_text(encoding="utf-8", errors="ignore").splitlines():
+        if line.startswith(("date: ", "edition: ")) and not outputs:
+            key, _, val = line.partition(": ")
+            meta[key] = val.strip()
+        elif line.startswith("## "):
+            outputs.append(line.removeprefix("## ").strip())
+    return {"asof": meta.get("date"), "edition": meta.get("edition"), "agent_outputs": outputs[:12]}
+
+
 @app.get("/api/health")
 def health():
     from src.diagnostics import health_check
@@ -1073,26 +1093,6 @@ def ops_run_detail(
     if not detail:
         raise HTTPException(404, "Run not found")
     return detail
-
-
-@app.get("/api/ops/run/latest")
-def ops_run_latest():
-    from src.store import get_run_history, get_run_detail
-
-    runs = get_run_history(1)
-    if not runs:
-        return {"run": None, "agent_outputs": []}
-    run_id = runs[0]["run_id"]
-    detail = get_run_detail(run_id) or {}
-    agents_file = ROOT / "knowledge" / "agents"
-    latest = sorted(agents_file.glob("*.md"), reverse=True)
-    outputs: list[str] = []
-    if latest:
-        text = latest[0].read_text(encoding="utf-8", errors="ignore")
-        for line in text.splitlines():
-            if line.startswith("## "):
-                outputs.append(line.removeprefix("## ").strip())
-    return {"run": detail, "agent_outputs": outputs[:12]}
 
 
 @app.post("/api/ops/pipeline/trigger")
