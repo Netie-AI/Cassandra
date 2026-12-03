@@ -78,12 +78,15 @@ if WEB.exists():
     app.mount("/static", StaticFiles(directory=WEB), name="static")
 
 
-def _require_pipeline_key(x_pipeline_key: str | None = Header(default=None)) -> None:
-    expected = os.getenv("PIPELINE_KEY")
-    if not expected:
-        return
-    if x_pipeline_key != expected:
-        raise HTTPException(401, "Invalid or missing X-Pipeline-Key")
+_PROXY_HEADERS = ("x-forwarded-for", "x-real-ip", "forwarded", "cf-connecting-ip")
+
+
+def _is_direct_local(request: Request) -> bool:
+    """Loopback caller with no proxy header. A same-host proxy also connects from 127.0.0.1."""
+    host = request.client.host if request.client else ""
+    if host not in ("127.0.0.1", "::1"):
+        return False
+    return not any(h in request.headers for h in _PROXY_HEADERS)
 
 
 def _require_ops(
@@ -91,19 +94,23 @@ def _require_ops(
     x_pipeline_key: str | None = Header(default=None),
     authorization: str | None = Header(default=None),
 ) -> None:
-    """Ops routes: localhost always allowed; remote needs PIPELINE_KEY."""
-    host = request.client.host if request.client else ""
-    if host in ("127.0.0.1", "::1"):
+    """Ops and pipeline routes. Direct localhost is allowed; anyone else needs PIPELINE_KEY.
+
+    Fails closed: with PIPELINE_KEY unset, remote callers get 403.
+    """
+    if _is_direct_local(request):
         return
-    expected = os.getenv("PIPELINE_KEY")
+    expected = os.getenv("PIPELINE_KEY") or ""
     if not expected:
         raise HTTPException(403, "Set PIPELINE_KEY for remote ops access")
-    if x_pipeline_key == expected:
-        return
     token = (authorization or "").removeprefix("Bearer ").strip()
-    if token == expected:
-        return
-    raise HTTPException(401, "Unauthorized")
+    for given in (x_pipeline_key or "", token):
+        if given and secrets.compare_digest(given.encode(), expected.encode()):
+            return
+    raise HTTPException(401, "Invalid or missing X-Pipeline-Key")
+
+
+_require_pipeline_key = _require_ops
 
 
 def _compact_score(score: dict) -> dict:
@@ -868,7 +875,7 @@ def digest_subscribers(_: None = Depends(_require_pipeline_key)):
 
 
 @app.get("/api/diagnostics")
-def api_diagnostics():
+def api_diagnostics(_: None = Depends(_require_ops)):
     from src.diagnostics import server_snapshot
     return server_snapshot()
 
