@@ -1,0 +1,482 @@
+{
+  "edition": "morning",
+  "title": "Morning Edition",
+  "date": "2026-12-03",
+  "date_label": "Thu 03 Dec 2026",
+  "generated_at": "2026-12-03T00:34:17+00:00",
+  "subject": "Chinese tech spending shifts, Salesforce revenue forecast",
+  "hook": "Chinese technology companies are shifting computing budgets to domestic alternatives, while Google and OpenAI launched updated software tools. Asian markets prepare for trading after a mixed Wall Street session marked by a selloff in technology shares.",
+  "big_picture": "Technology providers are expanding enterprise software integration and real-time processing capabilities while cloud customers diversify their underlying infrastructure.",
+  "markets": [
+    {
+      "title": "Greater China, last close",
+      "rows": [
+        {
+          "label": "Shanghai Composite",
+          "note": "mainland China's main index",
+          "close": "3,667.76",
+          "pct": 0.398,
+          "pct_text": "+0.4%",
+          "session_date": "2026-12-02",
+          "live": false,
+          "fx": false,
+          "check": "confirmed",
+          "provider": "Yahoo Finance",
+          "old": false
+        },
+        {
+          "label": "Shenzhen Component",
+          "note": "Shenzhen-listed companies, more technology",
+          "close": "11,062.43",
+          "pct": 0.554,
+          "pct_text": "+0.6%",
+          "session_date": "2026-12-02",
+          "live": false,
+          "fx": false,
+          "check": "confirmed",
+          "provider": "Yahoo Finance",
+          "old": false
+        },
+        {
+          "label": "CSI 300",
+          "note": "300 largest mainland companies",
+          "close": "4,076.09",
+          "pct": -0.15,
+          "pct_text": "-0.1%",
+          "session_date": "2026-12-02",
+          "live": false,
+          "fx": false,
+          "check": "single",
+          "provider": "Tencent Finance",
+          "old": false
+        },
+        {
+          "label": "Hang Seng",
+          "note": "Hong Kong's main index",
+          "close": "22,663.35",
+          "pct": -0.603,
+          "pct_text": "-0.6%",
+          "session_date": "2026-12-02",
+          "live": false,
+          "fx": false,
+          "check": "confirmed",
+          "provider": "Yahoo Finance",
+          "old": false
+        },
+        {
+          "label": "Hang Seng TECH",
+          "note": "large Chinese technology companies listed in Hong Kong",
+          "close": "3,540.35",
+          "pct": -1.3,
+          "pct_text": "-1.3%",
+          "session_date": "2026-12-02",
+          "live": false,
+          "fx": false,
+          "check": "single",
+          "provider": "Tencent Finance",
+          "old": false
+        },
+        {
+          "label": "US dollar in yuan",
+          "note": "yuan needed to buy one US dollar",
+          "close": "6.6505",
+          "pct": -0.20258154655948823,
+          "pct_text": "-0.2%",
+          "session_date": "2026-12-02",
+          "live": false,
+          "fx": true,
+          "check": "single",
+          "provider": "Yahoo Finance",
+          "old": false
+        }
+      ],
+      "summary": "Shanghai Composite rose slightly (+0.4%).",
+      "asof": "2026-12-02",
+      "live": false,
+      "stale": false,
+      "confirmed": 3,
+      "checked": 6,
+      "providers": [
+        "Tencent Finance",
+        "Yahoo Finance"
+      ],
+      "key": "china"
+    },
+    {
+      "title": "Asia-Pacific, trading now",
+      "rows": [
+        {
+          "label": "Nikkei 225",
+          "note": "Japan",
+          "close": "60,821.99",
+          "pct": 0.312,
+          "pct_text": "+0.3%",
+          "session_date": "2026-12-03",
+          "live": true,
+          "fx": false,
+          "check": "single",
+          "provider": "Yahoo Finance",
+          "old": false
+        },
+        {
+          "label": "KOSPI",
+          "note": "South Korea, home of Samsung and SK Hynix",
+          "close": "5,394.38",
+          "pct": 0.851,
+          "pct_text": "+0.9%",
+          "session_date": "2026-12-03",
+          "live": true,
+          "fx": false,
+          "check": "single",
+          "provider": "Yahoo Finance",
+          "old": false
+        },
+        {
+          "label": "Taiwan Weighted",
+          "note": "Taiwan, home of TSMC",
+          "close": "41,252.01",
+          "pct": -0.693,
+          "pct_text": "-0.7%",
+          "session_date": "2026-12-02",
+          "live": false,
+          "fx": false,
+          "check": "confirmed",
+          "provider": "Yahoo Finance",
+          "old": true
+        },
+        {
+          "label": "S&P/ASX 200",
+          "note": "Australia",
+          "close": "9,131.80",
+          "pct": 0.725,
+          "pct_text": "+0.7%",
+          "session_date": "2026-12-03",
+          "live": true,
+          "fx": false,
+          "check": "single",
+          "provider": "Yahoo Finance",
+          "old": false
+        }
+      ],
+      "summary": "Nikkei 225 is up slightly (+0.3%).",
+      "asof": "2026-12-03",
+      "live": true,
+      "stale": false,
+      "confirmed": 1,
+      "checked": 4,
+      "providers": [
+        "Yahoo Finance"
+      ],
+      "key": "apac"
+    },
+    {
+      "title": "Singapore, last close",
+      "rows": [
+        {
+          "label": "Straits Times Index",
+          "note": "Singapore's main index",
+          "close": "4,972.75",
+          "pct": -0.519,
+          "pct_text": "-0.5%",
+          "session_date": "2026-12-02",
+          "live": false,
+          "fx": false,
+          "check": "single",
+          "provider": "Yahoo Finance",
+          "old": false
+        },
+        {
+          "label": "DBS",
+          "note": "Singapore's biggest bank",
+          "close": "66.55",
+          "pct": -0.075,
+          "pct_text": "-0.1%",
+          "session_date": "2026-12-02",
+          "live": false,
+          "fx": false,
+          "check": "single",
+          "provider": "Yahoo Finance",
+          "old": false
+        },
+        {
+          "label": "US dollar in SGD",
+          "note": "Singapore dollars needed to buy one US dollar",
+          "close": "1.2942",
+          "pct": 0.0309,
+          "pct_text": "flat",
+          "session_date": "2026-12-03",
+          "live": false,
+          "fx": true,
+          "check": "single",
+          "provider": "Yahoo Finance",
+          "old": false
+        }
+      ],
+      "summary": "Straits Times Index fell (-0.5%).",
+      "asof": "2026-12-02",
+      "live": false,
+      "stale": false,
+      "confirmed": 0,
+      "checked": 3,
+      "providers": [
+        "Yahoo Finance"
+      ],
+      "key": "singapore"
+    },
+    {
+      "title": "Wall Street overnight",
+      "rows": [
+        {
+          "label": "S&P 500",
+          "note": "500 biggest US companies",
+          "close": "7,401.26",
+          "pct": -0.04,
+          "pct_text": "flat",
+          "session_date": "2026-12-02",
+          "live": false,
+          "fx": false,
+          "check": "confirmed",
+          "provider": "Yahoo Finance",
+          "old": false
+        },
+        {
+          "label": "Nasdaq Composite",
+          "note": "technology-heavy US index",
+          "close": "24,689.01",
+          "pct": -0.448,
+          "pct_text": "-0.4%",
+          "session_date": "2026-12-02",
+          "live": false,
+          "fx": false,
+          "check": "confirmed",
+          "provider": "Yahoo Finance",
+          "old": false
+        },
+        {
+          "label": "Dow Jones",
+          "note": "30 large US companies",
+          "close": "51,257.32",
+          "pct": 0.632,
+          "pct_text": "+0.6%",
+          "session_date": "2026-12-02",
+          "live": false,
+          "fx": false,
+          "check": "confirmed",
+          "provider": "Yahoo Finance",
+          "old": false
+        },
+        {
+          "label": "Semiconductors (SOX)",
+          "note": "US-listed chip companies",
+          "close": "9,626.80",
+          "pct": -2.594,
+          "pct_text": "-2.6%",
+          "session_date": "2026-12-02",
+          "live": false,
+          "fx": false,
+          "check": "single",
+          "provider": "Yahoo Finance",
+          "old": false
+        },
+        {
+          "label": "Nvidia",
+          "note": "the biggest AI chip maker",
+          "close": "151.72",
+          "pct": -3.005,
+          "pct_text": "-3.0%",
+          "session_date": "2026-12-02",
+          "live": false,
+          "fx": false,
+          "check": "confirmed",
+          "provider": "Yahoo Finance",
+          "old": false
+        },
+        {
+          "label": "TSMC (US-listed)",
+          "note": "the Taiwan firm that manufactures most AI chips",
+          "close": "370.61",
+          "pct": -2.038,
+          "pct_text": "-2.0%",
+          "session_date": "2026-12-02",
+          "live": false,
+          "fx": false,
+          "check": "confirmed",
+          "provider": "Yahoo Finance",
+          "old": false
+        }
+      ],
+      "summary": "S&P 500 was flat. Biggest move: Nvidia fell sharply (-3.0%).",
+      "asof": "2026-12-02",
+      "live": false,
+      "stale": false,
+      "confirmed": 5,
+      "checked": 6,
+      "providers": [
+        "Yahoo Finance"
+      ],
+      "key": "us"
+    }
+  ],
+  "market_take": "Chinese equity markets ended mixed in their last session while major regional benchmarks traded higher in early Asia-Pacific sessions. Wall Street closed flat to lower overnight as declines in semiconductor shares weighed on major indices.",
+  "stories": [
+    {
+      "id": "s127",
+      "title": "Tencent, Alibaba, ByteDance shift Nvidia budgets to domestic chips after US curbs: sources",
+      "summary": "Tencent, Alibaba and ByteDance are redirecting part of their 2027 budgets for Nvidia chips and computing services to domestic alternatives as new US restrictions threaten a key source of processing power for their artificial intelligence ambitions, according to four people familiar with the matter. The companies are revising their spending plans amid heightened US scrutiny of Nvidia’s business in the world’s second-largest economy, and after the US ‌Commerce Department last month tightened...",
+      "url": "https://www.scmp.com/tech/big-tech/article/3376564/tencent-alibaba-bytedance-shift-nvidia-budgets-domestic-chips-after-us-curbs-sources",
+      "source": "South China Morning Post",
+      "region": "global",
+      "published": "2026-12-02T08:50:06+00:00",
+      "channel": "ai",
+      "tier": 1,
+      "edited": true,
+      "verbatim": false,
+      "tag": "Enterprise",
+      "headline": "Chinese tech firms shift budgets to domestic AI chips",
+      "what": "Tencent, Alibaba and ByteDance are redirecting portions of their 2027 computing budgets to domestic chip alternatives.",
+      "why": ""
+    },
+    {
+      "id": "s56",
+      "title": "Google says its new Gemini 4 voice model is faster — and can speak before you do",
+      "summary": "Google is launching Gemini 4 Live, the latest version of its voice AI model that the company says can respond three times faster than the previous generation. As part of this update, Google is rolling out a \"proactive video\" option to developers, which allows the AI chatbot to analyze a live camera feed or screen […]",
+      "url": "https://www.theverge.com/tech/1048977/google-gemini-4-live-launch",
+      "source": "The Verge",
+      "region": "global",
+      "published": "2026-12-02T19:01:43+00:00",
+      "channel": "ai",
+      "tier": 2,
+      "edited": true,
+      "verbatim": false,
+      "tag": "Consumer",
+      "headline": "Google releases faster Gemini 4 Live model for developers",
+      "what": "Google released Gemini 4 Live, a voice model that responds three times faster than its predecessor and includes proactive video capabilities.",
+      "why": "For software developers and consumers, faster voice models could enable more natural interactive AI applications."
+    },
+    {
+      "id": "s4",
+      "title": "OpenAI, Salesforce bring CRM data into ChatGPT via plugin",
+      "summary": "OpenAI said teams can discuss Salesforce data by voice in ChatGPT and delegate ongoing work to dots, its personal AI agents.",
+      "url": "https://www.techinasia.com/news/openai-salesforce-bring-crm-data-chatgpt-plugin",
+      "source": "Tech in Asia",
+      "region": "global",
+      "published": "2026-12-03T00:22:07+00:00",
+      "channel": "ai",
+      "tier": 2,
+      "edited": true,
+      "verbatim": false,
+      "tag": "Enterprise",
+      "headline": "OpenAI and Salesforce bring customer data into ChatGPT",
+      "what": "OpenAI and Salesforce enabled teams to discuss customer data by voice within ChatGPT and delegate tasks to personal AI agents.",
+      "why": "For enterprise sales teams, direct integration allows faster retrieval and discussion of customer data inside conversational interfaces."
+    },
+    {
+      "id": "s13",
+      "title": "China Bond Redemption Drives Fund Losses, Record ETF Outflows",
+      "summary": "A selloff in Chinese corporate bonds has triggered record redemptions at some funds, rattling the wealth management industry.",
+      "url": "https://www.bloomberg.com/news/articles/2026-12-03/china-bond-redemption-drives-fund-losses-record-etf-outflows",
+      "source": "Bloomberg",
+      "region": "global",
+      "published": "2026-12-03T00:00:00+00:00",
+      "channel": "markets",
+      "tier": 1,
+      "edited": true,
+      "verbatim": false,
+      "tag": "Markets",
+      "headline": "Chinese corporate bond selloff triggers record fund redemptions",
+      "what": "A selloff in Chinese corporate debt triggered record investor redemptions across several funds and unsettled the wealth management sector.",
+      "why": ""
+    },
+    {
+      "id": "s99",
+      "title": "Singapore factory activity rises in November as manufacturers push to fulfil higher orders",
+      "summary": "Singapore's purchasing managers’ index edged up to 51.5 points in November.",
+      "url": "https://www.straitstimes.com/business/spore-factory-activity-rises-in-november-as-manufacturers-push-to-fulfil-higher-orders",
+      "source": "The Straits Times",
+      "region": "sg",
+      "published": "2026-12-02T13:00:00+00:00",
+      "channel": "markets",
+      "tier": 1,
+      "edited": true,
+      "verbatim": false,
+      "tag": "Economy",
+      "headline": "Singapore factory activity expands in November on higher orders",
+      "what": "Singapore's purchasing managers index rose to 51.5 points in November as manufacturers worked to fulfil increased orders.",
+      "why": "For manufacturers in Singapore, expanding factory orders could signal sustained industrial recovery across the region."
+    },
+    {
+      "id": "s19",
+      "title": "Salesforce gives outlook that misses estimates, fuelling malaise",
+      "summary": "This drives fears that the software company is not effectively generating revenue from AI products",
+      "url": "https://www.businesstimes.com.sg/companies-markets/salesforce-gives-outlook-misses-estimates-fuelling-malaise",
+      "source": "The Business Times",
+      "region": "global",
+      "published": "2026-12-02T23:00:04+00:00",
+      "channel": "markets",
+      "tier": 1,
+      "edited": false,
+      "verbatim": false,
+      "tag": "Earnings",
+      "headline": "Salesforce gives outlook that misses estimates, fuelling malaise",
+      "what": "This drives fears that the software company is not effectively generating revenue from AI products",
+      "why": ""
+    }
+  ],
+  "outlook": "Investors will monitor upcoming US service sector activity indicators for clues on broader economic growth. Attention then shifts toward the central bank decision on interest rates next week.",
+  "events": [
+    {
+      "name": "US Federal Reserve interest rate decision",
+      "start": "2026-12-08",
+      "end": "2026-12-09",
+      "kind": "policy",
+      "confirmed": true,
+      "where": "decision early Thu 10 Dec, Singapore time",
+      "why": "The Fed sets US interest rates. Lower rates usually help technology and AI shares, higher rates usually hurt them.",
+      "source": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+      "days_away": 5,
+      "ongoing": false
+    }
+  ],
+  "calendar": [
+    {
+      "kind": "data",
+      "sort": "2026-12-03T15:00:00+00:00",
+      "title": "US: ISM Services PMI",
+      "when": "Thu 03 Dec, 23:00 Singapore time",
+      "plain": "a survey of how busy companies are; a reading above 50 means activity is growing"
+    }
+  ],
+  "glossary": [
+    {
+      "term": "GPU / AI chip",
+      "plain": "A powerful computer chip that AI needs in order to learn and run. Nvidia makes most of them."
+    },
+    {
+      "term": "AI agent",
+      "plain": "An AI that does tasks for you step by step, such as booking, researching or writing code, instead of only answering questions."
+    },
+    {
+      "term": "Index",
+      "plain": "A basket of shares used as a quick measure of a whole market. If the index is up, most big companies in it rose."
+    }
+  ],
+  "writer": "gemini-3.5-flash",
+  "writer_note": "",
+  "rejected": [
+    "9 sensitive stories left out before editing",
+    "s127.why: says something rose, source does not",
+    "s13.why: says something rose, source does not",
+    "s19.headline: says something rose, source does not",
+    "s19.headline: says something fell, source does not",
+    "s19.what: says something fell, source does not",
+    "s19.why: stock phrase 'highlights'"
+  ],
+  "problems": [
+    "news feed 'The Guardian' unavailable (HTTPStatusError)",
+    "news feed 'Breaking Defense' unavailable (HTTPStatusError)"
+  ],
+  "notes": [],
+  "candidates": 129,
+  "held": false,
+  "held_reason": ""
+}

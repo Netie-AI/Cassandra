@@ -1,10 +1,10 @@
-Cassandra Evening Edition · Wed 02 Dec 2026
+Cassandra Morning Edition · Thu 03 Dec 2026
 
-• Baidu releases open-source model that turns images into vector graphics
-• Insilico Medicine ends software sales to pursue AI drug deals
-• Japan plans to steer data centres to power-rich sites
-• India's Jio plans to form $480 million enterprise AI venture with Accenture
+• Chinese tech firms shift budgets to domestic AI chips
+• Google releases faster Gemini 4 Live model for developers
+• OpenAI and Salesforce bring customer data into ChatGPT
+• Chinese corporate bond selloff triggers record fund redemptions
 
-S&P 500 rose (+0.8%). Biggest move: Semiconductors (SOX) rose sharply (+4.7%).
+Shanghai Composite rose slightly (+0.4%).
 
-Read in 3 minutes: https://cassandra.netie.ai/briefing/
+Read in 3 minutes: https://netie-ai.github.io/Cassandra/briefing/
