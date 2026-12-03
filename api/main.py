@@ -626,11 +626,13 @@ def api_stock_cassandra_target(
     crs: float = Query(..., ge=0, le=100),
     morningstar_fv: float = Query(..., gt=0),
     capex_score: float | None = Query(default=None, ge=0, le=1),
+    tier: str = Depends(get_user_tier),
 ):
-    from src.store import latest_score
     from src.tools.price_target import capex_score_from_score_dict, compute_cassandra_target
 
-    score = latest_score()
+    # The score this tier may see (free: the delayed one), so capex_mult cannot reveal
+    # today's capex-cut signal to a free caller.
+    score = resolve_score_dict(tier)
     capex = capex_score if capex_score is not None else capex_score_from_score_dict(score)
     return compute_cassandra_target(morningstar_fv, crs, capex)
 
