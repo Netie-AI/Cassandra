@@ -19,6 +19,12 @@ BASE = os.getenv("SMOKE_BASE_URL", "http://localhost:8080")
 ERRORS: list[str] = []
 
 
+
+def _ops_headers() -> dict[str, str]:
+    """/api/diagnostics needs the pipeline key unless the API is on this machine."""
+    key = os.getenv("PIPELINE_KEY")
+    return {"X-Pipeline-Key": key} if key else {}
+
 def _raise_newsletter_dry_run() -> None:
     code = os.system("python -m src.newsletter.send --dry-run")
     if code != 0:
@@ -66,7 +72,7 @@ def main() -> int:
     check(
         "Diagnostics",
         lambda: assert_fields(
-            httpx.get(f"{BASE}/api/diagnostics", timeout=10.0).json(),
+            httpx.get(f"{BASE}/api/diagnostics", timeout=10.0, headers=_ops_headers()).json(),
             ["crs_last", "phase_last", "supabase_configured", "finnhub_configured"],
         ),
     )

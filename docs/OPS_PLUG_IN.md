@@ -87,6 +87,8 @@ PIPELINE_KEY=
 
 Laptop runs pipeline → `publish_score()` → KV → Pages dashboard read-only.
 
+`PIPELINE_KEY` guards `/api/run`, `/api/backtest`, `/api/newsletter/dispatch`, `/api/digest/subscribers`, `/api/diagnostics` and `/api/ops/*`. A direct request from this machine (127.0.0.1 with no proxy header) needs no key. Any other caller needs `X-Pipeline-Key` or `Authorization: Bearer`, and gets 403 when the key is not set. A request that arrives through a local proxy (`X-Forwarded-For`, `X-Real-IP`, `Forwarded` or `CF-Connecting-IP`) counts as remote.
+
 ## Storage map
 
 | Data | Local (now) | Hosted (plug-in) |
