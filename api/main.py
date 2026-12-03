@@ -968,16 +968,24 @@ def run_cycle(_: None = Depends(_require_pipeline_key)):
 
 
 @app.get("/api/scores/history")
-def score_history(limit: int = 30):
+def score_history(limit: int = 30, tier: str = Depends(get_user_tier)):
+    """Score series. Free stops at the same delayed date /api/latest serves free."""
     import sqlite3
     from src.store import DB
     if not DB.exists():
         return {"history": []}
+    limit = max(1, min(limit, 365))
+    cutoff = "9999-12-31"
+    if not is_paid(tier):
+        free = resolve_score_dict(tier)
+        if not free or not free.get("asof"):
+            return {"history": []}
+        cutoff = str(free["asof"])
     with sqlite3.connect(DB) as c:
         c.row_factory = sqlite3.Row
         rows = c.execute(
             "SELECT asof, crs, band, fragility, trigger, confidence FROM daily_scores "
-            "ORDER BY asof DESC LIMIT ?", (limit,)
+            "WHERE asof <= ? ORDER BY asof DESC LIMIT ?", (cutoff, limit)
         ).fetchall()
     return {"history": [dict(r) for r in rows]}
 
