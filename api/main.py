@@ -176,6 +176,17 @@ def _score_for_tier_asof(tier: str, asof: str | None) -> dict | None:
     return out
 
 
+def _free_cutoff(tier: str) -> str | None:
+    """Newest edition date this tier may read: None for paid, the free-delay date otherwise.
+
+    Same rule as /api/latest. "" means nothing is released to free yet.
+    """
+    if is_paid(tier):
+        return None
+    free = resolve_score_dict(tier)
+    return str(free["asof"]) if free and free.get("asof") else ""
+
+
 @app.get("/docs/methodology")
 def methodology_doc():
     return _static_page("docs-methodology.html")
@@ -402,15 +413,19 @@ def report_html(tier: str = Depends(get_user_tier)):
 def newspaper_body(
     date: str | None = Query(default=None, description="YYYY-MM-DD edition date"),
     lang: str = Query(default="en"),
+    tier: str = Depends(get_user_tier),
 ):
     from datetime import date as dt_date
     from src.store import get_newspaper_body, latest_score
+    cutoff = _free_cutoff(tier)
     d = dt_date.fromisoformat(date) if date else None
     if d is None:
-        latest = latest_score()
+        latest = latest_score() if cutoff is None else ({"asof": cutoff} if cutoff else None)
         if not latest or not latest.get("asof"):
             raise HTTPException(404, "No pipeline body for this date/lang")
         d = dt_date.fromisoformat(str(latest["asof"]))
+    if cutoff is not None and d.isoformat() > cutoff:
+        raise HTTPException(403, "paid_edition")
     body = get_newspaper_body(d, lang)
     if not body:
         raise HTTPException(404, "No pipeline body for this date/lang")
@@ -1019,9 +1034,13 @@ def score_history(limit: int = 30, tier: str = Depends(get_user_tier)):
 
 
 @app.get("/api/report/archive")
-def report_archive(limit: int = 90):
+def report_archive(limit: int = 90, tier: str = Depends(get_user_tier)):
     from src.store import report_archive
-    return {"editions": report_archive(limit=max(1, min(limit, 365)))}
+    editions = report_archive(limit=max(1, min(limit, 365)))
+    cutoff = _free_cutoff(tier)
+    if cutoff is not None:
+        editions = [e for e in editions if str(e.get("asof") or "") <= cutoff]
+    return {"editions": editions}
 
 
 @app.get("/api/quote/{symbol}")
@@ -1038,8 +1057,12 @@ def api_quote(symbol: str):
 def report_edition(
     asof: str = Query(..., description="YYYY-MM-DD"),
     lang: str = Query(default="en"),
+    tier: str = Depends(get_user_tier),
 ):
     from src.store import report_by_asof
+    cutoff = _free_cutoff(tier)
+    if cutoff is not None and asof > cutoff:
+        raise HTTPException(403, "paid_edition")
     out = report_by_asof(asof)
     if not out:
         raise HTTPException(404, "Edition not found")
