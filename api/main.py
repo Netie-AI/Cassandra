@@ -438,10 +438,24 @@ def api_indices():
     return index_snapshot()
 
 
+def _watchlist_owner(authorization: str | None, client_user: str) -> str:
+    """Storage key for a watchlist: the signed-in user, never a client-chosen id.
+
+    Only without a verified token (local dev on the X-Tier stub) is the client value used.
+    """
+    from src.db.supabase_auth import user_from_token
+
+    user = user_from_token(authorization)
+    if user and user.get("id"):
+        return f"user:{user['id']}"
+    return client_user or "local"
+
+
 @app.get("/api/watchlist")
 def api_watchlist(
     user: str = Query(default="local"),
     tier: str = Depends(get_user_tier),
+    authorization: str | None = Header(default=None),
 ):
     caps = tier_caps(tier)
     if not caps.get("can_watchlist"):
@@ -454,13 +468,14 @@ def api_watchlist(
             "note": "Watchlist is The Agent (or the 90-day registration trial). After day 90 you drop to Free.",
         }
     from src.watchlist import get_watchlist
-    return get_watchlist(user)
+    return get_watchlist(_watchlist_owner(authorization, user))
 
 
 @app.post("/api/watchlist/update")
 def api_watchlist_update(
     body: dict = Body(...),
     tier: str = Depends(get_user_tier),
+    authorization: str | None = Header(default=None),
 ):
     caps = tier_caps(tier)
     if not caps.get("can_watchlist"):
@@ -473,7 +488,7 @@ def api_watchlist_update(
             status_code=403,
         )
     from src.watchlist import update_watchlist
-    user = str(body.get("user") or "local")
+    user = _watchlist_owner(authorization, str(body.get("user") or "local"))
     tickers = body.get("tickers") or []
     if not isinstance(tickers, list):
         raise HTTPException(400, "tickers must be a list")
