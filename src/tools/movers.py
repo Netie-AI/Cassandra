@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import logging
+import threading
 import time
 from collections import OrderedDict
 from datetime import datetime, timezone
@@ -140,6 +141,7 @@ _QUOTE_CACHE_MAX = 512
 # symbol -> (fetched_at monotonic, quote or None). Public /api/quote and every watchlist read
 # go through here, so a burst of visitors costs one provider call per symbol per minute.
 _QUOTE_CACHE: OrderedDict[str, tuple[float, dict | None]] = OrderedDict()
+_QUOTE_LOCK = threading.Lock()   # sync routes run in a threadpool; guard reads and evictions
 
 
 def verified_quote(symbol: str) -> dict | None:
@@ -148,14 +150,16 @@ def verified_quote(symbol: str) -> dict | None:
     if not _SYMBOL_OK.match(sym) or sym in _SKIP_SYMBOLS:
         return None
     now = time.monotonic()
-    hit = _QUOTE_CACHE.get(sym)
+    with _QUOTE_LOCK:
+        hit = _QUOTE_CACHE.get(sym)
     if hit and now - hit[0] < _QUOTE_TTL_S:
         return hit[1]
-    quote = _fetch_quote(sym)
-    _QUOTE_CACHE[sym] = (now, quote)
-    _QUOTE_CACHE.move_to_end(sym)
-    while len(_QUOTE_CACHE) > _QUOTE_CACHE_MAX:
-        _QUOTE_CACHE.popitem(last=False)
+    quote = _fetch_quote(sym)          # network call outside the lock
+    with _QUOTE_LOCK:
+        _QUOTE_CACHE[sym] = (now, quote)
+        _QUOTE_CACHE.move_to_end(sym)
+        while len(_QUOTE_CACHE) > _QUOTE_CACHE_MAX:
+            _QUOTE_CACHE.popitem(last=False)
     return quote
 
 

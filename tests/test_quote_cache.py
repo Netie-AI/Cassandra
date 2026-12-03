@@ -72,3 +72,17 @@ def test_cache_is_bounded(provider):
         movers.verified_quote(f"S{i}")
     assert len(movers._QUOTE_CACHE) <= 512
     assert "S599" in movers._QUOTE_CACHE and "S0" not in movers._QUOTE_CACHE
+
+
+def test_concurrent_callers_never_raise(provider):
+    """Many threads refreshing and evicting the same keys at once (the verify's race)."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    movers._QUOTE_CACHE_MAX, old_max = 8, movers._QUOTE_CACHE_MAX
+    try:
+        with ThreadPoolExecutor(max_workers=16) as pool:
+            results = list(pool.map(movers.verified_quote, [f"T{i % 20}" for i in range(4000)]))
+        assert all(r and r["price"] == 100.0 for r in results)
+        assert len(movers._QUOTE_CACHE) <= 8
+    finally:
+        movers._QUOTE_CACHE_MAX = old_max
