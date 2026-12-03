@@ -54,17 +54,12 @@ def is_master(jwt_token: str | None) -> bool:
 
 
 def _x_tier_allowed() -> bool:
-    flag = os.getenv("ALLOW_X_TIER", "").strip().lower()
-    if flag == "true":
-        return True
-    if flag == "false":
-        return False
-    try:
-        from src.db.supabase_client import is_configured
+    """The X-Tier header is a local dev stub. Off unless ALLOW_X_TIER=true is set.
 
-        return not is_configured()
-    except Exception:
-        return True
+    It used to switch on whenever Supabase was not configured, which let any visitor
+    claim a paid tier on a host without live auth.
+    """
+    return os.getenv("ALLOW_X_TIER", "").strip().lower() == "true"
 
 
 def _account_from_jwt(jwt_token: str | None) -> dict:

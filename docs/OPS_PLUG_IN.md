@@ -29,7 +29,7 @@ Adjust `config/settings.yaml` `timezone` to match your desk.
 4. Auth → Email templates → customize confirm link → redirect to `/subscribe?confirmed=1`.
 5. `pip install supabase pyjwt` when ready to switch off SQLite auth stub.
 
-Local dev continues with SQLite + `X-Tier` header until Supabase env is set.
+Local dev continues with SQLite + `X-Tier` header until Supabase env is set. The header is ignored unless `ALLOW_X_TIER=true` is in `.env`; never set it on a host that serves visitors.
 
 ### 2. Email (newsletter)
 
