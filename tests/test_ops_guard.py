@@ -20,6 +20,8 @@ GUARDED = [
     ("post", "/api/ops/pipeline/trigger"),
     ("post", "/api/ops/newsletter/send"),
     ("get", "/api/ops/reports"),
+    ("get", "/api/ops/run/run-1"),
+    ("get", "/api/ops/reports/2026-12-03-morning.md"),
 ]
 
 KEY = "test-pipeline-key-123"
@@ -89,3 +91,34 @@ def test_direct_local_needs_no_key():
 def test_public_health_stays_open():
     r = TestClient(app, client=REMOTE).get("/api/health")
     assert r.status_code == 200 and r.json()["status"] == "ok"
+
+
+def _guarded_routes() -> set[tuple[str, str]]:
+    """Every (method, path template) whose handler depends on the ops guard."""
+    import api.main as main
+
+    out = set()
+    for route in main.app.routes:
+        dependant = getattr(route, "dependant", None)
+        if dependant is None:
+            continue
+        if any(d.call is main._require_ops for d in dependant.dependencies):
+            for method in route.methods:
+                out.add((method.lower(), route.path))
+    return out
+
+
+def test_every_guarded_route_is_in_the_test_list():
+    import api.main as main
+
+    covered = set()
+    for method, path in GUARDED:
+        bare = path.split("?")[0]
+        for route in main.app.routes:
+            match, _ = route.matches({"type": "http", "path": bare, "method": method.upper()})
+            if match.name == "FULL":
+                covered.add((method, route.path))
+                break
+    missing = _guarded_routes() - covered
+    assert not missing, f"ops-guarded routes with no fail-closed test: {sorted(missing)}"
+    assert len(_guarded_routes()) >= 11
