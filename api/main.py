@@ -815,28 +815,22 @@ def billing_portal(
 def digest_signup(body: dict = Body(...)):
     """Free daily digest — auto-confirmed at signup (no double-opt-in)."""
     from src.newsletter.resend_contacts import add_contact
-    from src.store import count_confirmed_digest_subscribers, save_digest_subscriber
+    from src.store import save_digest_subscriber
 
     email = str(body.get("email") or "").strip()
     if not email or "@" not in email:
         raise HTTPException(400, "Valid email required")
     source = str(body.get("source") or "newspaper")[:32]
-    is_new, confirmed, unsub_token = save_digest_subscriber(email, source)
+    _is_new, confirmed, unsub_token = save_digest_subscriber(email, source)
     if confirmed and unsub_token:
         add_contact(email, unsub_token, source=source)
-    count = count_confirmed_digest_subscribers()
-    return {
-        "ok": True,
-        "new": is_new,
-        "confirmed": confirmed,
-        "subscriber_count": count,
-        "resend_synced": confirmed and bool(unsub_token),
-        "message": (
-            "You're on the free daily list. Check your inbox on the next trading-day edition."
-            if is_new
-            else "You're already on the free daily list."
-        ),
-    }
+    # Same body for new and existing addresses: the public route must not reveal who is
+    # subscribed, nor the list size (ops reads that from /api/digest/subscribers).
+    if os.getenv("DIGEST_DOUBLE_OPTIN", "false").lower() == "true":
+        message = "Check your inbox to confirm, unless this address is already on the list."
+    else:
+        message = "You're on the free daily list. The next trading-day edition arrives in your inbox."
+    return {"ok": True, "message": message}
 
 
 @app.get("/api/digest/confirm")
