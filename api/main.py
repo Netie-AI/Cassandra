@@ -918,7 +918,8 @@ def api_contact(body: dict = Body(...)):
         from src.newsletter.send import send_edition
         send_edition(
             to=to_addr,
-            subject=f"[Cassandra contact #{log_id}] {email or 'anonymous'}",
+            # No visitor text in the subject; the email is in the (escaped) body.
+            subject=f"[Cassandra contact #{log_id}] {'email given' if email else 'anonymous'}",
             html=html,
             text=plain,
             tags={"type": "contact"},
