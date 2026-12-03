@@ -1,6 +1,6 @@
 # CASSANDRA — status.md
 
-**Updated:** 2026-08-22 (Launch: 90-day Agent trial, Stripe Checkout/Portal, newsletter dry-run)  
+**Updated:** 2026-12-02 (GHCR image: HEALTHCHECK + publish after CI. Phase 9 unattended-cycle gate still open.)  
 **Protocol:** `docs/PROTOCOL.md` · **Next Cursor:** `HANDOFF_CURSOR.md` · **Next Claude:** `HANDOFF_CLAUDE.md`
 
 ---
@@ -73,6 +73,8 @@ Reference docs: `docs/NEWSLETTER.md`, `TIER_SPEC.md`, `files4/DEBUG_REASONING_LO
 **Model:** laptop runs pipeline → `publish_score()` → Cloudflare KV → Pages dashboard (read-only).
 
 See `docs/DEPLOY.md`. Local dev: `.\scripts\start.ps1` (or `python -m uvicorn api.main:app --port 8080`). CF Worker + Pages wiring ⏳ Phase 3.
+
+Container image: `ghcr.io/netie-ai/cassandra`. Multi-stage, uid/gid 1200 (`APP_UID` / `APP_GID`), `GET /api/health`. Publish workflow runs only after CI succeeds on master/main and tags `main` plus the full commit SHA. Secrets stay in the host environment. NAS pull, backup, and rollback are outside this repo. Phase 9 acceptance (unattended trading-day cycle) is not met by the image alone.
 
 ---
 

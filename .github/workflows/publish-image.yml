@@ -1,0 +1,46 @@
+# Push ghcr.io/netie-ai/cassandra only after the CI workflow succeeds.
+# Master-branch builds are tagged "main" (moving) and the full commit SHA.
+# Pull requests never publish. GITHUB_TOKEN needs packages: write.
+name: Publish image
+
+on:
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+    branches: [master, main]
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: publish-image-${{ github.event.workflow_run.head_sha }}
+  cancel-in-progress: false
+
+jobs:
+  push:
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event != 'pull_request' &&
+      (github.event.workflow_run.head_branch == 'master' || github.event.workflow_run.head_branch == 'main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          persist-credentials: false
+
+      - name: Log in to GHCR
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+
+      - name: Build and push main + full SHA
+        env:
+          IMAGE: ghcr.io/netie-ai/cassandra
+          SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          test "${#SHA}" -eq 40
+          docker build --build-arg "REVISION=${SHA}" -t "${IMAGE}:main" -t "${IMAGE}:${SHA}" .
+          docker push "${IMAGE}:main"
+          docker push "${IMAGE}:${SHA}"
