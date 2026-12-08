@@ -10,6 +10,37 @@ days shown (Mon to Fri unless stated). Results arrive in the Gemini app. Times a
 
 Live newsletter link (after setup in `docs/BRIEFING.md`): https://netie-ai.github.io/Cassandra/briefing/
 
+
+## All scheduled tasks on gemini.google.com/scheduled (read 8 Dec 2026)
+
+17 active tasks. "Feeds" says which pipeline uses the result. Mails with subjects starting
+`[cassandra]` reach the guanjia research digest on the NAS (Insights block) once Gmail forwards
+them to dump@netie.ai (guanjia-stack docs/handoff/research-v4.md, owner steps).
+
+| Task | When (SGT) | What it does | Output | Feeds |
+|------|-----------|--------------|--------|-------|
+| Scout morning AI briefing news | 06:45 Mon-Fri | up to 8 stories, 4 topics, last 24 h | table in chat | Cassandra briefing (chat source) |
+| Send US AI overnight briefing | 07:00 daily | US close + top AI news | mail "[cassandra] US and AI overnight" | guanjia digest insights |
+| Send HK premarket news briefing | 07:30 Mon-Fri | 5 HK/China stories before the open | mail "[cassandra] HK premarket" | guanjia digest insights |
+| Verify morning briefing market data | 07:50 Mon-Fri | checks the Morning tab's market tables | table in chat | Cassandra briefing (gate) |
+| Audit morning AI briefing stories | 07:50 Mon-Fri | checks each Morning story against its source | POST or HOLD in chat | Cassandra briefing (gate) |
+| Analyze HK premarket equities | 09:00 Mon-Fri | quant pre-market calls, 5 HK tickers | chat | personal trading notes only |
+| Analyze HK opening auction | 09:35 Mon-Fri | auction audit, revised targets | chat | personal trading notes only |
+| Send Asian tech midday movers | 12:00 Mon-Fri | what moved Asian tech this morning | mail "[cassandra] Midday movers" | guanjia digest insights |
+| Analyze HK equity options | 15:30 Mon-Fri | 9-section pre-close report | chat | personal trading notes only |
+| Score HK daily close | 16:15 Mon-Fri | close scoring, calibration | chat | personal trading notes only |
+| Resolve HK prediction logs | 16:15 Mon-Fri | Brier score, band hit rate | chat | personal trading notes only |
+| Audit weekly HK tracking | Fri 16:30 | weekly hit rates and bias audit | chat | personal trading notes only |
+| Send Singapore tomorrow briefing | 18:30 daily | weather, MRT, rules, events, one free thing | mail "[cassandra] Singapore tomorrow" | guanjia digest insights |
+| Scout evening AI briefing news | 19:45 Mon-Fri | up to 8 stories incl. market close | table in chat | Cassandra briefing (chat source) |
+| Verify evening briefing market data | 20:50 Mon-Fri | checks the Evening edition JSON | table in chat | Cassandra briefing (gate) |
+| Audit evening AI briefing stories | 20:50 Mon-Fri | checks Evening stories and the zh lines | POST or HOLD in chat | Cassandra briefing (gate) |
+| Review weekly AI briefing editions | Sun 10:00 | missed and weak stories, 3 changes | chat | config/briefing.yaml by hand |
+
+The six HK equity tasks are personal trading analysis and stay out of every newsletter (no buy or
+sell advice in Cassandra). The "Send" tasks email only the owner's Gmail; Gemini cannot mail
+dump@netie.ai directly, so a Gmail filter forwards them.
+
 ---
 
 ## 1. Morning scout (06:45, Mon to Fri)
