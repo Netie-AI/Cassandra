@@ -1,0 +1,425 @@
+{
+  "date_en": "Tuesday, 8 December 2026",
+  "date_zh": "2026年12月8日 星期二",
+  "edition_en": "Evening Edition",
+  "edition_zh": "晚间版",
+  "place_en": "Singapore",
+  "place_zh": "新加坡",
+  "weather_en": "Storms tomorrow 1–7pm",
+  "weather_zh": "明天下午1至7点雷雨",
+  "greet_en": "Good evening. Nvidia's late filing set the tone across Asia today, and Hong Kong was the one market that shrugged it off.",
+  "greet_zh": "晚上好。英伟达迟交财报，今天主导了整个亚洲市场的情绪，只有香港几乎不受影响。",
+  "brief_en": [
+    "Nvidia owes the SEC its quarterly 10-Q by about Wednesday 9 December. Until it lands, chipmakers from Taipei to Seoul are trading on its headlines.",
+    "Hong Kong held up: Beijing's pledge to support property and capital markets lifted developers, while BOC Hong Kong fell 5.4% on a Goldman downgrade.",
+    "Next: the Fed decides on Wednesday in Washington (Thursday morning in Singapore). Expect a wet afternoon here tomorrow."
+  ],
+  "brief_zh": [
+    "英伟达须在约12月9日（周三）前向美国证交会提交季度10-Q报告。报告出炉前，从台北到首尔的芯片股都跟着它的新闻起伏。",
+    "香港相对抗跌：北京承诺支持楼市和资本市场，内房股上涨；中银香港则因高盛下调评级下跌5.4%。",
+    "接下来：美联储周三（新加坡时间周四早上）公布利率决定。明天下午新加坡多雷雨。"
+  ],
+  "lead": {
+    "kicker_en": "Lead story",
+    "kicker_zh": "头条",
+    "h_en": "Nvidia's missing filing drags Asia's chipmakers",
+    "h_zh": "英伟达迟交财报，拖累亚洲芯片股",
+    "img": "chips",
+    "cap_en": "Asian chip stocks: Taipei on Monday's close, Tokyo and Seoul at Tuesday's open.",
+    "cap_zh": "亚洲芯片股：台北为周一收盘，东京与首尔为周二开盘。",
+    "p_en": [
+      "Nvidia filed a late-filing notice on Friday after its audit committee decided that earlier sign-offs on its internal controls can no longer be relied on. The extension runs to about Wednesday 9 December. The stock closed Friday at $138.81, down 7.8%, and lost another 5.7% on Monday as Wall Street ran its first 23-hour trading session.",
+      "The selling reached the supply chain. In Taipei on Monday TSMC fell 5.3% to NT$2,140, ASE Technology 6.4%, and Delta Electronics hit its daily limit down. At Tuesday's open SK Hynix lost 3.7%, Advantest 3.6% and Samsung Electronics 2.7%, pulling the Kospi down 2.2% before it pared losses."
+    ],
+    "p_zh": [
+      "英伟达上周五提交了延迟申报通知，此前其审计委员会认定，过去对公司内部控制的确认意见已不可再依赖。宽限期约至12月9日（周三）。该股周五收于138.81美元，跌7.8%；周一华尔街首次实行23小时交易，再跌5.7%。",
+      "抛售蔓延至供应链。周一台北台积电跌5.3%至新台币2,140元，日月光投控跌6.4%，台达电跌停。周二开盘，SK海力士跌3.7%，爱德万跌3.6%，三星电子跌2.7%，韩国综合指数一度下跌2.2%，其后跌幅收窄。"
+    ],
+    "why_en": "Nvidia sets the order book for memory, packaging, servers and power gear across Asia. Until the 10-Q arrives, those suppliers trade on Nvidia's news rather than their own numbers.",
+    "why_zh": "英伟达的订单决定了亚洲存储、封装、服务器和电源设备厂商的生意。10-Q出炉前，这些供应商的股价看的是英伟达的新闻，而不是自己的业绩。",
+    "src": [
+      [
+        "24/7 Wall St",
+        "https://247wallst.com/investing/2026/12/05/nvidia-delays-its-10-q-and-says-past-internal-control-sign-offs-should-no-longer-be-relied-upon/"
+      ],
+      [
+        "Taiwan News",
+        "https://www.taiwannews.com.tw/en/news/6485931"
+      ],
+      [
+        "MLQ.ai",
+        "https://mlq.ai/news/nikkei-falls-14-and-kospi-2-at-the-open-as-chip-stocks-follow-nvidia/"
+      ]
+    ]
+  },
+  "markets": {
+    "h_en": "Markets in 30 seconds",
+    "h_zh": "30秒看市场",
+    "img": "markets",
+    "rows": [
+      [
+        "S&P 500",
+        "标普500",
+        "7,222.54",
+        "-1.02%",
+        "Mon close",
+        "周一收盘"
+      ],
+      [
+        "Nasdaq",
+        "纳斯达克",
+        "23,826.04",
+        "-1.49%",
+        "Mon close",
+        "周一收盘"
+      ],
+      [
+        "Dow",
+        "道琼斯",
+        "50,420.61",
+        "-0.67%",
+        "Mon close",
+        "周一收盘"
+      ],
+      [
+        "Russell 2000",
+        "罗素2000",
+        "",
+        "-1.7%",
+        "Mon close",
+        "周一收盘"
+      ],
+      [
+        "Hang Seng",
+        "恒生指数",
+        "",
+        "+0.4%",
+        "Mon close",
+        "周一收盘"
+      ],
+      [
+        "HSCEI",
+        "国企指数",
+        "",
+        "+0.5%",
+        "Mon close",
+        "周一收盘"
+      ],
+      [
+        "ChiNext",
+        "创业板指",
+        "",
+        "-2.3%",
+        "Mon close",
+        "周一收盘"
+      ],
+      [
+        "STAR 50",
+        "科创50",
+        "",
+        "-2.4%",
+        "Mon close",
+        "周一收盘"
+      ],
+      [
+        "Nikkei 225",
+        "日经225",
+        "",
+        "-1.41%",
+        "Tue open",
+        "周二开盘"
+      ],
+      [
+        "Kospi",
+        "韩国综指",
+        "",
+        "-2.17%",
+        "Tue open",
+        "周二开盘"
+      ]
+    ],
+    "note_en": "VIX 23.96 (+1.59). Communication services was the only S&P sector to rise: Meta gained about 4% on its Muse AI agent launch in Europe. Tesla fell 10.4% after ending merger talks with SpaceX.",
+    "note_zh": "恐慌指数VIX报23.96（升1.59）。标普各板块中只有通信服务上涨：Meta在欧洲推出Muse AI智能体，涨约4%。特斯拉终止与SpaceX的合并谈判，跌10.4%。",
+    "src": [
+      [
+        "The Straits Times / Reuters",
+        "https://www.straitstimes.com/business/companies-markets/wall-street-drops-as-ai-growth-worries-mount-tesla-tumbles"
+      ],
+      [
+        "The Edge Singapore",
+        "https://www.theedgesingapore.com/news/highlight/asian-stocks-drop-nvidia-woes-roil-ai-trad"
+      ]
+    ]
+  },
+  "sections": [
+    {
+      "h_en": "AI and chips",
+      "h_zh": "AI与芯片",
+      "stories": [
+        {
+          "h_en": "SK Hynix and TSMC plan for life beyond Nvidia",
+          "h_zh": "SK海力士与台积电为“后英伟达”布局",
+          "b_en": "Nvidia's share of SK Hynix's third-quarter revenue fell from 27% to about 15%. Counterpoint expects HBM demand from custom chips by Amazon, Google and Microsoft to grow 35-fold between 2024 and 2028, and SK Hynix has long-term deals with 14 customers covering over half its 2027–28 capacity.",
+          "b_zh": "英伟达在SK海力士第三季度营收中的占比从27%降至约15%。Counterpoint预计，亚马逊、谷歌、微软等定制芯片带来的HBM需求将在2024至2028年间增长35倍；SK海力士已与14家客户签订长期合约，覆盖其2027至28年一半以上产能。",
+          "why_en": "Custom chips give suppliers a second engine if Nvidia stumbles. Broadcom's results this week are the next test.",
+          "why_zh": "若英伟达失速，定制芯片是供应商的第二台引擎。本周博通的财报是下一块试金石。",
+          "src": [
+            [
+              "Dealroom News",
+              "https://dealroom.co/news/other-1dzzqwp-chipmakers-seek-to-reduce-dependence-on-nvidia/"
+            ]
+          ]
+        },
+        {
+          "h_en": "US labs catch up in open-weight models",
+          "h_zh": "美国实验室在开源权重模型上追赶",
+          "b_en": "AWS released Ergo (1.1 trillion parameters), Nvidia shipped Nemotron 3.5 Decision and a Nemotron 4 preview, and AI2 added four research and agent models, narrowing the gap with China's MiniMax M4.",
+          "b_zh": "AWS发布1.1万亿参数的Ergo，英伟达推出Nemotron 3.5 Decision和Nemotron 4预览版，AI2新增四款研究与智能体模型，缩小了与中国MiniMax M4的差距。",
+          "why_en": "The contest has moved from model size to the cost of running models, and to keeping company data in-house.",
+          "why_zh": "竞争焦点已从模型大小转向运行成本，以及企业数据能否留在自己手里。",
+          "src": [
+            [
+              "TechTarget",
+              "https://www.techtarget.com/news/open-source-ai-blossoms-with-new-us-and-chinese-model-releases/876531/"
+            ]
+          ]
+        },
+        {
+          "h_en": "An AI agent kept Reflection AI's GPUs healthy",
+          "h_zh": "AI智能体为Reflection AI的GPU“看病”",
+          "b_en": "Reflection AI finished pretraining its 839-billion-parameter Beam 2. Useful cluster time rose from 76.9% to 92.4%, largely because an agent diagnosed 160 of 195 hardware faults before engineers had to step in.",
+          "b_zh": "Reflection AI完成8,390亿参数Beam 2模型的预训练。集群有效利用率从76.9%升至92.4%，主要因为一个智能体在工程师介入前诊断出了195个硬件故障中的160个。",
+          "why_en": "On a large cluster every lost hour is money. Self-healing operations may matter as much as faster chips.",
+          "why_zh": "大型集群每停一小时都是钱。自我修复的运维，可能和更快的芯片一样重要。",
+          "src": [
+            [
+              "Unite.AI",
+              "https://www.unite.ai/reflection-ai-completes-pretraining-for-839b-parameter-beam-2/"
+            ]
+          ]
+        },
+        {
+          "h_en": "Chinese labs hold back their newest model weights",
+          "h_zh": "中国AI实验室暂缓公开最新模型参数",
+          "b_en": "MiniMax postponed publishing the parameters of its latest model over fears its code-breaking ability could weaken internet encryption, days after DeepSeek said it may withhold its most advanced weights.",
+          "b_zh": "MiniMax担心最新模型的密码破解能力会削弱互联网加密，推迟公开其参数；此前几天，DeepSeek也表示可能不再公开最先进模型的权重。",
+          "why_en": "A shift away from China's open-model playbook would change what developers outside China can build on for free.",
+          "why_zh": "若中国放弃开源模型路线，海外开发者能免费使用的基础模型将随之改变。",
+          "src": [
+            [
+              "The Straits Times",
+              "https://www.straitstimes.com/asia/east-asia/chinese-firms-delay-ai-releases-over-cyber-security-concerns-media"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "h_en": "Hong Kong and China",
+      "h_zh": "香港与中国",
+      "stories": [
+        {
+          "h_en": "Property shares jump on Beijing's support pledge",
+          "h_zh": "北京承诺托底，内房股大涨",
+          "b_en": "Beijing promised more proactive fiscal policy and appropriately loose monetary policy for 2027, with support for housing and capital markets. Mainland property shares rose 4.4%, their best day in a month, and a Hong Kong index of mainland developers gained 1.75%. ChiNext fell 2.3% and the STAR 50 2.4%.",
+          "b_zh": "北京表示2027年将实施更加积极的财政政策和适度宽松的货币政策，并支持楼市和资本市场。内地地产股上涨4.4%，为一个月来最大单日涨幅；香港内房指数涨1.75%。创业板指跌2.3%，科创50跌2.4%。",
+          "why_en": "ANZ read the wording as slightly more cautious on rate cuts, which favours state-backed property and dividend stocks over high-growth tech.",
+          "why_zh": "澳新银行认为措辞对降息略显谨慎，资金或更偏向国企地产和高股息股，而非高成长科技股。",
+          "src": [
+            [
+              "The Business Times",
+              "https://www.businesstimes.com.sg/international/china-property-counters-jump-politburo-pledges-support-housing-capital-markets"
+            ]
+          ]
+        },
+        {
+          "h_en": "BOC Hong Kong slides 5.4% after Goldman downgrade",
+          "h_zh": "高盛下调评级，中银香港跌5.4%",
+          "b_en": "The lender fell HK$2.50 to HK$43.86 on 32 million shares, more than double its usual volume, after Goldman Sachs cut it to Neutral.",
+          "b_zh": "高盛将中银香港评级下调至“中性”，该股跌2.50港元至43.86港元，成交3,200万股，是平日的两倍多。",
+          "why_en": "With US rates set to rise and China easing, the gap squeezes Hong Kong banks' lending margins.",
+          "why_zh": "美国利率看升、中国走向宽松，利差变化会压缩香港银行的息差。",
+          "src": [
+            [
+              "Morningstar",
+              "https://www.morningstar.com/stocks/xhkg/02388/quote"
+            ]
+          ]
+        },
+        {
+          "h_en": "DJI chip supplier Kuxin debuts after 4,515x retail demand",
+          "h_zh": "大疆芯片供应商酷芯上市，散户超购4,515倍",
+          "b_en": "Hefei Kuxin Microelectronics (0977.HK) priced at the top of its range, HK$131.20, raising about US$50.9 million net. The retail tranche was 4,515 times subscribed. GigaDevice owns 12.8%.",
+          "b_zh": "合肥酷芯微电子（0977.HK）以招股价上限131.20港元定价，净筹约5,090万美元，散户部分超额认购4,515倍。兆易创新持股12.8%。",
+          "why_en": "A live test of whether Hong Kong buyers separate Chinese edge-AI chips from US data-centre GPU swings.",
+          "why_zh": "这是一次实时检验：香港投资者会否把中国端侧AI芯片与美国数据中心GPU的波动分开看待。",
+          "src": [
+            [
+              "Dealroom News",
+              "https://dealroom.co/news/179738-dji-chip-supplier-kuxin-raises-50-9m-in-heavily-oversubscribed-hong-kong/"
+            ]
+          ]
+        },
+        {
+          "h_en": "China's central bank buys gold for a 25th month",
+          "h_zh": "中国央行连续第25个月增持黄金",
+          "b_en": "Gold reserves rose by 640,000 ounces in November to 78.94 million ounces. Foreign-exchange reserves fell US$21 billion to US$3.3841 trillion on a stronger dollar.",
+          "b_zh": "11月黄金储备增加64万盎司，至7,894万盎司。受美元走强影响，外汇储备减少210亿美元，至3.3841万亿美元。",
+          "why_en": "Steady buying keeps a floor under gold even as the monthly amount slows.",
+          "why_zh": "即使每月增持量放缓，持续买入仍为金价提供支撑。",
+          "src": [
+            [
+              "Lianhe Zaobao",
+              "https://www.zaobao.com.sg/en/news/china/china-increases-gold-reserves-25th-straight-month-foreign-exchange-reserves-fall-november"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "h_en": "Data centres and power",
+      "h_zh": "数据中心与电力",
+      "img": "power",
+      "cap_en": "Data-centre electricity use, terawatt-hours. IEA estimate for 2025, projection for 2030.",
+      "cap_zh": "数据中心用电量（太瓦时）。国际能源署2025年估算与2030年预测。",
+      "stories": [
+        {
+          "h_en": "Data centres raised $1.8 trillion; their power use may double",
+          "h_zh": "数据中心融资1.8万亿美元，用电量或翻倍",
+          "b_en": "BloombergNEF counts about $1.8 trillion raised by data-centre developers since 2020, with at least $1 trillion of debt maturing in the next five years. The IEA expects data-centre power use to nearly double, from about 485 TWh in 2025 to about 950 TWh by 2030.",
+          "b_zh": "彭博新能源财经统计，2020年以来数据中心开发商融资约1.8万亿美元，未来五年至少有1万亿美元债务到期。国际能源署预计，数据中心用电量将从2025年约485太瓦时增至2030年约950太瓦时，接近翻倍。",
+          "why_en": "Higher US rates make that refinancing wall harder, especially for GPU-backed cloud start-ups.",
+          "why_zh": "美国利率上升会加大再融资压力，以GPU作抵押的新兴云服务商尤甚。",
+          "src": [
+            [
+              "CarbonCredits.com",
+              "https://carboncredits.com/ai-boom-fuels-1-8-trillion-data-center-financing-as-electricity-demand-doubles/"
+            ]
+          ]
+        },
+        {
+          "h_en": "Samsung reportedly eyes a $15 billion cooling deal",
+          "h_zh": "传三星拟以150亿美元收购散热公司",
+          "b_en": "Modexus Solutions jumped 32.6% on Monday after Bloomberg News reported Samsung Electronics is in advanced talks to buy the data-centre cooling firm for about $15 billion.",
+          "b_zh": "彭博社报道三星电子正就以约150亿美元收购数据中心散热公司Modexus Solutions进行深入谈判，该股周一大涨32.6%。",
+          "why_en": "When AI racks run too hot for fans, cooling stops being plumbing and becomes strategy.",
+          "why_zh": "当AI机柜热到风扇压不住，散热就从“水电工程”变成了战略。",
+          "src": [
+            [
+              "The Straits Times / Reuters",
+              "https://www.straitstimes.com/business/companies-markets/wall-street-drops-as-ai-growth-worries-mount-tesla-tumbles"
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "sg": {
+    "h_en": "Tomorrow in Singapore",
+    "h_zh": "明天的新加坡",
+    "items_en": [
+      [
+        "Weather",
+        "27–33°C. Light rain possible 6–7am, heavy thunderstorms 1pm to 7pm (75% chance). Bring an umbrella."
+      ],
+      [
+        "Trains",
+        "No planned MRT disruptions."
+      ],
+      [
+        "Roads",
+        "Overnight closures, 12am to 5am: AYE towards MCE between Clementi and University flyovers (until 12 Dec); Adam Road slip road to PIE (Changi) until 10 Dec, use Lornie Road; ECP (City) exit 14 to KPE."
+      ],
+      [
+        "Free",
+        "Docent-led Singapore History Gallery tour at the National Museum, 11am in English. Free registration on site, first 15 people."
+      ],
+      [
+        "Tonight",
+        "Free light and music show at Jewel Changi's Rain Vortex, 8pm and 9pm."
+      ]
+    ],
+    "items_zh": [
+      [
+        "天气",
+        "27–33°C。早上6至7点或有小雨，下午1点至7点有强雷雨（概率75%）。记得带伞。"
+      ],
+      [
+        "地铁",
+        "没有计划中的地铁停运。"
+      ],
+      [
+        "道路",
+        "凌晨12点至5点封路：AYE往MCE方向金文泰至大学立交桥段（至12月12日）；亚当路往PIE（樟宜方向）匝道至12月10日，请改走罗尼路；ECP（市区方向）第14出口往KPE。"
+      ],
+      [
+        "免费",
+        "国家博物馆新加坡历史馆导览，上午11点英语场，现场免费登记，限15人。"
+      ],
+      [
+        "今晚",
+        "星耀樟宜雨漩涡免费灯光音乐秀，晚上8点和9点。"
+      ]
+    ],
+    "src": [
+      [
+        "NEA weather",
+        "https://www.weather.gov.sg/mobile/forecast-24hour-forecast/"
+      ],
+      [
+        "LTA OneMotoring",
+        "https://onemotoring.lta.gov.sg/content/onemotoring/home/driving/traffic_information/traffic_updates_and_road_closures.html"
+      ],
+      [
+        "National Museum",
+        "https://www.nationalmuseum.nhb.gov.sg/plan-your-visit/guided-tours/singapore-history-gallery-tours"
+      ]
+    ]
+  },
+  "watch_en": [
+    "Nvidia's 10-Q, due by about Wednesday 9 December. A clean filing could lift Asian chip stocks first.",
+    "The Fed's rate decision on Wednesday, US time.",
+    "Broadcom's results this week: the clearest read on custom AI chip orders.",
+    "Whether Hong Kong keeps trading as a hedge rather than following Nasdaq."
+  ],
+  "watch_zh": [
+    "英伟达10-Q报告，约12月9日（周三）前提交。若顺利交出，亚洲芯片股可能率先反弹。",
+    "美联储周三（美国时间）的利率决定。",
+    "博通本周财报：观察定制AI芯片订单最直接的窗口。",
+    "香港股市能否继续充当避险，而不是跟随纳斯达克。"
+  ],
+  "hint_en": "On the same Nvidia news, Hong Kong futures rose while Tokyo and Seoul fell. Money is treating policy-backed Hong Kong stocks as a hedge against US AI hardware, not as a copy of the Nasdaq. If Nvidia files cleanly, watch for that trade to reverse first.",
+  "hint_zh": "同样面对英伟达的消息，港股期货上涨，东京和首尔却下跌。资金把有政策托底的港股当作对冲美国AI硬件的工具，而不是纳斯达克的翻版。如果英伟达顺利交出报告，这笔交易可能最先反转。",
+  "jargon_en": [
+    [
+      "10-Q",
+      "The quarterly report a US-listed company must file with the SEC. Filing late is rare for a company Nvidia's size."
+    ],
+    [
+      "HBM",
+      "High-bandwidth memory: memory chips stacked beside an AI processor to feed it data quickly."
+    ],
+    [
+      "Goodput",
+      "The share of a computing cluster's time spent on useful work, after crashes and restarts."
+    ]
+  ],
+  "jargon_zh": [
+    [
+      "10-Q",
+      "美国上市公司须向证交会提交的季度报告。像英伟达这样规模的公司迟交，十分罕见。"
+    ],
+    [
+      "HBM",
+      "高带宽内存：堆叠在AI芯片旁边、为其高速输送数据的存储芯片。"
+    ],
+    [
+      "有效利用率（Goodput）",
+      "扣除宕机和重启后，计算集群真正用于有效工作的时间占比。"
+    ]
+  ],
+  "aside_en": "Somewhere in Reflection AI's data centre, a software doctor now has a better attendance record than most engineers.",
+  "aside_zh": "在Reflection AI的机房里，有位“软件医生”的出勤率，已经比大多数工程师还高。",
+  "foot_en": "Gathered from Gemini research with Google Search and checked against public reports. Each headline links to its publisher. For information only, not investment advice.",
+  "foot_zh": "内容来自Gemini结合Google搜索的研究，并经公开报道核对。每条标题均链接至原出处。仅供参考，不构成投资建议。"
+}

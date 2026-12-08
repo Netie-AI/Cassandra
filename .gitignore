@@ -90,3 +90,5 @@ ui/out/
 
 # local preview launcher (machine-specific paths)
 .claude/launch.json
+scripts/edition/out/
+scripts/edition/fonts/
