@@ -2,6 +2,9 @@
 from __future__ import annotations
 
 import logging
+import threading
+import time
+from collections import OrderedDict
 from datetime import datetime, timezone
 
 import httpx
@@ -98,40 +101,6 @@ def _market_status() -> str:
     return "live" if open_status else "closed"
 
 
-def verified_quote(symbol: str) -> dict | None:
-    f = _quote(symbol)
-    yf = _yf_quote(symbol)
-    if not f and not yf:
-        return None
-    market_status = _market_status()
-    now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
-    if f and yf and yf.get("price"):
-        f_price = float(f.price or 0)
-        y_price = float(yf["price"])
-        if y_price > 0 and abs(f_price - y_price) / y_price > 0.05:
-            return {
-                "symbol": symbol.upper(),
-                "price": f"{y_price:,.2f}",
-                "pct_change": round(float(yf.get("pct_change") or 0.0), 2),
-                "source": "yfinance(verified)",
-                "as_of": now,
-                "market_status": "unverified",
-                "market_status_label": MARKET_STATUS_LABELS["unverified"]["label"],
-            }
-    src = f.source if f else str(yf.get("source"))
-    px = float(f.price) if f and f.price is not None else float(yf.get("price") or 0.0)
-    pct = float(f.pct_change) if f and f.pct_change is not None else float(yf.get("pct_change") or 0.0)
-    return {
-        "symbol": symbol.upper(),
-        "price": f"{px:,.2f}",
-        "pct_change": round(pct, 2),
-        "source": src,
-        "as_of": now,
-        "market_status": market_status,
-        "market_status_label": MARKET_STATUS_LABELS[market_status]["label"],
-    }
-
-
 def fetch_watchlist_movers(*, symbols: tuple[str, ...] = _WATCHLIST) -> list[MoverRead]:
     """
     Pull live quotes for the desk watchlist.
@@ -167,7 +136,34 @@ def fetch_watchlist_movers(*, symbols: tuple[str, ...] = _WATCHLIST) -> list[Mov
 _SYMBOL_OK = __import__("re").compile(r"^[A-Z0-9.\-^=]{1,12}$")
 
 
+_QUOTE_TTL_S = 60.0
+_QUOTE_CACHE_MAX = 512
+# symbol -> (fetched_at monotonic, quote or None). Public /api/quote and every watchlist read
+# go through here, so a burst of visitors costs one provider call per symbol per minute.
+_QUOTE_CACHE: OrderedDict[str, tuple[float, dict | None]] = OrderedDict()
+_QUOTE_LOCK = threading.Lock()   # sync routes run in a threadpool; guard reads and evictions
+
+
 def verified_quote(symbol: str) -> dict | None:
+    """Cached front of _fetch_quote: one provider call per symbol per _QUOTE_TTL_S."""
+    sym = (symbol or "").strip().upper()
+    if not _SYMBOL_OK.match(sym) or sym in _SKIP_SYMBOLS:
+        return None
+    now = time.monotonic()
+    with _QUOTE_LOCK:
+        hit = _QUOTE_CACHE.get(sym)
+    if hit and now - hit[0] < _QUOTE_TTL_S:
+        return hit[1]
+    quote = _fetch_quote(sym)          # network call outside the lock
+    with _QUOTE_LOCK:
+        _QUOTE_CACHE[sym] = (now, quote)
+        _QUOTE_CACHE.move_to_end(sym)
+        while len(_QUOTE_CACHE) > _QUOTE_CACHE_MAX:
+            _QUOTE_CACHE.popitem(last=False)
+    return quote
+
+
+def _fetch_quote(symbol: str) -> dict | None:
     """One quote for the stock pages (GET /api/quote/{symbol}).
 
     Finnhub when FINNHUB_API_KEY is set, otherwise the keyless Yahoo chart API used by the
