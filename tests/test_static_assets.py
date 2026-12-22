@@ -36,10 +36,8 @@ def test_every_page_links_the_favicon():
     assert not missing, f"favicon missing in: {missing}"
 
 
-def test_home_has_chart_mounts_and_og_image():
+def test_home_has_og_image():
     html = (STATIC / "index.html").read_text(encoding="utf-8")
-    for el_id in ["crs-gauge", "crs-hist-chart", "ft-chart", "cov-note", "analog-row"]:
-        assert f'id="{el_id}"' in html, el_id
     assert 'property="og:image" content="/static/img/og.png"' in html
 
 
@@ -54,4 +52,3 @@ def test_home_charts_use_no_external_chart_library():
     html = (STATIC / "index.html").read_text(encoding="utf-8")
     for lib in ["chart.js", "d3.", "echarts", "plotly", "highcharts", "apexcharts"]:
         assert lib not in html.lower(), lib
-    assert "/api/scores/history" in app and "/api/latest" in app

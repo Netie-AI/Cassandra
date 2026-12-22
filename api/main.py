@@ -28,6 +28,7 @@ from .auth import (
     subscription_checkout_options,
     tier_caps,
 )
+from src import desk_prices
 from .rate_limit import check as rate_limit_check
 from .middleware.ip_guard import check_ip as ip_guard_check, log_ip_event
 
@@ -44,11 +45,7 @@ async def lifespan(app: FastAPI):
 
     load_env()
     log_activation_state()
-    from src.store import seed_scores_if_empty
-
-    seeded = seed_scores_if_empty()
-    if seeded:
-        logging.getLogger("cassandra.startup").info("Seeded %d daily scores from store/seed", seeded)
+    # No score is seeded: store/seed holds a row built from neutral placeholders, not from data.
     yield
 
 
@@ -451,14 +448,18 @@ def _watchlist_owner(authorization: str | None, client_user: str) -> str:
     return client_user or "local"
 
 
+def _can_watchlist(tier: str) -> bool:
+    """DESK_PRICES_DIR marks the owner's private desk, which has no plans to sell."""
+    return desk_prices.folder() is not None or bool(tier_caps(tier).get("can_watchlist"))
+
+
 @app.get("/api/watchlist")
 def api_watchlist(
     user: str = Query(default="local"),
     tier: str = Depends(get_user_tier),
     authorization: str | None = Header(default=None),
 ):
-    caps = tier_caps(tier)
-    if not caps.get("can_watchlist"):
+    if not _can_watchlist(tier):
         return {
             "user_id": user,
             "tickers": [],
@@ -477,8 +478,7 @@ def api_watchlist_update(
     tier: str = Depends(get_user_tier),
     authorization: str | None = Header(default=None),
 ):
-    caps = tier_caps(tier)
-    if not caps.get("can_watchlist"):
+    if not _can_watchlist(tier):
         return JSONResponse(
             {
                 "error": "watchlist_locked",

@@ -1,25 +1,13 @@
-"""Per-user watchlist persistence (SQLite). Default: LEU + mega-cap semis."""
+"""Per-user watchlist persistence (SQLite). Default: LEU + mega-cap semis. No demo prices."""
 from __future__ import annotations
 
 import json
 from datetime import datetime, timezone
 
+from . import desk_prices
 from .store import _conn
 
 DEFAULT_TICKERS = ["LEU", "NVDA", "MSFT", "AMZN", "TSM"]
-
-# Demo quotes — replace with live feed when market data client is wired.
-_DEMO_QUOTES: dict[str, dict] = {
-    "LEU": {"px": "80.14", "pct": 3.21},
-    "NVDA": {"px": "118.42", "pct": 2.41},
-    "MSFT": {"px": "438.71", "pct": 0.94},
-    "AMZN": {"px": "214.08", "pct": -0.38},
-    "TSM": {"px": "191.55", "pct": 1.12},
-    "MU": {"px": "94.18", "pct": 2.04},
-    "AMD": {"px": "128.40", "pct": -2.34},
-    "AVGO": {"px": "168.20", "pct": 1.55},
-}
-
 
 def _ensure_table() -> None:
     with _conn() as c:
@@ -30,6 +18,26 @@ def _ensure_table() -> None:
                 updated_at TEXT NOT NULL
             )
         """)
+
+
+def _row(sym: str) -> dict:
+    """File close first, then the keyless quote path. No answer means no figure."""
+    q = desk_prices.quote(sym)
+    if q:
+        return {"sym": sym, "px": f"{q['close']:,.2f}", "pct": q["pct"], "date": q["date"],
+                "fetched": q["fetched"], "stale": q["stale"], "source": q["source"]}
+    try:
+        from .tools.movers import verified_quote
+
+        live = verified_quote(sym)
+    except Exception:
+        live = None
+    if not live or live.get("price") is None:
+        return {"sym": sym, "px": None, "pct": None}
+    return {"sym": sym, "px": f"{float(live['price']):,.2f}", "pct": live.get("pct_change"),
+            "date": str(live.get("as_of") or "")[:10], "source": live.get("source"),
+            "fetched": datetime.now(timezone.utc).isoformat(timespec="minutes"),
+            "market_status": live.get("market_status")}
 
 
 def get_watchlist(user_id: str = "local") -> dict:
@@ -44,37 +52,7 @@ def get_watchlist(user_id: str = "local") -> dict:
         tickers = json.loads(db_row["tickers_json"])
     else:
         tickers = list(DEFAULT_TICKERS)
-    live: dict[str, dict] = {}
-    try:
-        from .tools.movers import verified_quote
-
-        for t in tickers:
-            q = verified_quote(t)
-            if q:
-                live[t.upper()] = {
-                    "px": q.get("price"),
-                    "pct": q.get("pct_change"),
-                    "source": q.get("source"),
-                    "asof": q.get("as_of"),
-                    "market_status": q.get("market_status"),
-                    "market_status_label": q.get("market_status_label"),
-                }
-    except Exception:
-        live = {}
-
-    rows = []
-    for sym in tickers:
-        s = sym.upper()
-        q = live.get(s) or _DEMO_QUOTES.get(s, {"px": "—", "pct": 0.0})
-        row = {"sym": s, "px": q["px"], "pct": q["pct"]}
-        if q.get("source"):
-            row["source"] = q["source"]
-        if q.get("asof"):
-            row["asof"] = q["asof"]
-        if q.get("market_status"):
-            row["market_status"] = q["market_status"]
-            row["market_status_label"] = q.get("market_status_label", str(q["market_status"]).upper())
-        rows.append(row)
+    rows = [_row(t.upper()) for t in tickers]
     return {
         "user_id": uid,
         "tickers": tickers,

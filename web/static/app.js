@@ -11,7 +11,6 @@ const WL_USER_KEY = "cassandra-user-id";
 const HISTORY_LIMIT = 120;
 const SVGNS = "http://www.w3.org/2000/svg";
 
-const DEMO = window.CassandraDemo || {};
 
 function apiHeaders(extra) {
   const base = Object.assign({}, extra || {});
@@ -59,7 +58,7 @@ const T = {
     bands: ["Benign", "Awareness", "Mania", "Danger", "Blow-off"],
     lvlHigh: "high", lvlElevated: "elevated", lvlModerate: "moderate", lvlCut: "cut signal", lvlNoCut: "no cut yet",
     lvlNoData: "not connected",
-    tagline: "The daily crash-risk desk",
+    tagline: "The market desk",
     scTitle: "Crash Risk Score", asof: "as of {d}", of100: "of 100",
     lblRange: "Confidence range", lblConf: "Model confidence", lblMom: "Momentum",
     mom: { loading: "Loading · fragility rising", plateau: "Plateau · little change", bleeding: "Bleeding · fragility easing" },
@@ -81,6 +80,7 @@ const T = {
     fgProxy: "Crypto Fear & Greed proxy · alternative.me",
     fgSample: "Sample reading; the live index is unavailable.",
     fgNone: "Unavailable",
+    noData: "no data", stale: "old", closeOf: "close", fetched: "fetched", locked: "Watchlist is locked on this plan.", mixedSrc: "Source:",
     noTickers: "No tickers.",
     plate: "Plate I.", heroCap: "The seer over the tape: a long rise, and the break she warned of.",
     hlBand: "Crash risk sits in the {b} band",
@@ -122,6 +122,7 @@ const T = {
     fgProxy: "加密货币恐慌贪婪指数代理 · alternative.me",
     fgSample: "示例读数：实时指数不可用。",
     fgNone: "不可用",
+    noData: "暂无数据", stale: "过期", closeOf: "收盘", fetched: "抓取于", locked: "当前方案未开放自选股。", mixedSrc: "来源：",
     noTickers: "暂无代码。",
     plate: "图版 I。", heroCap: "预言者俯瞰行情：长久的上涨，以及她所警示的崩落。",
     hlBand: "崩盘风险处于「{b}」区间",
@@ -163,6 +164,7 @@ const T = {
     fgProxy: "Proksi Takut & Tamak kripto · alternative.me",
     fgSample: "Bacaan sampel; indeks langsung tidak tersedia.",
     fgNone: "Tidak tersedia",
+    noData: "tiada data", stale: "lapuk", closeOf: "tutup", fetched: "diambil", locked: "Senarai pantau dikunci untuk pelan ini.", mixedSrc: "Sumber:",
     noTickers: "Tiada ticker.",
     plate: "Plat I.", heroCap: "Si peramal di atas pita harga: kenaikan panjang, dan kejatuhan yang diamarkannya.",
     hlBand: "Risiko kejatuhan berada dalam jalur {b}",
@@ -264,6 +266,8 @@ function show(id, on) {
   if (el) el.hidden = !on;
 }
 
+let loaded = false;
+
 function applyLang() {
   const t = T[currentLang];
   const ids = {
@@ -280,8 +284,7 @@ function applyLang() {
     el.textContent = el.classList.contains("demo-tag-inline") ? t.demo : t.sample;
   });
   setDateLine(lastAsof);
-  renderAllScore();
-  renderFeats();
+  if (loaded) refresh();
   if (window.setAnalogLang) window.setAnalogLang(currentLang);
   try { window.dispatchEvent(new CustomEvent("cassandra:lang", { detail: { lang: currentLang } })); } catch (_) { /* ignore */ }
 }
@@ -758,51 +761,83 @@ function setDateLine(asof) {
 
 /* ───────────────────────── side panels ───────────────────────── */
 
-function renderWatchlist(rows, isSample) {
+/** "close 22 Dec" plus "old" when the backend says so. */
+function dayNote(r) {
+  if (!r.date) return "";
+  return `${tx("closeOf")} ${fmtDay(r.date)}${r.stale ? ` · ${tx("stale")}` : ""}`;
+}
+
+/** Source and latest fetch time of the rows shown, under each panel. */
+function setSource(id, rows) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const have = (rows || []).filter((r) => r.source);
+  const sources = [...new Set(have.map((r) => r.source))];
+  const at = have.map((r) => r.fetched).filter(Boolean).sort().pop();
+  el.textContent = sources.length
+    ? `${tx("mixedSrc")} ${sources.join(", ")}${at ? ` · ${tx("fetched")} ${new Date(at).toLocaleString(locale(), { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZoneName: "short" })}` : ""}`
+    : "";
+}
+
+const emptyRow = (text) => `<div class="home-empty">${esc(text)}</div>`;
+
+function renderWatchlist(d) {
   const el = document.getElementById("wl-tbl");
   if (!el) return;
-  show("wl-demo", !!isSample || (rows || []).some((r) => /demo|sample|seed/i.test(String(r.source || ""))));
-  if (!rows?.length) {
-    el.innerHTML = `<div class="home-empty">${esc(tx("noTickers"))}</div>`;
+  const rows = d && d.rows ? d.rows : [];
+  setSource("wl-src", rows);
+  if (!rows.length) {
+    el.innerHTML = emptyRow(tx(!d ? "noData" : d.locked ? "locked" : "noTickers"));
     return;
   }
   el.innerHTML = rows.map((r) => {
-    const { color, text } = fmtPct(Number(r.pct) || 0);
-    const sym = esc(r.sym);
+    const has = r.px != null;
+    const pct = has && r.pct != null ? fmtPct(Number(r.pct)) : null;
     return `<div class="rb home-pt-row">
-      <a href="/stocks/${encodeURIComponent(r.sym)}" class="cm home-pt-sym home-ticker-link">${sym}</a>
-      <span class="cm home-pt-px">${esc(r.px ?? "-")}</span>
-      <span class="cm home-pt-pct" style="color:${color}">${text}</span>
+      <span class="cm home-pt-sym">${esc(r.sym)}</span>
+      <span class="cm home-pt-px">${esc(has ? r.px : tx("noData"))}</span>
+      <span class="cm home-pt-pct"${pct ? ` style="color:${pct.color}"` : ""}>${pct ? pct.text : ""}</span>
+      <span class="desk-day">${esc(has ? dayNote(r) : "")}</span>
     </div>`;
   }).join("");
 }
 
-function renderVol(movers, isSample) {
+function renderVol(movers) {
   const vr = document.getElementById("vol-rows");
   if (!vr) return;
-  show("vol-demo", !!isSample);
-  vr.innerHTML = (movers || []).map((r) => {
+  setSource("vol-src", movers);
+  if (!movers.length) {
+    vr.innerHTML = emptyRow(tx("noData"));
+    return;
+  }
+  vr.innerHTML = movers.map((r) => {
     const { color, text } = fmtPct(Number(r.pct) || 0);
     const bw = Math.min(100, Math.abs(Number(r.pct) || 0) / volScale * 100).toFixed(1);
-    return `<div class="home-mov-row">
+    return `<div class="home-mov-row" title="${esc(dayNote(r))}">
       <span class="cm home-mov-sym">${esc(r.sym)}</span>
       <div class="home-mov-bar"><div style="width:${bw}%;background:${color}"></div></div>
-      <span class="cm home-mov-pct" style="color:${color}">${text.replace(".00", ".0")}</span>
+      <span class="cm home-mov-pct" style="color:${color}">${text}</span>
+      <span class="desk-day">${esc(dayNote(r))}</span>
     </div>`;
   }).join("");
 }
 
-function renderIndices(indices, isSample) {
+function renderIndices(indices) {
   const ie = document.getElementById("idx-el");
   if (!ie) return;
-  show("idx-demo", !!isSample);
-  ie.innerHTML = (indices || []).map((r) => {
+  setSource("idx-src", indices);
+  if (!indices.length) {
+    ie.innerHTML = emptyRow(tx("noData"));
+    return;
+  }
+  ie.innerHTML = indices.map((r) => {
     const { color, text } = fmtPct(Number(r.pct) || 0);
     return `<div class="home-idx-row">
       <span class="cm home-idx-sym">${esc(r.sym)}</span>
-      <span class="cm home-idx-val">${esc(r.val ?? "-")}</span>
-      ${spark(r.spark || r.d, 42, 15, color, r.sym)}
+      <span class="cm home-idx-val">${esc(r.val)}</span>
+      ${spark(r.spark, 42, 15, color, r.sym)}
       <span class="cm home-idx-pct" style="color:${color}">${text}</span>
+      <span class="desk-day">${esc(dayNote(r))}</span>
     </div>`;
   }).join("");
 }
@@ -821,7 +856,7 @@ function fgColor(value) {
   return "var(--color-text-secondary)";
 }
 
-function renderFearGreed(fg, isSample) {
+function renderFearGreed(fg) {
   const val = document.getElementById("fg-val");
   const lbl = document.getElementById("fg-label");
   const sp = document.getElementById("fg-spark");
@@ -831,16 +866,13 @@ function renderFearGreed(fg, isSample) {
     if (lbl) { lbl.textContent = tx("fgNone"); lbl.style.color = ""; }
     if (sp) sp.innerHTML = "";
     if (src) src.textContent = "";
-    show("fg-demo", false);
     return;
   }
-  const sample = !!isSample || /demo/i.test(String(fg.source || ""));
   const c = fgColor(fg.value);
   if (val) { val.textContent = fg.value; val.style.color = c; }
   if (lbl) { lbl.textContent = fgLabelText(fg.label); lbl.style.color = c; }
   if (sp) sp.innerHTML = spark(fg.spark || [], 62, 18, c, tx("hfg"));
-  show("fg-demo", sample);
-  if (src) src.textContent = sample ? tx("fgSample") : /alternative\.me/.test(String(fg.source || "")) ? tx("fgProxy") : "";
+  if (src) src.textContent = `${tx("fgProxy")}${fg.asof ? ` · ${fmtDay(fg.asof)}` : ""}`;
 }
 
 
@@ -874,12 +906,11 @@ async function loadWatchlist() {
     } catch (_) { /* offline */ }
   }
   const d = await fetchJSON(`/api/watchlist?user=${encodeURIComponent(uid)}`);
+  renderWatchlist(d);
   if (d && d.rows?.length) {
-    renderWatchlist(d.rows, false);
     try { localStorage.setItem(WL_STORAGE, JSON.stringify(d.tickers)); } catch (_) { /* ignore */ }
     return d.tickers;
   }
-  renderWatchlist(DEMO.watchlist || [], true);
   return tickers || ["LEU", "NVDA", "MSFT", "AMZN", "TSM"];
 }
 
@@ -894,40 +925,14 @@ async function saveWatchlist(tickers) {
     });
     if (r.ok) {
       const d = await r.json();
-      renderWatchlist(d.rows, false);
+      renderWatchlist(d);
     }
   } catch (_) { /* offline */ }
 }
 
-async function fetchMovers() {
-  const d = await fetchJSON(`/api/movers?tf=${curTF}&sector=tech,semis&limit=10`);
-  if (d && d.movers?.length) {
-    volScale = d.scale || 14;
-    return { movers: d.movers, sample: d.live !== true };
-  }
-  const pack = DEMO.movers?.[curTF] || DEMO.movers?.["1D"];
-  volScale = pack?.scale || 14;
-  return { movers: pack?.movers || [], sample: true };
-}
-
 async function loadIndices() {
   const d = await fetchJSON("/api/indices");
-  if (d && d.indices?.length) {
-    // /api/indices has no live flag yet and serves fixed snapshot values; treat as sample unless it says otherwise.
-    renderIndices(d.indices, d.live !== true);
-    return;
-  }
-  renderIndices((DEMO.indices || []).map((r) => ({ ...r, spark: demoSpark(r.sym) })), true);
-}
-
-function demoSpark(sym) {
-  const out = [];
-  let v = 50;
-  for (let i = 0; i < 20; i++) {
-    v += (Math.sin(i + sym.length) - 0.5) * 2;
-    out.push(v);
-  }
-  return out;
+  renderIndices((d && d.indices) || []);
 }
 
 function cycleTF() {
@@ -937,8 +942,9 @@ function cycleTF() {
 }
 
 async function loadMovers() {
-  const { movers, sample } = await fetchMovers();
-  renderVol(movers, sample);
+  const d = await fetchJSON(`/api/movers?tf=${curTF}&sector=tech,semis&limit=10`);
+  if (d && d.scale) volScale = d.scale;
+  renderVol((d && d.movers) || []);
 }
 
 function setupWatchlistModal() {
@@ -1033,50 +1039,16 @@ function setupControls() {
   document.addEventListener("scroll", hideTip, { passive: true });
 }
 
-function setupRunButton() {
-  const btn = document.getElementById("runBtn");
-  if (!btn || !isLocalDev()) return;
-  btn.classList.add("visible");
-  btn.onclick = async () => {
-    btn.disabled = true;
-    btn.textContent = "Running…";
-    try { await fetch("/api/run", { method: "POST" }); } catch (_) { /* offline */ }
-    await refresh();
-    btn.disabled = false;
-    btn.textContent = "Run cycle";
-  };
-}
-
 async function refresh() {
-  const [latest, hist, hi, fg] = await Promise.all([
-    fetchJSON("/api/latest"),
-    fetchJSON(`/api/scores/history?limit=${HISTORY_LIMIT}`),
-    fetchJSON("/api/report/highlights"),
-    fetchJSON("/api/signals/fear_greed"),
-  ]);
-  let score = latest && latest.crs != null ? latest : false;
-  if (!score) {
-    const d = await fetchJSON("/api/dashboard");
-    if (d && d.score && d.score.crs != null) score = d.score;
-  }
-  STATE.score = score;
-  STATE.history = hist && Array.isArray(hist.history) ? hist.history : false;
-  STATE.hi = hi || null;
-  lastAsof = (score && score.asof) || STATE.hi?.asof || null;
-  setDateLine(lastAsof);
-  renderAllScore();
-  if (fg && fg.value != null) renderFearGreed(fg, false);
-  else renderFearGreed(DEMO.fearGreed || null, true);
-
-  try { await loadWatchlist(); } catch (e) { console.warn("watchlist", e); renderWatchlist(DEMO.watchlist || [], true); }
-  try { await loadMovers(); } catch (e) { console.warn("movers", e); renderVol((DEMO.movers?.[curTF] || DEMO.movers?.["1D"])?.movers || [], true); }
-  try { await loadIndices(); } catch (e) { console.warn("indices", e); renderIndices((DEMO.indices || []).map((r) => ({ ...r, spark: demoSpark(r.sym) })), true); }
+  loaded = true;
+  setDateLine(null);
+  renderFearGreed(await fetchJSON("/api/signals/fear_greed"));
+  await Promise.all([loadWatchlist(), loadMovers(), loadIndices()]);
 }
 
 function initApp() {
   setupControls();
   setupWatchlistModal();
-  setupRunButton();
   refresh().catch((e) => console.warn("refresh failed", e));
 }
 

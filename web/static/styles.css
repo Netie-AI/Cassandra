@@ -2209,3 +2209,16 @@ body.desk-page {
 /* small emblem beside the wordmark on secondary pages (pricing) */
 .pricing-brand { display: inline-flex; align-items: center; gap: 8px; }
 .brand-emblem-sm { width: 30px; height: 30px; }
+
+/* desk: prices only, two columns */
+.home-v4 .c-grid-desk { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 16px; }
+.home-v4 .c-grid-desk .home-pt-row,
+.home-v4 .c-grid-desk .home-mov-row,
+.home-v4 .c-grid-desk .home-idx-row { flex-wrap: wrap; }
+.desk-day { flex-basis: 100%; text-align: right; font-size: 11px; color: var(--color-text-secondary); }
+@media (max-width: 700px) {
+  .home-v4 .c-grid-desk { grid-template-columns: minmax(0, 1fr); }
+}
+.home-v4 .c-grid-desk .home-mov-sym { min-width: 72px; }
+.home-v4 .c-grid-desk .fg-src { padding-top: 6px; }
+@media (max-width: 420px) { .home-v4 .mast-brand .home-logo { font-size: 24px; } }
