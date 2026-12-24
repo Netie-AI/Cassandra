@@ -113,6 +113,19 @@ def _require_ops(
 _require_pipeline_key = _require_ops
 
 
+def _require_user(authorization: str | None = Header(default=None)) -> dict:
+    """Per-user routes: a verified Supabase session, the check /api/auth/me already uses.
+
+    With Supabase unset no token verifies, so these routes answer 401 to everyone.
+    """
+    from src.db.supabase_auth import user_from_token
+
+    user = user_from_token(authorization)
+    if not user:
+        raise HTTPException(401, "Not signed in")
+    return user
+
+
 def _compact_score(score: dict) -> dict:
     extra = score.get("extra") or {}
     out = {
@@ -628,15 +641,13 @@ def api_agent_generate(
 def api_agent_usage(
     date: str = Query(default="today"),
     tier: str = Depends(get_user_tier),
-    authorization: str | None = Header(default=None),
+    user: dict = Depends(_require_user),
 ):
     from datetime import datetime, timezone
 
-    from src.db.supabase_auth import user_from_token
     from src.store import get_agent_usage
 
-    user = user_from_token(authorization)
-    email = str(user.get("email") or "anonymous").lower() if user else "anonymous"
+    email = str(user.get("email") or "anonymous").lower()
     day = (
         datetime.now(timezone.utc).strftime("%Y-%m-%d")
         if date == "today"
@@ -978,7 +989,7 @@ def subscribe_options(
 
 
 @app.get("/api/account/vouchers")
-def vouchers(ref: str | None = Query(default=None)):
+def vouchers(ref: str | None = Query(default=None), _: dict = Depends(_require_user)):
     """Referral voucher stub — Supabase wiring in PARKING_LOT.md."""
     code = ref or secrets.token_hex(4).upper()
     return {
