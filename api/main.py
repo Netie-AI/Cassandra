@@ -10,7 +10,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 from urllib.parse import quote_plus
 
-from fastapi import Body, Depends, FastAPI, Header, HTTPException, Query, Request
+from fastapi import BackgroundTasks, Body, Depends, FastAPI, Header, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
@@ -862,7 +862,7 @@ def billing_portal(
 
 
 @app.post("/api/digest/signup")
-def digest_signup(body: dict = Body(...)):
+def digest_signup(background: BackgroundTasks, body: dict = Body(...)):
     """Free daily digest — auto-confirmed at signup (no double-opt-in)."""
     from src.newsletter.resend_contacts import add_contact
     from src.store import save_digest_subscriber
@@ -873,7 +873,8 @@ def digest_signup(body: dict = Body(...)):
     source = str(body.get("source") or "newspaper")[:32]
     _is_new, confirmed, unsub_token = save_digest_subscriber(email, source)
     if confirmed and unsub_token:
-        add_contact(email, unsub_token, source=source)
+        # After the response: Resend takes longer for an address it already has.
+        background.add_task(add_contact, email, unsub_token, source=source)
     # Same body for new and existing addresses: the public route must not reveal who is
     # subscribed, nor the list size (ops reads that from /api/digest/subscribers).
     if os.getenv("DIGEST_DOUBLE_OPTIN", "false").lower() == "true":

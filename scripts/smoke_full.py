@@ -46,6 +46,10 @@ def assert_field(obj: dict, key: str, expected: object) -> None:
     assert obj.get(key) == expected, f"{key}={obj.get(key)!r} expected {expected!r}"
 
 
+def assert_positive(obj: dict, key: str) -> None:
+    assert isinstance(obj.get(key), int) and obj[key] > 0, f"{key}={obj.get(key)!r} expected > 0"
+
+
 def assert_sim(result: tuple[str | None, float]) -> None:
     key, sim = result
     assert key == "dot-com-2000", key
@@ -98,8 +102,17 @@ def main() -> int:
                 json={"email": "smoke@netie.ai"},
                 timeout=10.0,
             ).json(),
-            "confirmed",
+            "ok",
             True,
+        ),
+    )
+
+    # The public signup answer no longer says "confirmed"; the ops count (confirmed only) does.
+    check(
+        "Digest subscriber stored and confirmed",
+        lambda: assert_positive(
+            httpx.get(f"{BASE}/api/digest/subscribers", timeout=10.0, headers=_ops_headers()).json(),
+            "count",
         ),
     )
 

@@ -46,5 +46,36 @@ def test_new_and_existing_get_identical_bodies(monkeypatch, double_optin):
     assert not any(k in body for k in LEAKY)
 
 
+def test_provider_sync_runs_after_the_response_is_sent(monkeypatch):
+    """Resend is called once for a new address, three times for one it already has, and with double
+    opt-in only for confirmed ones. If the caller waits for that, the response time tells them which."""
+    import asyncio
+    import json
+
+    events: list[str] = []
+    monkeypatch.setattr("src.newsletter.resend_contacts.add_contact",
+                        lambda *a, **k: events.append("resend"))
+    payload = json.dumps({"email": "someone@example.com"}).encode()
+    inbox = [{"type": "http.request", "body": payload, "more_body": False}]
+
+    async def receive():
+        if inbox:
+            return inbox.pop()
+        await asyncio.sleep(3600)
+
+    async def send(message):
+        if message["type"] == "http.response.body" and message.get("body"):
+            events.append("body")
+
+    scope = {"type": "http", "asgi": {"version": "3.0"}, "http_version": "1.1", "method": "POST",
+             "scheme": "http", "path": "/api/digest/signup", "raw_path": b"/api/digest/signup",
+             "query_string": b"", "root_path": "", "client": ("198.51.100.7", 50000),
+             "server": ("testserver", 80),
+             "headers": [(b"host", b"testserver"), (b"content-type", b"application/json"),
+                         (b"content-length", str(len(payload)).encode())]}
+    asyncio.run(main.app(scope, receive, send))
+    assert events == ["body", "resend"]
+
+
 def test_invalid_email_still_400():
     assert _signup("not-an-email").status_code == 400
