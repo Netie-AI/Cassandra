@@ -12,6 +12,7 @@ import api.main as main
 PUBLIC = {
     ("GET", "/api/agents/latest"),
     ("GET", "/api/health"),
+    ("GET", "/api/health/score"),            # score date and age for the uptime monitor, no score
     ("GET", "/api/geo"),
     ("GET", "/api/latest"),
     ("GET", "/api/report/highlights"),

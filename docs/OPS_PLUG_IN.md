@@ -89,6 +89,8 @@ Laptop runs pipeline → `publish_score()` → KV → Pages dashboard read-only.
 
 `PIPELINE_KEY` guards `/api/run`, `/api/backtest`, `/api/newsletter/dispatch`, `/api/digest/subscribers`, `/api/diagnostics` and `/api/ops/*`. A direct request from this machine (127.0.0.1 with no proxy header) needs no key. Any other caller needs `X-Pipeline-Key` or `Authorization: Bearer`, and gets 403 when the key is not set. A request that arrives through a local proxy (`X-Forwarded-For`, `X-Real-IP`, `Forwarded` or `CF-Connecting-IP`) counts as remote.
 
+Point the uptime monitor at `GET /api/health/score`: it answers 503 when the newest score is more than `SCORE_MAX_AGE_WEEKDAYS` (default 2) weekdays old, or when there is none; a market holiday can raise a false alarm. `/api/health` only says the process is up.
+
 ## Storage map
 
 | Data | Local (now) | Hosted (plug-in) |

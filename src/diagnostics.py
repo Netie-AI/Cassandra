@@ -6,8 +6,10 @@ import os
 from html import escape
 import platform
 import sys
-from datetime import datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from typing import Any
+
+import numpy as np
 
 APP_VERSION = "0.9.0-deploy"
 
@@ -52,16 +54,40 @@ def phase_snapshot(score: dict | None) -> dict[str, Any]:
     }
 
 
-def health_check() -> dict[str, Any]:
-    """Minimal health payload for Cloudflare uptime checks."""
-    from src.store import latest_score
-    from src.tools._env import load_env
-
-    load_env()
-
-    score = latest_score()
+def health_check(score: dict | None) -> dict[str, Any]:
+    """Minimal liveness payload. `score` is the one the caller's tier may read."""
     crs = score.get("crs") if score else None
     return {"status": "ok", "version": APP_VERSION, "crs": crs}
+
+
+SCORE_MAX_AGE_WEEKDAYS = 2
+
+
+def _utc_today() -> date:
+    return datetime.now(timezone.utc).date()
+
+
+def _score_max_age() -> int:
+    """SCORE_MAX_AGE_WEEKDAYS, or the default when it is unset or not a whole number of days."""
+    raw = os.getenv("SCORE_MAX_AGE_WEEKDAYS", "").strip()
+    return int(raw) if raw.isdecimal() else SCORE_MAX_AGE_WEEKDAYS
+
+
+def score_health() -> dict[str, Any]:
+    """Age of the newest score in weekdays (Mon to Fri, UTC dates, no holiday calendar).
+
+    A market holiday can raise a false alarm; it can never hide a stopped pipeline.
+    """
+    from src.store import latest_score
+
+    score = latest_score()
+    if not score:
+        return {"asof": None, "age_weekdays": None, "stale": True}
+    day = timedelta(days=1)
+    asof = date.fromisoformat(score["asof"])
+    # Weekdays after asof, up to and including today. An asof ahead of UTC counts as 0.
+    age = max(0, int(np.busday_count(asof + day, _utc_today() + day)))
+    return {"asof": score["asof"], "age_weekdays": age, "stale": age > _score_max_age()}
 
 
 def server_snapshot() -> dict[str, Any]:

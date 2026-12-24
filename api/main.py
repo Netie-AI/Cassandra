@@ -183,7 +183,7 @@ def _score_for_tier_asof(tier: str, asof: str | None) -> dict | None:
     if is_paid(tier):
         return score_on_or_before(asof) or latest_score()
 
-    delayed = score_delayed_by_days(FREE_DELAY_DAYS) or latest_score()
+    delayed = score_delayed_by_days(FREE_DELAY_DAYS)
     if not delayed:
         return None
     delayed_asof = delayed.get("asof")
@@ -352,9 +352,19 @@ def agents_latest():
 
 
 @app.get("/api/health")
-def health():
+def health(tier: str = Depends(get_user_tier)):
+    """Process liveness (Docker HEALTHCHECK): 200 whatever the score's age. crs follows the tier."""
     from src.diagnostics import health_check
-    return health_check()
+    return health_check(resolve_score_dict(tier))
+
+
+@app.get("/api/health/score")
+def health_score():
+    """For an uptime monitor: 503 when the daily score has stopped updating. Date only, no score."""
+    from src.diagnostics import score_health
+
+    body = score_health()
+    return JSONResponse(body, status_code=503 if body["stale"] else 200)
 
 
 @app.get("/api/geo")
@@ -379,11 +389,14 @@ def report_highlights(
     asof: str | None = Query(default=None, description="YYYY-MM-DD edition date"),
     tier: str = Depends(get_user_tier),
 ):
+    from datetime import datetime, timedelta, timezone
+
     from src.store import latest_highlights
 
     score = _score_for_tier_asof(tier, asof)
     if not score:
-        return latest_highlights(None)
+        released = datetime.now(timezone.utc).date() - timedelta(days=FREE_DELAY_DAYS)
+        return latest_highlights(None if is_paid(tier) else released.isoformat())
     picked_asof = score.get("asof")
     out = latest_highlights(picked_asof)
     if score.get("delayed"):
@@ -406,27 +419,26 @@ def dashboard(
     return {"score": score, "metrics": metrics, "tier": tier}
 
 
-@app.get("/api/report/sections")
-def report_sections(tier: str = Depends(get_user_tier)):
+def _sections_for_tier(tier: str) -> dict:
+    """Report sections from the score this tier may read: free gets the delayed one, S/B/C hidden."""
     from src.report import generate_report_sections
-    from src.store import latest_score
-    score = latest_score()
+
+    score = gate_score(resolve_score_dict(tier), tier)
     if not score:
         raise HTTPException(404, "No score yet")
-    effective = tier if is_paid(tier) else "free"
-    return generate_report_sections(score, effective)
+    return generate_report_sections(score, tier if is_paid(tier) else "free")
+
+
+@app.get("/api/report/sections")
+def report_sections(tier: str = Depends(get_user_tier)):
+    return _sections_for_tier(tier)
 
 
 @app.get("/api/report/html")
 def report_html(tier: str = Depends(get_user_tier)):
-    from src.report import generate_report_sections, render_report_html
-    from src.store import latest_score
-    score = latest_score()
-    if not score:
-        raise HTTPException(404, "No score yet")
-    effective = tier if is_paid(tier) else "report"
-    sections = generate_report_sections(score, effective)
-    return HTMLResponse(render_report_html(sections))
+    from src.report import render_report_html
+
+    return HTMLResponse(render_report_html(_sections_for_tier(tier)))
 
 
 @app.get("/api/newspaper-body")
@@ -590,7 +602,7 @@ def api_agent_chat(
     if not text.strip():
         raise HTTPException(400, "message required")
     actor = _agent_actor(request, authorization)
-    return chat(text, tier=tier, actor_key=actor)
+    return chat(text, tier=tier, actor_key=actor, score=resolve_score_dict(tier))
 
 
 def _agent_generate_limit(tier: str) -> int | None:
@@ -1098,6 +1110,8 @@ def report_edition(
         raise HTTPException(404, "Edition not found")
     lang = lang.lower()[:2]
     report = out.get("report") or {}
+    if report.get("score"):
+        report["score"] = gate_score(report["score"], tier)
     if lang != "en" and report.get("i18n", {}).get(lang):
         block = report["i18n"][lang]
         out["report"] = {

@@ -111,13 +111,16 @@ def get_user_tier(
 
 
 def resolve_score_dict(tier: str) -> dict | None:
-    """Free tier gets score from FREE_DELAY_DAYS ago; paid/trial-max gets latest."""
+    """Free tier gets score from FREE_DELAY_DAYS ago; paid/trial-max gets latest.
+
+    None for free while every stored score is newer than the delay: nothing is released yet.
+    """
     from src.store import latest_score, score_delayed_by_days
 
     if is_paid(tier):
         raw = latest_score()
     else:
-        raw = score_delayed_by_days(FREE_DELAY_DAYS) or latest_score()
+        raw = score_delayed_by_days(FREE_DELAY_DAYS)
     if not raw:
         return None
     out = dict(raw)
