@@ -10,7 +10,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 from urllib.parse import quote_plus
 
-from fastapi import Body, Depends, FastAPI, Header, HTTPException, Query, Request
+from fastapi import BackgroundTasks, Body, Depends, FastAPI, Header, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
@@ -111,6 +111,26 @@ def _require_ops(
 
 
 _require_pipeline_key = _require_ops
+
+
+def _require_user(authorization: str | None = Header(default=None)) -> dict:
+    """Per-user routes: a verified Supabase session, the check /api/auth/me already uses.
+
+    With Supabase unset no token verifies, so these routes answer 401 to everyone.
+    """
+    from src.db.supabase_auth import user_from_token
+
+    user = user_from_token(authorization)
+    if not user:
+        raise HTTPException(401, "Not signed in")
+    return user
+
+
+def _usage_key(user: dict | None) -> str:
+    """Daily agent-generation counter key. A session with no email counts under its user id."""
+    if not user:
+        return "anonymous"
+    return str(user.get("email") or f"user:{user['id']}").lower()
 
 
 def _compact_score(score: dict) -> dict:
@@ -604,7 +624,7 @@ def api_agent_generate(
     tickers = [str(t).upper()[:8] for t in tickers[:20]]
 
     user = user_from_token(authorization)
-    email = str(user.get("email") or "anonymous").lower() if user else "anonymous"
+    email = _usage_key(user)
     day = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     limit = _agent_generate_limit(tier)
     count = get_agent_usage(email, day)
@@ -628,15 +648,13 @@ def api_agent_generate(
 def api_agent_usage(
     date: str = Query(default="today"),
     tier: str = Depends(get_user_tier),
-    authorization: str | None = Header(default=None),
+    user: dict = Depends(_require_user),
 ):
     from datetime import datetime, timezone
 
-    from src.db.supabase_auth import user_from_token
     from src.store import get_agent_usage
 
-    user = user_from_token(authorization)
-    email = str(user.get("email") or "anonymous").lower() if user else "anonymous"
+    email = _usage_key(user)
     day = (
         datetime.now(timezone.utc).strftime("%Y-%m-%d")
         if date == "today"
@@ -656,11 +674,13 @@ def api_stock_cassandra_target(
     crs: float = Query(..., ge=0, le=100),
     morningstar_fv: float = Query(..., gt=0),
     capex_score: float | None = Query(default=None, ge=0, le=1),
+    tier: str = Depends(get_user_tier),
 ):
-    from src.store import latest_score
     from src.tools.price_target import capex_score_from_score_dict, compute_cassandra_target
 
-    score = latest_score()
+    # The score this tier may see (free: the delayed one), so capex_mult cannot reveal
+    # today's capex-cut signal to a free caller.
+    score = resolve_score_dict(tier)
     capex = capex_score if capex_score is not None else capex_score_from_score_dict(score)
     return compute_cassandra_target(morningstar_fv, crs, capex)
 
@@ -842,31 +862,26 @@ def billing_portal(
 
 
 @app.post("/api/digest/signup")
-def digest_signup(body: dict = Body(...)):
+def digest_signup(background: BackgroundTasks, body: dict = Body(...)):
     """Free daily digest — auto-confirmed at signup (no double-opt-in)."""
     from src.newsletter.resend_contacts import add_contact
-    from src.store import count_confirmed_digest_subscribers, save_digest_subscriber
+    from src.store import save_digest_subscriber
 
     email = str(body.get("email") or "").strip()
     if not email or "@" not in email:
         raise HTTPException(400, "Valid email required")
     source = str(body.get("source") or "newspaper")[:32]
-    is_new, confirmed, unsub_token = save_digest_subscriber(email, source)
+    _is_new, confirmed, unsub_token = save_digest_subscriber(email, source)
     if confirmed and unsub_token:
-        add_contact(email, unsub_token, source=source)
-    count = count_confirmed_digest_subscribers()
-    return {
-        "ok": True,
-        "new": is_new,
-        "confirmed": confirmed,
-        "subscriber_count": count,
-        "resend_synced": confirmed and bool(unsub_token),
-        "message": (
-            "You're on the free daily list. Check your inbox on the next trading-day edition."
-            if is_new
-            else "You're already on the free daily list."
-        ),
-    }
+        # After the response: Resend takes longer for an address it already has.
+        background.add_task(add_contact, email, unsub_token, source=source)
+    # Same body for new and existing addresses: the public route must not reveal who is
+    # subscribed, nor the list size (ops reads that from /api/digest/subscribers).
+    if os.getenv("DIGEST_DOUBLE_OPTIN", "false").lower() == "true":
+        message = "Check your inbox to confirm, unless this address is already on the list."
+    else:
+        message = "You're on the free daily list. The next trading-day edition arrives in your inbox."
+    return {"ok": True, "message": message}
 
 
 @app.get("/api/digest/confirm")
@@ -978,7 +993,7 @@ def subscribe_options(
 
 
 @app.get("/api/account/vouchers")
-def vouchers(ref: str | None = Query(default=None)):
+def vouchers(ref: str | None = Query(default=None), _: dict = Depends(_require_user)):
     """Referral voucher stub — Supabase wiring in PARKING_LOT.md."""
     code = ref or secrets.token_hex(4).upper()
     return {
