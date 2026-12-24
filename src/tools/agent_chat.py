@@ -40,10 +40,7 @@ def _load_persona() -> str:
     )
 
 
-def _score_context() -> str:
-    from src.store import latest_score
-
-    s = latest_score()
+def _score_context(s: dict | None) -> str:
     if not s:
         return '{"note":"no score yet — run pipeline"}'
     return (
@@ -54,8 +51,8 @@ def _score_context() -> str:
     )
 
 
-def _demo_stub(gate_score: float, *, extra: str = "") -> dict:
-    snap = _score_context()
+def _demo_stub(gate_score: float, score: dict | None, *, extra: str = "") -> dict:
+    snap = _score_context(score)
     return {
         "allowed": True,
         "score": gate_score,
@@ -66,7 +63,10 @@ def _demo_stub(gate_score: float, *, extra: str = "") -> dict:
     }
 
 
-def chat(message: str, *, tier: str = "free", actor_key: str | None = None) -> dict:
+def chat(
+    message: str, *, tier: str = "free", actor_key: str | None = None, score: dict | None = None
+) -> dict:
+    """`score` is the one this caller's tier may read (api.auth.resolve_score_dict), never the raw latest."""
     from datetime import datetime, timezone
 
     from ..store import get_chat_usage, increment_chat_usage, is_agent_banned, record_agent_abuse
@@ -108,7 +108,7 @@ def chat(message: str, *, tier: str = "free", actor_key: str | None = None) -> d
 
     auth_live = is_configured()
     if not auth_live:
-        return _demo_stub(gate.score)
+        return _demo_stub(gate.score, score)
 
     if not caps.get("can_chat"):
         return {
@@ -120,7 +120,7 @@ def chat(message: str, *, tier: str = "free", actor_key: str | None = None) -> d
             "reply": (
                 "Agent chat is for The Agent (or the 90-day registration trial). "
                 "After day 90 the account drops to Free unless you subscribe. "
-                f"Desk snapshot (read-only): {_score_context()}."
+                f"Desk snapshot (read-only): {_score_context(score)}."
             ),
         }
 
@@ -143,6 +143,7 @@ def chat(message: str, *, tier: str = "free", actor_key: str | None = None) -> d
     if not api_key:
         return _demo_stub(
             gate.score,
+            score,
             extra=" Live LLM key not set on server.",
         )
 
@@ -158,7 +159,7 @@ def chat(message: str, *, tier: str = "free", actor_key: str | None = None) -> d
         _load_persona()
         + context_extra
         + "\n\nDesk score JSON (cite only these numbers):\n"
-        + _score_context()
+        + _score_context(score)
         + f"\nUser tier: {tier}. Reply in ≤180 words."
     )
     body = {

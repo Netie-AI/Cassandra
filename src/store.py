@@ -348,9 +348,11 @@ def latest_highlights(asof: str | None = None) -> dict:
                 "analog_news": hi.get("analog_news", []),
                 "today_news": hi.get("today_news", []),
             }
-    rows = report_archive(limit=1)
-    if rows:
-        picked = report_by_asof(rows[0]["asof"])
+    with _conn() as c:          # newest edition, never one after the date asked for
+        row = c.execute("SELECT asof FROM report_graph WHERE asof <= ? ORDER BY asof DESC LIMIT 1",
+                        (asof or "9999-12-31",)).fetchone()
+    if row:
+        picked = report_by_asof(row["asof"])
         if picked:
             report = picked.get("report") or {}
             hi = report.get("highlights") or {}
