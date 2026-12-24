@@ -6,6 +6,7 @@ on:
   pull_request:
     branches: [master, main]
   workflow_dispatch:
+  workflow_call:        # image.yml runs this before it publishes
 
 permissions:
   contents: read

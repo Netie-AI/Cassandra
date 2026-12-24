@@ -1,6 +1,8 @@
 # Builds the root Dockerfile and pushes the image the home NAS runs.
-#   ghcr.io/netie-ai/cassandra:main          moves with every push to master
-#   ghcr.io/netie-ai/cassandra:sha-<short>   immutable, for pinning or rollback
+#   ghcr.io/netie-ai/cassandra:main          moves with every push to master, once CI passes
+#   ghcr.io/netie-ai/cassandra:sha-<short>   one per commit, for pinning or rollback
+# The ci job below is the whole CI workflow (pytest, then build and start the image). If it fails,
+# nothing is pushed. A manual run on a branch other than master runs CI and pushes nothing.
 name: Publish image
 
 on:
@@ -10,18 +12,27 @@ on:
 
 permissions:
   contents: read
-  packages: write
 
 concurrency:
   group: image
   cancel-in-progress: false
 
 jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
   publish:
+    needs: ci
+    if: github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false      # else the job token is in .git/config, inside the build context
 
       - name: Short commit SHA
         id: sha
