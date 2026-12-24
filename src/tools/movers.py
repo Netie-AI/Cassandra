@@ -5,6 +5,7 @@ import logging
 import threading
 import time
 from collections import OrderedDict
+from concurrent.futures import Future
 from datetime import datetime, timezone
 
 import httpx
@@ -142,25 +143,44 @@ _QUOTE_CACHE_MAX = 512
 # go through here, so a burst of visitors costs one provider call per symbol per minute.
 _QUOTE_CACHE: OrderedDict[str, tuple[float, dict | None]] = OrderedDict()
 _QUOTE_LOCK = threading.Lock()   # sync routes run in a threadpool; guard reads and evictions
+_QUOTE_INFLIGHT: dict[str, Future] = {}   # symbol -> the fetch other callers are waiting on
 
 
 def verified_quote(symbol: str) -> dict | None:
-    """Cached front of _fetch_quote: one provider call per symbol per _QUOTE_TTL_S."""
+    """Cached front of _fetch_quote: one provider call per symbol per _QUOTE_TTL_S.
+
+    Callers who arrive while a symbol is being fetched wait for that fetch. Each caller gets its
+    own copy, so nothing a route does to the dict reaches the next visitor.
+    """
     sym = (symbol or "").strip().upper()
     if not _SYMBOL_OK.match(sym) or sym in _SKIP_SYMBOLS:
         return None
     now = time.monotonic()
     with _QUOTE_LOCK:
         hit = _QUOTE_CACHE.get(sym)
-    if hit and now - hit[0] < _QUOTE_TTL_S:
-        return hit[1]
-    quote = _fetch_quote(sym)          # network call outside the lock
+        if hit and now - hit[0] < _QUOTE_TTL_S:
+            return dict(hit[1]) if hit[1] else None
+        pending = _QUOTE_INFLIGHT.get(sym)
+        if pending is None:
+            mine = _QUOTE_INFLIGHT[sym] = Future()
+    if pending is not None:
+        quote = pending.result()
+        return dict(quote) if quote else None
+    try:
+        quote = _fetch_quote(sym)          # network call outside the lock
+    except BaseException as exc:
+        with _QUOTE_LOCK:
+            _QUOTE_INFLIGHT.pop(sym, None)
+        mine.set_exception(exc)
+        raise
     with _QUOTE_LOCK:
         _QUOTE_CACHE[sym] = (now, quote)
         _QUOTE_CACHE.move_to_end(sym)
         while len(_QUOTE_CACHE) > _QUOTE_CACHE_MAX:
             _QUOTE_CACHE.popitem(last=False)
-    return quote
+        _QUOTE_INFLIGHT.pop(sym, None)
+    mine.set_result(quote)
+    return dict(quote) if quote else None
 
 
 def _fetch_quote(symbol: str) -> dict | None:

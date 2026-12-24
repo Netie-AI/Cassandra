@@ -74,6 +74,52 @@ def test_cache_is_bounded(provider):
     assert "S599" in movers._QUOTE_CACHE and "S0" not in movers._QUOTE_CACHE
 
 
+def test_burst_on_a_cold_symbol_calls_provider_once(provider, monkeypatch):
+    """Visitors who arrive together on an uncached symbol share one provider call."""
+    import threading
+    import time
+    from concurrent.futures import ThreadPoolExecutor
+
+    calls, _ = provider
+    gate = threading.Barrier(16)
+
+    def slow_quote(sym):
+        calls.append(sym)
+        time.sleep(0.2)
+        return _Row(100.0)
+
+    def visit(_):
+        gate.wait()
+        return movers.verified_quote("MU")
+
+    monkeypatch.setattr(movers, "_quote", slow_quote)
+    with ThreadPoolExecutor(max_workers=16) as pool:
+        results = list(pool.map(visit, range(16)))
+    assert calls == ["MU"]
+    assert all(r["price"] == 100.0 for r in results)
+
+
+def test_provider_error_reaches_every_waiter_and_is_not_kept(provider, monkeypatch):
+    calls, _ = provider
+
+    def boom(sym):
+        calls.append(sym)
+        raise RuntimeError("provider bug")
+
+    good = movers._quote
+    monkeypatch.setattr(movers, "_quote", boom)
+    with pytest.raises(RuntimeError):
+        movers.verified_quote("MU")
+    monkeypatch.setattr(movers, "_quote", good)
+    assert movers.verified_quote("MU")["price"] == 100.0       # not stuck, not cached
+
+
+def test_a_caller_cannot_change_what_the_next_caller_sees(provider):
+    first = movers.verified_quote("MU")
+    first["price"] = 0.01
+    assert movers.verified_quote("MU")["price"] == 100.0
+
+
 def test_concurrent_callers_never_raise(provider):
     """Many threads refreshing and evicting the same keys at once (the verify's race)."""
     from concurrent.futures import ThreadPoolExecutor
