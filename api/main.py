@@ -126,6 +126,13 @@ def _require_user(authorization: str | None = Header(default=None)) -> dict:
     return user
 
 
+def _usage_key(user: dict | None) -> str:
+    """Daily agent-generation counter key. A session with no email counts under its user id."""
+    if not user:
+        return "anonymous"
+    return str(user.get("email") or f"user:{user['id']}").lower()
+
+
 def _compact_score(score: dict) -> dict:
     extra = score.get("extra") or {}
     out = {
@@ -617,7 +624,7 @@ def api_agent_generate(
     tickers = [str(t).upper()[:8] for t in tickers[:20]]
 
     user = user_from_token(authorization)
-    email = str(user.get("email") or "anonymous").lower() if user else "anonymous"
+    email = _usage_key(user)
     day = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     limit = _agent_generate_limit(tier)
     count = get_agent_usage(email, day)
@@ -647,7 +654,7 @@ def api_agent_usage(
 
     from src.store import get_agent_usage
 
-    email = str(user.get("email") or "anonymous").lower()
+    email = _usage_key(user)
     day = (
         datetime.now(timezone.utc).strftime("%Y-%m-%d")
         if date == "today"

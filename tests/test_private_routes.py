@@ -134,6 +134,30 @@ def test_agent_usage_counts_the_signed_in_user():
     assert r.status_code == 200 and r.json()["generated"] == 1
 
 
+def test_agent_usage_without_an_email_is_not_the_shared_anonymous_count():
+    """A Supabase session can carry no email (phone or some OAuth accounts)."""
+    from datetime import datetime, timezone
+
+    from src.store import increment_agent_usage
+
+    day = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    increment_agent_usage("anonymous", day)
+    r = _remote().get("/api/agent/usage", headers={"Authorization": _token(email="")})
+    assert r.status_code == 200 and r.json()["generated"] == 0
+
+
+def test_generate_and_usage_count_under_the_same_user(monkeypatch):
+    """What one signed-in user generates shows in that user's count and in nobody else's."""
+    monkeypatch.setenv("ALLOW_X_TIER", "true")                 # test-only tier header
+    monkeypatch.setattr("api.main.tier_caps", lambda tier: {"can_generate_agents": True})
+    for claims in ({"sub": "uid-a", "email": ""}, {"sub": "uid-b", "email": "b@example.com"}):
+        auth = {"Authorization": _token(**claims)}
+        assert _remote().post("/api/agent/generate", json={}, headers=auth).status_code == 200
+        assert _remote().get("/api/agent/usage", headers=auth).json()["generated"] == 1
+    other = {"Authorization": _token(sub="uid-c", email="")}
+    assert _remote().get("/api/agent/usage", headers=other).json()["generated"] == 0
+
+
 @pytest.mark.parametrize("path", PUBLIC_ROUTES)
 def test_public_content_stays_open(path):
     r = _remote().get(path)
