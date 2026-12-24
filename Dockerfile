@@ -31,8 +31,9 @@ COPY --from=builder /opt/venv /opt/venv
 
 WORKDIR /app
 COPY --chown=${APP_UID}:${APP_GID} . .
-RUN mkdir -p /app/store \
- && chown -R ${APP_UID}:${APP_GID} /app/store
+# A pipeline run writes here. knowledge/ is not in the build context and /app belongs to root.
+RUN mkdir -p /app/store /app/knowledge /app/reports \
+ && chown -R ${APP_UID}:${APP_GID} /app/store /app/knowledge /app/reports
 
 USER ${APP_UID}:${APP_GID}
 
