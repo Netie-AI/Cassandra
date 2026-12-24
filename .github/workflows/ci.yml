@@ -37,6 +37,11 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Plant fake secret files, so the check below has something to catch
+        run: |
+          set -euo pipefail
+          for f in .env .env.local config/settings.yaml config/welink.yaml; do echo "PLANTED=1" > "$f"; done
+          test -d .git
       - name: Build image
         run: docker build --build-arg "REVISION=${GITHUB_SHA}" -t cassandra:ci .
       - name: Refuse a baked-in env file and refuse root
@@ -45,6 +50,16 @@ jobs:
           uid="$(docker run --rm --entrypoint id cassandra:ci -u)"
           test "${uid}" = "1200"
           docker run --rm --entrypoint /opt/venv/bin/python cassandra:ci -c "import pathlib; assert not pathlib.Path('/app/.env').exists(); assert not pathlib.Path('/app/.env.local').exists(); assert not pathlib.Path('/app/config/settings.yaml').exists()"
+          docker run --rm --entrypoint /opt/venv/bin/python cassandra:ci -c "import pathlib; found = [p for p in ('.git', '.env', '.env.local', 'config/settings.yaml', 'config/welink.yaml') if pathlib.Path('/app', p).exists()]; assert not found, found"
+      - name: The app user can write where a pipeline run writes
+        run: |
+          docker run --rm --entrypoint /opt/venv/bin/python cassandra:ci -c "
+          from src import store
+          store.append_signal_history({'crs': 1.0})
+          store.save_agent_outputs('morning', [], 'smoke')
+          store.save_report_markdown('morning', 'en', 'body', 'smoke')
+          assert store.seed_scores_if_empty() > 0
+          "
       - name: Run image and wait until HEALTHCHECK is healthy
         run: |
           set -euo pipefail
