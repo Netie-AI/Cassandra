@@ -7,7 +7,9 @@ description: Build, change, run or check the Cassandra AI and markets briefing (
 
 A plain-English AI and markets briefing for employees of a large Chinese technology company in
 Singapore (many non-engineers, on phones, English and Chinese). Twice a day, Mon to Fri: an AI
-Channel and a Markets Channel. The page is public at https://netie-ai.github.io/Cassandra/briefing/.
+Channel and a Markets Channel. Since 9 December 2026 readers get
+https://cassandra.netie.ai/paper/, built by a separate private pipeline; `/briefing/` only redirects there. This repo keeps the older pipeline, the
+Chinese group message (read from the live paper) and the alarm for a stale page.
 The repo and the page are public: nothing internal to any employer goes in either.
 
 ## Where things are
@@ -35,7 +37,8 @@ python -m pytest tests -q                       # offline, ~10 s, must be 0 skip
 python -m src.briefing --edition morning        # live build -> reports/briefings/
 python -m src.briefing --edition evening --as-of "2026-11-19 20:30"   # rebuild a past edition
 python scripts/briefing_site.py OUT reports/briefings https://netie-ai.github.io/Cassandra/briefing/
-python scripts/briefing_message_zh.py --tool config/tools/<tool>.txt  # Chinese message + internal guide
+python scripts/briefing_message_zh.py --tool config/tools/<tool>.txt  # Chinese message from the live paper + internal guide
+python scripts/briefing_deadman.py              # is the edition that is due on the live page?
 python -m src.briefing.comic reports/briefings OUT                    # weekly comic
 python -m pytest -m live                        # live LLM calibration, fails loud if unreachable
 ```
@@ -71,6 +74,10 @@ python -m pytest -m live                        # live LLM calibration, fails lo
 - Prompt-only bans leak ("highlight"): enforce in code (`stock_phrase`).
 - The editor can drop the angle that made a story sensitive ("China ties" became "executive
   departure"): filter on the source text before the editor sees it.
+- GitHub Pages stamps every file with the deploy time: judge freshness by the date printed on the
+  page. An alarm on Last-Modified stayed green for three weeks on dead data (Dec 2026).
+- Yahoo lists some sessions with an empty close. Dropping the day makes a two-day move look like 1D.
+- Test a page parser on the live page: yesterday's edition is folded into today's HTML.
 - A removed story can leak into the subject line: stop it before the editor, not after.
 - A translation can change a number: refuse it and keep the English.
 - A model's Chinese can end with stray characters ("解"): lines must end as sentences.

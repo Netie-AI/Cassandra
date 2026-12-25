@@ -34,6 +34,7 @@ from src.tools._env import load_env  # noqa: E402
 
 load_env()
 
+from scripts import briefing_deadman  # noqa: E402
 from src.briefing import __main__ as cli  # noqa: E402
 from src.briefing import build, editor_keys, sources, writer  # noqa: E402
 
@@ -42,7 +43,7 @@ EXCHANGES = {"Singapore": "XSES", "Hong Kong": "XHKG", "Shanghai": "XSHG", "Toky
              "Seoul": "XKRX", "Taipei": "XTAI", "Sydney": "XASX", "New York": "XNYS"}
 KEY_NAMES = ("GEMINI_API_KEY", "GOOGLE_API_KEY", "GROQ_API_KEY", "OPENROUTER_API_KEY",
              "OV_CASSANDRA_TOKEN", "MISTRAL_API_KEY", "CEREBRAS_API_KEY", "RESEND_API_KEY")
-PAGES_URL = "https://netie-ai.github.io/Cassandra/briefing/"
+PAGES_URL = briefing_deadman.PAGE_URL
 
 
 # -- schedule ----------------------------------------------------------------
@@ -137,12 +138,9 @@ def controls(cfg: dict, tz: ZoneInfo, now: dt.datetime, *, probe: bool) -> list[
         add("At least one editor answers", bool(answered),
             f"first working editor: {answered[0]}" if answered else "every editor failed: editions would be wire copy")
         try:
-            r = httpx.get(PAGES_URL + "latest.json", timeout=20, follow_redirects=True)
-            fresh = ""
-            if r.status_code == 200:
-                gen = dt.datetime.fromisoformat(r.json().get("generated_at", "1970-01-01T00:00:00+00:00"))
-                fresh = f", last edition {(now - gen).total_seconds() / 3600:.0f}h old"
-            add("Published site", r.status_code == 200, f"{PAGES_URL} answers HTTP {r.status_code}{fresh}")
+            r = httpx.get(PAGES_URL, timeout=20, follow_redirects=True)
+            code, why = briefing_deadman.decide(now, r.status_code, r.text)
+            add("Published site", code == 0, why)
         except Exception as exc:
             add("Published site", False, f"{PAGES_URL} unreachable ({type(exc).__name__})")
     return checks

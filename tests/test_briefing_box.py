@@ -507,46 +507,48 @@ def test_openvault_opus_retries_without_max_tokens(monkeypatch):
 
 
 # ── dead-man ─────────────────────────────────────────────────────────────────
-def test_deadman_fails_only_on_a_stale_weekday():
-    wed = dt.datetime(2026, 11, 25, 12, 0, tzinfo=UTC)             # Wednesday
-    assert dead.decide(wed, wed - dt.timedelta(hours=25))[0] == 0
-    assert dead.decide(wed, wed - dt.timedelta(hours=26))[0] == 0  # older than 26, not equal
-    assert dead.decide(wed, wed - dt.timedelta(hours=27))[0] == 1
-    assert dead.decide(wed, None)[0] == 1
-    saturday = dt.datetime(2026, 11, 21, 4, 0, tzinfo=UTC)         # Saturday noon Singapore
-    assert dead.decide(saturday, None)[0] == 0
-    friday_evening = dt.datetime(2026, 11, 20, 12, 35, tzinfo=UTC)
-    monday_early = dt.datetime(2026, 11, 22, 16, 30, tzinfo=UTC)   # Monday 00:30 Singapore
-    code, msg = dead.decide(monday_early, friday_evening)
-    assert code == 1 and "26" in msg
+def _paper(day, label):
+    return f"<title>The Cassandra - {day}</title><nav></nav><div class='eh'><span>x</span><span>{label}</span></div><span>Week Ahead</span>"
 
 
-def test_deadman_reads_the_pages_data_url_and_falls_back_when_it_cannot(monkeypatch):
-    page = dead.DATA_URL + "/2026-11-27-morning.json"
+def _sgt(*a):
+    return dt.datetime(*a, tzinfo=dead.SG)
 
-    def get(url):
-        if url == dead.DATA_URL:
-            return 404, "missing", None
-        if url == dead.API_URL:
-            return 200, json.dumps([{"name": "2026-11-27-morning.json"}]), None
-        if url == page:
-            return 200, json.dumps({"generated_at": "2026-11-27T00:00:00+00:00"}), None
-        if url == dead.LATEST_URL:
-            return 200, json.dumps({"generated_at": "2026-11-27T10:00:00+00:00"}), None
-        raise AssertionError(url)
 
-    stamp, how = dead.collect(get)
-    assert stamp == dt.datetime(2026, 11, 27, tzinfo=UTC)
-    assert how == "from briefing/data"
+def test_deadman_knows_which_edition_is_due():
+    assert dead.due(_sgt(2026, 12, 25, 7, 59)) == (dt.date(2026, 12, 24), "evening")   # inside the 45 minutes
+    assert dead.due(_sgt(2026, 12, 25, 8, 0)) == (dt.date(2026, 12, 25), "morning")
+    assert dead.due(_sgt(2026, 12, 25, 18, 30)) == (dt.date(2026, 12, 25), "evening")
+    assert dead.due(_sgt(2026, 12, 27, 12, 0)) == (dt.date(2026, 12, 25), "evening")   # Sunday
+    assert dead.due(_sgt(2026, 12, 28, 2, 0)) == (dt.date(2026, 12, 25), "evening")    # Monday before the slot
+    assert dead.due(_sgt(2026, 12, 25, 8, 0).astimezone(UTC)) == (dt.date(2026, 12, 25), "morning")
 
-    def empty(url):
-        if url == dead.LATEST_URL:
-            return 200, json.dumps({"generated_at": "2026-11-27T10:00:00+00:00"}), None
-        return 404, "", None
 
-    stamp, how = dead.collect(empty)
-    assert stamp == dt.datetime(2026, 11, 27, 10, 0, tzinfo=UTC)
-    assert "latest.json" in how
+def test_deadman_fails_on_a_missed_edition_and_passes_on_the_due_one():
+    friday_noon = _sgt(2026, 12, 25, 14, 0)
+    assert dead.decide(friday_noon, 200, _paper("2026-12-25", "Pre-market Edition"))[0] == 0
+    code, msg = dead.decide(friday_noon, 200, _paper("2026-12-24", "Evening Edition"))
+    assert code == 1 and "STALE" in msg and "2026-12-24" in msg
+    friday_night = _sgt(2026, 12, 25, 20, 0)
+    assert dead.decide(friday_night, 200, _paper("2026-12-25", "Pre-market Edition"))[0] == 1  # evening missed
+    assert dead.decide(friday_night, 200, _paper("2026-12-25", "Week in Review"))[0] == 0
+    saturday = _sgt(2026, 12, 26, 14, 0)
+    assert dead.decide(saturday, 200, _paper("2026-12-25", "Week in Review"))[0] == 0
+    assert dead.decide(saturday, 200, _paper("2026-12-24", "Evening Edition"))[0] == 1  # a weekend hides nothing
+
+
+def test_deadman_fails_when_the_page_cannot_be_read():
+    now = _sgt(2026, 12, 25, 14, 0)
+    assert dead.decide(now, 0, "")[0] == 1
+    assert dead.decide(now, 404, _paper("2026-12-25", "Pre-market Edition"))[0] == 1
+    assert dead.decide(now, 200, "<title>The Cassandra</title><meta http-equiv='refresh'>")[0] == 1
+    assert dead.decide(now, 200, _paper("2026-13-45", "Pre-market Edition"))[0] == 1
+
+
+def test_deadman_does_not_trust_http_dates():
+    """GitHub Pages re-stamps every file at each deploy: 3 to 25 Dec 2026 the old check stayed green on data that did not change."""
+    text = (ROOT / "scripts/briefing_deadman.py").read_text(encoding="utf-8")
+    assert "parsedate" not in text and '"last-modified"' not in text.lower()
 
 
 def test_openvault_writer_sends_its_route_role(monkeypatch):
