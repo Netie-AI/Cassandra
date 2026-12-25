@@ -259,7 +259,7 @@ def briefing_latest():
         dated = [p for p in dated if p.stem.count("-") == 3]          # skip -ai / -markets channel files
         path = dated[-1] if dated else None
     if path is None:
-        public = os.getenv("BRIEFING_PUBLIC_URL", "https://netie-ai.github.io/Cassandra/briefing/")
+        public = os.getenv("BRIEFING_PUBLIC_URL", "https://cassandra.netie.ai/paper/")
         return HTMLResponse(
             "<!doctype html><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>"
             "<title>AI Briefing</title><body style='font-family:Georgia,serif;max-width:40rem;margin:4rem auto;"

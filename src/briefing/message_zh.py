@@ -13,6 +13,7 @@ No model ever writes a market number here.
 from __future__ import annotations
 
 import datetime as dt
+import html
 import json
 import os
 import re
@@ -147,12 +148,51 @@ not word for word. Never use 震惊, 炸裂, 重磅, 王炸, 刚刚, 竟然, 赋
 Return a JSON list of strings in the same order, nothing else."""
 
 
+_TAG = re.compile(r"<[^>]+>")
+
+
+def _text(fragment: str) -> str:
+    return html.unescape(_TAG.sub("", fragment)).strip()
+
+
+def paper_edition(page: str) -> dict:
+    """The newest edition on the public paper (https://cassandra.netie.ai/paper/) in the shape compose()
+    reads: its Chinese headlines and its market rows, exactly as printed. ValueError when a part is
+    missing, so a changed page is an error and never a thin message."""
+    title = re.search(r"<title>[^<]*?(\d{4}-\d{2}-\d{2})", page)
+    blocks = re.split(r"<div class='(en|zh)'(?: lang='zh-Hans')?>(?=<div class='eh'>)", page)
+    block = next((body for lang, body in zip(blocks[1::2], blocks[2::2]) if lang == "zh"), "")
+    block = re.split(r"<section class='earlier'", block)[0]                 # the last edition is folded below: never its rows
+    head = re.search(r"<div class='eh'><span>([^<]+)</span><span>([^<]+)</span>", block)
+    brief = re.search(r"<section class='rb'>.*?</section>", block, re.S)
+    stories = [_text(a) for a in re.findall(r"<li><span class='n'>\d+</span>(.*?)</li>", brief.group(0), re.S)] if brief else []
+    markets = []
+    for name, table in re.findall(r"<div class='mg'><h3>(.*?)</h3>(.*?)</table>", block, re.S):
+        rows = []
+        for row in re.findall(r"<tr class='mr'.*?</tr>", table, re.S):
+            label = re.search(r"<td class='mn'>(.*?)</td>", row, re.S)
+            change = re.search(r"data-c1='([+-]\d+(?:\.\d+)?)%'", row)     # a yield in bp is not a percent move
+            if label and change:
+                rows.append({"label": _text(label.group(1)), "pct": float(change.group(1)),
+                             "pct_text": change.group(1) + "%", "fx": "/" in label.group(1).replace("</", "")})
+        if rows:
+            markets.append({"title": _text(name), "rows": rows})
+    missing = [n for n, v in (("date", title), ("edition name", head), ("Chinese headlines", stories), ("market rows", markets)) if not v]
+    if missing:
+        raise ValueError("not found on the paper: " + ", ".join(missing))
+    return {"date": title.group(1), "edition": "paper", "date_label": _text(head.group(1)), "title": _text(head.group(2)),
+            "markets": markets, "stories": [{"headline": h, "zh": True} for h in stories]}
+
+
 def compose(ed: dict, url: str, *, tool: str = "", call: Callable[[str], str] | None = None,
             zh: dict | None = None) -> tuple[str, list[str]]:
     """The whole message and notes for the run log."""
     zh = zh or load_zh()
     ai = [s for s in ed["stories"] if s.get("channel", "ai") == "ai"][:3]
-    heads, notes = translate([s["headline"] for s in ai], call)
+    if ai and all(s.get("zh") for s in ai):       # the paper's own Chinese headlines, already checked there
+        heads, notes = [s["headline"] for s in ai], []
+    else:
+        heads, notes = translate([s["headline"] for s in ai], call)
     tips = zh["tips"]
     t = tips[dt.date.fromisoformat(ed["date"]).toordinal() % len(tips)]
     lines = [f"【市场洞悉】{teaser(ed, zh)}", f"Cassandra {ed['title']} · {ed['date_label']}", ""]

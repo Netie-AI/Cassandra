@@ -144,13 +144,11 @@ HTTP 429 on this key's free tier, like search grounding.
 ### Dead-man
 
 `.github/workflows/briefing-deadman.yml` runs every 6 hours (`0 */6 * * *`) and on demand.
-`scripts/briefing_deadman.py` fails the job when
-https://netie-ai.github.io/Cassandra/briefing/data is older than 26 hours on a Singapore weekday.
-Saturday and Sunday do not fail. GitHub Pages usually does not list that directory, so the script
-may learn file names from the GitHub contents API and then read the JSON from the pages URL.
-If that yields no timestamp it uses `briefing/latest.json` and says so. Monday before the morning
-edition can fail, because Friday's file is already older than 26 hours. That is the threshold
-as specified.
+`scripts/briefing_deadman.py` opens https://cassandra.netie.ai/paper/, the page readers get, and
+fails when the date and edition name printed on it are older than the edition that is due: 07:15 and
+17:45 Singapore time, Monday to Friday, with 45 minutes of grace. A weekend expects Friday's evening
+edition. It never uses HTTP dates: GitHub Pages stamps every file with the last deploy time, which
+kept the earlier version green from 3 to 25 December 2026 while `briefing/data` did not change.
 
 ### Gemini inbox (named chat by default)
 

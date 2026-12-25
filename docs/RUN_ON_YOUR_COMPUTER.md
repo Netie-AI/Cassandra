@@ -1,5 +1,10 @@
 # Run the AI Briefing on your computer
 
+> Since 9 December 2026 readers get the paper at https://cassandra.netie.ai/paper/, which a
+> separate private pipeline builds twice a day. The old `/briefing/` page only
+> redirects there. You need this guide to run the older briefing pipeline yourself; for the daily
+> group message only step 7 matters.
+
 The daily run lives on your own machine (the "box"): Linux, macOS, or Windows with WSL. It reads
 your Gemini chat from a signed-in Chrome, builds the edition, checks it, and publishes it to
 https://netie-ai.github.io/Cassandra/briefing/. On Friday evening it also draws the weekly comic.
@@ -80,11 +85,11 @@ That is 08:05 and 20:35 Singapore time. If the machine clock is on Singapore tim
 
 ## 7. Every morning
 
-1. Open https://netie-ai.github.io/Cassandra/briefing/message_zh.txt, or the newest
-   `reports/briefings/message_zh-*.txt`.
-2. To add the day's internal tool guide: `python scripts/briefing_message_zh.py --json
-   https://netie-ai.github.io/Cassandra/briefing/latest.json --tool config/tools/<tool>.txt`.
-   Guides live in `config/tools/`, which git ignores: the repo and the site are public.
+1. `python scripts/briefing_message_zh.py` prints the Chinese group message from today's live paper.
+   It refuses an edition that is not today's. Do not use `/briefing/message_zh.txt` on the site: it
+   stopped on 3 December 2026.
+2. To add the day's internal tool guide: `python scripts/briefing_message_zh.py --tool
+   config/tools/<tool>.txt`. Guides live in `config/tools/`, which git ignores: the repo and the site are public.
 3. Paste into the group. The link preview shows the share image.
 
 ## When something stops
