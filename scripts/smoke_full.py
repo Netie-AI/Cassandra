@@ -19,6 +19,12 @@ BASE = os.getenv("SMOKE_BASE_URL", "http://localhost:8080")
 ERRORS: list[str] = []
 
 
+
+def _ops_headers() -> dict[str, str]:
+    """/api/diagnostics needs the pipeline key unless the API is on this machine."""
+    key = os.getenv("PIPELINE_KEY")
+    return {"X-Pipeline-Key": key} if key else {}
+
 def _raise_newsletter_dry_run() -> None:
     code = os.system("python -m src.newsletter.send --dry-run")
     if code != 0:
@@ -38,6 +44,10 @@ def assert_fields(obj: dict, fields: list[str]) -> None:
 
 def assert_field(obj: dict, key: str, expected: object) -> None:
     assert obj.get(key) == expected, f"{key}={obj.get(key)!r} expected {expected!r}"
+
+
+def assert_positive(obj: dict, key: str) -> None:
+    assert isinstance(obj.get(key), int) and obj[key] > 0, f"{key}={obj.get(key)!r} expected > 0"
 
 
 def assert_sim(result: tuple[str | None, float]) -> None:
@@ -66,7 +76,7 @@ def main() -> int:
     check(
         "Diagnostics",
         lambda: assert_fields(
-            httpx.get(f"{BASE}/api/diagnostics", timeout=10.0).json(),
+            httpx.get(f"{BASE}/api/diagnostics", timeout=10.0, headers=_ops_headers()).json(),
             ["crs_last", "phase_last", "supabase_configured", "finnhub_configured"],
         ),
     )
@@ -92,8 +102,17 @@ def main() -> int:
                 json={"email": "smoke@netie.ai"},
                 timeout=10.0,
             ).json(),
-            "confirmed",
+            "ok",
             True,
+        ),
+    )
+
+    # The public signup answer no longer says "confirmed"; the ops count (confirmed only) does.
+    check(
+        "Digest subscriber stored and confirmed",
+        lambda: assert_positive(
+            httpx.get(f"{BASE}/api/digest/subscribers", timeout=10.0, headers=_ops_headers()).json(),
+            "count",
         ),
     )
 

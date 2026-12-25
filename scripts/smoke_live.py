@@ -21,6 +21,12 @@ BASE = os.getenv("SMOKE_LIVE_URL", "https://crash.netie.ai")
 ERRORS: list[str] = []
 
 
+
+def _ops_headers() -> dict[str, str]:
+    """/api/diagnostics needs the pipeline key unless the API is on this machine."""
+    key = os.getenv("PIPELINE_KEY")
+    return {"X-Pipeline-Key": key} if key else {}
+
 def check(label: str, fn) -> None:
     try:
         fn()
@@ -54,7 +60,7 @@ def _assert_health() -> None:
 
 
 def _assert_diagnostics() -> None:
-    r = httpx.get(f"{BASE}/api/diagnostics", timeout=20.0, follow_redirects=True)
+    r = httpx.get(f"{BASE}/api/diagnostics", timeout=20.0, follow_redirects=True, headers=_ops_headers())
     r.raise_for_status()
     data = r.json()
     assert "crs_last" in data, data

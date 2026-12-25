@@ -1,7 +1,9 @@
 """Build the newsletter website: python scripts/briefing_site.py SITE_DIR DATA_DIR URL
 
-SITE_DIR/index.html          the latest Morning and Evening editions (newest first), phone first, with
-                             link-preview tags so WhatsApp and WeLink show the title and image
+SITE_DIR/index.html          the latest Morning and Evening editions (newest first), phone first, Chinese
+                             first with an English switch, with link-preview tags so WhatsApp and WeLink
+                             show the title and image. Each edition's Chinese text is translated once
+                             (src/briefing/zh_page.py) and saved into its edition JSON in DATA_DIR
 SITE_DIR/share.png           1200x630 card: the market teaser and the top headlines (needs Playwright;
                              skipped with a printed note when it is not installed)
 SITE_DIR/manifest.webmanifest + icons, so "Add to Home Screen" gives readers an app icon
@@ -22,7 +24,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 sys.path.insert(0, str(ROOT))
 from briefing_demo import load_editions, render  # noqa: E402
-from src.briefing import message_zh  # noqa: E402
+from src.briefing import message_zh, zh_page  # noqa: E402
 
 MANIFEST = ('{"name": "Cassandra AI Briefing", "short_name": "Cassandra", "start_url": ".", "display": "standalone",'
             ' "background_color": "#fbfaf8", "theme_color": "#141414", "icons": ['
@@ -32,7 +34,7 @@ MANIFEST = ('{"name": "Cassandra AI Briefing", "short_name": "Cassandra", "start
 
 def head(title: str, description: str, url: str) -> str:
     t, d = escape(title, quote=True), escape(description, quote=True)
-    return ('<!doctype html><html lang="en"><head><meta charset="utf-8">'
+    return ('<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">'
             '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'
             '<meta name="theme-color" content="#141414"><link rel="manifest" href="manifest.webmanifest">'
             '<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">'
@@ -59,12 +61,29 @@ def message(ed: dict, url: str) -> str:
 CARD = """<!doctype html><html><head><meta charset="utf-8"><style>
 body{{margin:0;width:1200px;height:630px;background:#141414;color:#fbfaf8;
 font-family:"Noto Sans CJK SC","WenQuanYi Zen Hei","Microsoft YaHei",sans-serif}}
-.w{{box-sizing:border-box;height:630px;padding:56px 64px;display:flex;flex-direction:column;gap:22px}}
-.k{{font-size:26px;letter-spacing:.12em;color:#f87171}} .t{{font-size:62px;font-weight:700;line-height:1.2}}
-ul{{margin:0;padding:0 0 0 28px;font-size:30px;line-height:1.45;color:#e7e5e4}}
-.f{{margin-top:auto;font-size:24px;color:#a3a3ad;display:flex;justify-content:space-between}}
+.w{{box-sizing:border-box;height:630px;padding:48px 64px;display:flex;flex-direction:column;gap:18px}}
+.k{{font-size:24px;letter-spacing:.12em;color:#f87171}} .t{{font-size:54px;font-weight:700;line-height:1.2}}
+ul{{margin:0;padding:0 0 0 28px;font-size:27px;line-height:1.45;color:#e7e5e4}}
+.h{{display:flex;gap:10px}} .h div{{flex:1;padding:10px 14px;border-radius:8px;font-size:21px;line-height:1.3}}
+.h b{{display:block;font-size:28px;font-family:Consolas,monospace}}
+.f{{margin-top:auto;font-size:22px;color:#a3a3ad;display:flex;justify-content:space-between}}
 </style></head><body><div class="w"><div class="k">市场洞悉 · CASSANDRA</div><div class="t">{teaser}</div>
-<ul>{items}</ul><div class="f"><span>{date}</span><span>不构成投资建议</span></div></div></body></html>"""
+<ul>{items}</ul><div class="h">{tiles}</div><div class="f"><span>{date}</span><span>不构成投资建议</span></div></div></body></html>"""
+
+
+def card_tiles(ed: dict, names: dict) -> str:
+    """Up to six coloured tiles, the lead market of each table: the day at a glance on the preview."""
+    out = []
+    for b in ed["markets"]:
+        r = next((r for r in b["rows"] if r["pct"] is not None and not r.get("fx") and not r.get("old")), None)
+        if r is None:
+            continue
+        a = min(abs(r["pct"]) / 3, 1)
+        p = round(r["pct"], 1)
+        rgb = "21,128,61" if p > 0 else "185,28,28" if p < 0 else "92,90,86"
+        out.append(f'<div style="background:rgba({rgb},{0.35 + 0.5 * a:.2f})">{escape(names.get(r["label"], r["label"]))}'
+                   f'<b>{escape(r["pct_text"])}</b></div>')
+    return "".join(out[:6])
 
 
 def share_card(site: pathlib.Path, ed: dict, teaser: str, headlines: list[str]) -> str:
@@ -73,8 +92,9 @@ def share_card(site: pathlib.Path, ed: dict, teaser: str, headlines: list[str]) 
         from playwright.sync_api import sync_playwright
     except ImportError:
         return "share.png skipped: Python Playwright is not installed"
-    html = CARD.format(teaser=escape(teaser), date=escape(ed["date_label"]),
-                       items="".join(f"<li>{escape(h)}</li>" for h in headlines[:3]))
+    html = CARD.format(teaser=escape(teaser), date=escape(zh_page.zh_date_label(ed["date"])),
+                       items="".join(f"<li>{escape(h)}</li>" for h in headlines[:3]),
+                       tiles=card_tiles(ed, message_zh.load_zh().get("names") or {}))
     page_file = site / "_share.html"
     page_file.write_text(html, encoding="utf-8")
     try:
@@ -99,11 +119,48 @@ def latest_comic(site: pathlib.Path, newest: dict) -> pathlib.Path | None:
     return found[-1] if found else None
 
 
+def translate_editions(eds: list[dict], data: pathlib.Path) -> list[str]:
+    """Chinese for each edition's page text. Checked translations are saved into the edition's JSON
+    and into DATA_DIR/zh_memory.json, which the laptop runner's copy of fresh edition files does
+    not overwrite, so a string is translated once however often the page is rebuilt."""
+    mem_file = data / "zh_memory.json"
+    try:
+        memory = json.loads(mem_file.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        memory = {}
+    notes = []
+    for ed in eds:
+        table = ed.setdefault("zh", {})
+        before = len(table)
+        table.update({t: memory[t] for t in zh_page.page_strings(ed) if t in memory and t not in table})
+        notes += zh_page.ensure(ed)
+        memory.update(table)
+        path = data / f"{ed['date']}-{ed['edition']}.json"
+        if len(table) > before and path.exists():
+            path.write_text(json.dumps(ed, ensure_ascii=False, indent=1), encoding="utf-8")
+    if memory:
+        keep = dict(list(memory.items())[-5000:])           # newest last; old strings drop off
+        mem_file.write_text(json.dumps(keep, ensure_ascii=False, indent=0), encoding="utf-8")
+    return notes
+
+
+def cached_headlines(ed: dict):
+    """A translator for message_zh.compose that answers from the page's checked translations, so
+    the group message and the page carry the same Chinese headlines. None when one is missing."""
+    table = ed.get("zh") or {}
+    heads = [s["headline"] for s in ed["stories"] if s.get("channel", "ai") == "ai"][:3]
+    if not heads or not all(table.get(h) for h in heads):
+        return None
+    return lambda prompt: json.dumps([table[h] for h in json.loads(prompt)], ensure_ascii=False)
+
+
 def build(site: pathlib.Path, data: pathlib.Path, url: str, *, card: bool = True) -> str:
     eds = load_editions(data)
     newest = eds[0]
     site.mkdir(parents=True, exist_ok=True)
-    zh_text, zh_notes = message_zh.compose(newest, url)
+    page_notes = translate_editions(eds, data)
+    zh_text, zh_notes = message_zh.compose(newest, url, call=cached_headlines(newest))
+    zh_notes = page_notes + zh_notes
     comic = latest_comic(site, newest)
     if comic and comic.stem[6:] == newest["date"]:      # announced in the group on the day it is made
         zh_text = zh_text.rstrip("\n") + f"\n\n【每周漫画】{url}{comic.name}\n"

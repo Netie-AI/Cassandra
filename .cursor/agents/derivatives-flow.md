@@ -1,3 +1,8 @@
+---
+name: derivatives-flow
+model: composer-2.5[]
+---
+
 # Agent: Derivatives & Flow
 
 **Model:** claude-sonnet-4-6 · **Skill:** `.cursor/skills/derivatives-flow/SKILL.md`  

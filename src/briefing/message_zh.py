@@ -37,7 +37,7 @@ def _pct(v: float) -> str:
 
 
 def teaser(ed: dict, zh: dict) -> str:
-    """The headline line: biggest one-day move in the edition's tables, with a question."""
+    """The headline line: biggest one-day move in the edition's tables and where it ranks."""
     rows = _rows(ed)
     if not rows:
         return f"{ed['date_label']}：今日市场数据暂缺"
@@ -50,7 +50,7 @@ def teaser(ed: dict, zh: dict) -> str:
     if p <= -5:
         return f"{name}重挫{_pct(p)}，{zh['ask_down'][pick % len(zh['ask_down'])]}"
     if abs(p) < 0.2:
-        return f"{name}基本持平，市场在等什么？"
+        return f"{name}基本持平，表内各主要市场波动有限"
     asks = zh["ask_up"] if p > 0 else zh["ask_down"]
     return f"{name}{'上涨' if p > 0 else '下跌'}{_pct(p)}，{asks[pick % len(asks)]}"
 
@@ -119,7 +119,9 @@ def translate(headlines: list[str], call: Callable[[str], str] | None = None) ->
 def any_editor(system: str):
     """A call that tries every configured editor in order (Gemini if its key is set, then the writers
     in config/briefing.yaml whose keys are set, e.g. OpenVault on the box). None when none is set."""
-    editors = writer._editors(os.getenv("GEMINI_API_KEY", "").strip(),
+    from src.tools._env import load_env
+    load_env()          # scripts/briefing_site.py calls this without loading .env first (laptop runs)
+    editors = writer._editors(writer.gemini_key(),
                               sources.load_config().get("writers") or [], system=system)
     if not editors:
         return None

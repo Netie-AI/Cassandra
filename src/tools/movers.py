@@ -2,6 +2,10 @@
 from __future__ import annotations
 
 import logging
+import threading
+import time
+from collections import OrderedDict
+from concurrent.futures import Future
 from datetime import datetime, timezone
 
 import httpx
@@ -14,6 +18,14 @@ _LOG = logging.getLogger(__name__)
 _BASE = "https://finnhub.io/api/v1"
 _WATCHLIST = ("LEU", "NOW", "BABA", "MU", "TSM")
 _SKIP_SYMBOLS = frozenset({"SPACEX", "SPACE"})
+MARKET_STATUS_LABELS = {
+    "live": {"label": "LIVE", "color": "var(--c-ok)"},
+    "closed": {"label": "CLOSED", "color": "var(--c-muted)"},
+    "post_market": {"label": "POST-MKT", "color": "var(--c-warn)"},
+    "pre_market": {"label": "PRE-MKT", "color": "var(--c-warn)"},
+    "historical": {"label": "HIST", "color": "var(--c-muted)"},
+    "unverified": {"label": "UNVERIF", "color": "var(--c-danger)"},
+}
 
 
 def _get(path: str, params: dict | None = None) -> dict | list | None:
@@ -67,6 +79,29 @@ def _quote(symbol: str) -> MoverRead | None:
     )
 
 
+def _yf_quote(symbol: str) -> dict | None:
+    try:
+        from .yfinance_client import fetch_quotes
+
+        row = fetch_quotes([symbol.upper()]).get(symbol.upper())
+        if not row:
+            return None
+        return {
+            "price": float(str(row.get("px", "")).replace(",", "")),
+            "pct_change": float(row.get("pct") or 0.0),
+            "source": f"yfinance:{symbol.upper()}",
+        }
+    except Exception:
+        return None
+
+
+def _market_status() -> str:
+    open_status = nyse_is_open()
+    if open_status is None:
+        return "historical"
+    return "live" if open_status else "closed"
+
+
 def fetch_watchlist_movers(*, symbols: tuple[str, ...] = _WATCHLIST) -> list[MoverRead]:
     """
     Pull live quotes for the desk watchlist.
@@ -85,9 +120,16 @@ def fetch_watchlist_movers(*, symbols: tuple[str, ...] = _WATCHLIST) -> list[Mov
         if sym.upper() in _SKIP_SYMBOLS:
             _LOG.info("Skipping non-listed symbol %s", sym)
             continue
-        row = _quote(sym)
-        if row:
-            out.append(row)
+        v = verified_quote(sym)
+        if v:
+            out.append(
+                MoverRead(
+                    symbol=v["symbol"],
+                    price=float(str(v["price"]).replace(",", "")),
+                    pct_change=float(v.get("pct_change") or 0.0),
+                    source=v.get("source") or "finnhub",
+                )
+            )
     out.sort(key=lambda m: abs(m.pct_change or 0.0), reverse=True)
     return out
 
@@ -95,7 +137,53 @@ def fetch_watchlist_movers(*, symbols: tuple[str, ...] = _WATCHLIST) -> list[Mov
 _SYMBOL_OK = __import__("re").compile(r"^[A-Z0-9.\-^=]{1,12}$")
 
 
+_QUOTE_TTL_S = 60.0
+_QUOTE_CACHE_MAX = 512
+# symbol -> (fetched_at monotonic, quote or None). Public /api/quote and every watchlist read
+# go through here, so a burst of visitors costs one provider call per symbol per minute.
+_QUOTE_CACHE: OrderedDict[str, tuple[float, dict | None]] = OrderedDict()
+_QUOTE_LOCK = threading.Lock()   # sync routes run in a threadpool; guard reads and evictions
+_QUOTE_INFLIGHT: dict[str, Future] = {}   # symbol -> the fetch other callers are waiting on
+
+
 def verified_quote(symbol: str) -> dict | None:
+    """Cached front of _fetch_quote: one provider call per symbol per _QUOTE_TTL_S.
+
+    Callers who arrive while a symbol is being fetched wait for that fetch. Each caller gets its
+    own copy, so nothing a route does to the dict reaches the next visitor.
+    """
+    sym = (symbol or "").strip().upper()
+    if not _SYMBOL_OK.match(sym) or sym in _SKIP_SYMBOLS:
+        return None
+    now = time.monotonic()
+    with _QUOTE_LOCK:
+        hit = _QUOTE_CACHE.get(sym)
+        if hit and now - hit[0] < _QUOTE_TTL_S:
+            return dict(hit[1]) if hit[1] else None
+        pending = _QUOTE_INFLIGHT.get(sym)
+        if pending is None:
+            mine = _QUOTE_INFLIGHT[sym] = Future()
+    if pending is not None:
+        quote = pending.result()
+        return dict(quote) if quote else None
+    try:
+        quote = _fetch_quote(sym)          # network call outside the lock
+    except BaseException as exc:
+        with _QUOTE_LOCK:
+            _QUOTE_INFLIGHT.pop(sym, None)
+        mine.set_exception(exc)
+        raise
+    with _QUOTE_LOCK:
+        _QUOTE_CACHE[sym] = (now, quote)
+        _QUOTE_CACHE.move_to_end(sym)
+        while len(_QUOTE_CACHE) > _QUOTE_CACHE_MAX:
+            _QUOTE_CACHE.popitem(last=False)
+        _QUOTE_INFLIGHT.pop(sym, None)
+    mine.set_result(quote)
+    return dict(quote) if quote else None
+
+
+def _fetch_quote(symbol: str) -> dict | None:
     """One quote for the stock pages (GET /api/quote/{symbol}).
 
     Finnhub when FINNHUB_API_KEY is set, otherwise the keyless Yahoo chart API used by the

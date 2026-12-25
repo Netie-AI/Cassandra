@@ -1,0 +1,25 @@
+<div id="auth-overlay" class="auth-overlay" hidden>
+  <div class="glass-card" role="dialog" aria-modal="true" aria-labelledby="auth-mode-title">
+    <button type="button" class="glass-close" onclick="closeAuthOverlay()" aria-label="Close">✕</button>
+    <div class="glass-brand">Cassandra</div>
+    <div id="auth-mode-title" class="glass-title">Sign in to Cassandra</div>
+
+    <div class="oauth-row">
+      <button type="button" onclick="oauthLogin('google')" class="oauth-btn">Google</button>
+      <button type="button" onclick="oauthLogin('github')" class="oauth-btn">GitHub</button>
+      <button type="button" onclick="oauthLogin('linkedin')" class="oauth-btn">LinkedIn</button>
+    </div>
+
+    <div class="glass-divider">or continue with email</div>
+
+    <input id="auth-email" type="email" placeholder="email" class="glass-input" />
+    <input id="auth-password" type="password" placeholder="password" class="glass-input" />
+    <button type="button" onclick="emailAuth()" class="glass-submit">Continue</button>
+
+    <div id="auth-msg" class="glass-msg"></div>
+    <div class="glass-toggle">
+      <span id="auth-toggle-text">No account?</span>
+      <a href="#" onclick="toggleAuthMode(); return false;">Create one</a>
+    </div>
+  </div>
+</div>

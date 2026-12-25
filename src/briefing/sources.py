@@ -16,7 +16,7 @@ import html
 import math
 import re
 import xml.etree.ElementTree as ET
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 from email.utils import parsedate_to_datetime
 from pathlib import Path
 from typing import Any
@@ -192,6 +192,7 @@ class Quote:
     check_note: str = ""
     in_hours: bool = False  # the exchange's regular hours contain "now", whatever the last bar says
     pre_open: bool = False  # today's regular session has not started yet
+    series: list[float] = field(default_factory=list)   # daily closes, oldest first (about a month), for the chart
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -279,6 +280,7 @@ def parse_chart(payload: dict, *, symbol: str, label: str, note: str,
         live=live,
         in_hours=in_hours,
         pre_open=bool(pre_open),
+        series=[c for _, c in bars[-23:]],
     )
 
 
@@ -333,6 +335,7 @@ def fetch_quotes(rows: list[dict], *, problems: list[str] | None = None,
             status, note = "single", ""
         if status == "newer":                      # Yahoo has not caught up with the latest session yet
             q.close, q.pct_1d, q.session_date = reading.price, reading.pct_1d, reading.session_date
+            q.series = q.series + [reading.price] if q.series else []
             q.live, q.provider, status, note = q.in_hours, crosscheck.NAMES[reading.provider], "single", ""
         elif status == "conflict":
             problems.append(f"{row['label']}: figure withheld because sources disagree "

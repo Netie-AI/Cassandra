@@ -12,10 +12,13 @@ import json
 import os
 import re
 import subprocess
+import sys
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urljoin
 from zoneinfo import ZoneInfo
+
+import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
 FIX = Path(__file__).resolve().parent / "fixtures" / "gemini"
@@ -23,7 +26,11 @@ SG = ZoneInfo("Asia/Singapore")
 NOW = dt.datetime(2026, 11, 27, 9, 0, tzinfo=SG)
 TODAY = NOW.date()
 CHAT = "AI Briefing Automation Setup"
-ACTIONS = ["Morning scout", "Market check", "Editor's check before posting", "Evening scout"]
+ACTIONS = ["Morning scout", "Market check", "Editor's check before posting", "Evening scout"]  # fixtures
+CONFIG_ACTIONS = ["Scout morning AI briefing news", "Verify morning briefing market data",
+                  "Audit morning AI briefing stories", "Scout evening AI briefing news",
+                  "Verify evening briefing market data", "Audit evening AI briefing stories",
+                  "Review weekly AI briefing editions"]                                    # config file
 APP = "https://gemini.google.com/app"
 
 
@@ -183,6 +190,12 @@ class Locator:
         if node.tag == "a" and href:
             self.page.url = urljoin(self.page.url, href)
             self.page.history.append(self.page.url)
+
+    def is_visible(self):
+        return bool(self.nodes)               # FixturePage only returns visible nodes
+
+    def dispatch_event(self, event):
+        self.click()
 
     def inner_text(self):
         return self._only().inner_text()
@@ -363,7 +376,7 @@ def test_source_defaults_to_chat_and_env_overrides(monkeypatch):
     monkeypatch.setenv("GEMINI_SOURCE", "both")
     assert gf.source_mode({"source": "chat"}) == "both"
     titles = gf.load_actions(ROOT / "config" / "gemini_actions.yaml")
-    assert titles == ACTIONS
+    assert titles == CONFIG_ACTIONS
     chats = gf.chats_from(gf.load_config(ROOT / "config" / "gemini_actions.yaml"))
     assert chats == [{"title": CHAT, "label": "briefing"}]
 
@@ -714,6 +727,44 @@ def test_open_gemini_tab_is_not_navigated_with_goto(tmp_path):
     assert code == 0 and page.gotos == []
 
 
+def test_close_browser_sends_browser_close_and_never_fails(monkeypatch, capsys):
+    import playwright.sync_api as pw
+    sent = []
+
+    class Session:
+        def send(self, method):
+            sent.append(method)
+
+    class Browser:
+        def new_browser_cdp_session(self):
+            return Session()
+
+    class Chromium:
+        def connect_over_cdp(self, url):
+            sent.append(url)
+            return Browser()
+
+    class P:
+        chromium = Chromium()
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+    monkeypatch.setattr(pw, "sync_playwright", lambda: P())
+    assert gf.main(["--close-browser"]) == 0
+    assert sent == ["http://127.0.0.1:9223", "Browser.close"]
+
+    def gone():
+        raise RuntimeError("cdp unreachable")
+
+    monkeypatch.setattr(pw, "sync_playwright", gone)
+    assert gf.close_browser("http://127.0.0.1:9223") == 0          # already closed is fine
+    assert "cassandra chrome closed" in capsys.readouterr().out
+
+
 # ── main() exit codes that do not need a page ───────────────────────────────
 def test_main_exit_codes(monkeypatch, tmp_path, capsys):
     def boom_login(*_a, **_k):
@@ -772,9 +823,66 @@ def test_main_exit_codes(monkeypatch, tmp_path, capsys):
     assert gf.main(["--inbox", str(tmp_path), "--dry-run"]) == 0
     assert seen["mode"] == "both" and seen["dry_run"] is True and seen["probe"] is False
     assert seen["chats"] == [{"title": CHAT, "label": "briefing"}]
-    assert seen["titles"] == ACTIONS
+    assert seen["titles"] == CONFIG_ACTIONS
 
 
+SCOUT = ("Scout morning AI briefing news ran on 27 November at 6:57\n\n27 Nov 2026\n\n"
+         "| Topic | Headline | Publisher | Published | Link | Sentence |\n| --- | --- | --- | --- | --- | --- |\n"
+         "| AI | Lab ships | Reuters | 27 Nov 2026 06:00 SGT | https://example.com/scout | one line |\n\n"
+         "Sources checked: 9")
+VERIFY = ("Verify morning briefing market data ran on 27 November at 8:22\n\n"
+          "| Instrument | Newsletter close and % | Your close and % | Session date | Source link | Match? |\n"
+          "| --- | --- | --- | --- | --- | --- |\n"
+          "| S&P 500 | not found | 7,297.49 | 2026-11-27 | https://www.google.com/finance/quote/.INX | not found |\n\n"
+          "MISMATCH: page could not be opened")
+AUDIT = ("27 Nov 2026\n\n| Headline | OK or PROBLEM | What is wrong, quoting the source |\n| --- | --- | --- |\n"
+         "| https://example.com/scout | OK | https://example.com/scout |\n\nHOLD: page could not be opened")
+
+
+def test_verify_and_audit_replies_in_the_chat_are_never_picked_as_news():
+    assert gf.is_check_reply(VERIFY) and gf.is_check_reply(AUDIT) and not gf.is_check_reply(SCOUT)
+    status, text = gf.pick_response([SCOUT, VERIFY, AUDIT], TODAY)
+    assert status == "ok" and "example.com/scout" in text and "google.com/finance" not in text
+    assert gf.pick_response([VERIFY, AUDIT], TODAY)[0] == "unparsed"
+
+
+def test_scheduled_task_opens_its_chat_with_go_to_chat(tmp_path, capsys):
+    # Gemini's 2026-11-30 layout: the task button opens a panel; "Go to chat" opens the chat it posts to.
+    html = ("<!-- synthetic fixture --><nav><a href='/scheduled'>Scheduled</a>"
+            "<a href='https://accounts.google.com/'>Google Account: Synthetic</a></nav><main>"
+            "<button type='button'>Scout morning AI briefing news Weekly · Last run 1 hr ago</button>"
+            "<button type='button'>Go to chat</button>"
+            "<model-response>27 Nov 2026\n\n| Topic | Headline | Publisher | Published | Link | Sentence |\n"
+            "| --- | --- | --- | --- | --- | --- |\n"
+            "| Frontier AI | Lab ships | Reuters | 27 Nov 2026 06:00 SGT | https://example.com/gtc | one line\n\n"
+            "Sources checked: 1</model-response></main>")
+    code, page = run(html, APP, tmp_path, mode="scheduled", chats=[], titles=["Scout morning AI briefing news"])
+    assert code == 0
+    assert ("button", "Go to chat") in page.clicks and ("button", "Latest") not in page.clicks
+    saved = _saved(tmp_path, "2026-11-27-scout-morning-ai-briefing-news")
+    assert saved["rows"][0]["link"] == "https://example.com/gtc"
+
+
+def test_both_mode_skips_a_task_with_no_result_today(tmp_path, capsys):
+    html = ("<!-- synthetic fixture --><nav><a href='/scheduled'>Scheduled</a>"
+            "<a href='https://accounts.google.com/'>Google Account: Synthetic</a></nav><main>"
+            "<button type='button'>Scout evening AI briefing news</button></main>")
+    code, _page = run(html, APP, tmp_path, mode="scheduled", chats=[], titles=["Scout evening AI briefing news"])
+    assert code == 4                                     # scheduled only: a task with nothing is an error
+    capsys.readouterr()
+    gf.RESPONSE_WAIT_S, saved_wait = 0, gf.RESPONSE_WAIT_S
+    try:
+        page = FixturePage(html, APP)
+        gf._run_scheduled(page, ["Scout evening AI briefing news"], inbox=tmp_path, dry_run=False,
+                          probe=False, now=NOW, today=NOW.date(), mode="both")
+    finally:
+        gf.RESPONSE_WAIT_S = saved_wait
+    captured = capsys.readouterr()
+    assert "scheduled skipped: Scout evening AI briefing news: NoneFound" in captured.err
+    assert "scheduled skipped: 1" in captured.out
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="run_daily_box.sh is the Linux box runner; Windows bash is WSL and cannot see a Windows PATH stub")
 def test_box_maps_exit_3_and_4_and_stops(tmp_path):
     bindir = tmp_path / "bin"
     bindir.mkdir()

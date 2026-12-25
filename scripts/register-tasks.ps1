@@ -1,7 +1,7 @@
 # Register Cassandra daily pipeline slots (UTC) in Windows Task Scheduler.
 # Requires elevated PowerShell for schtasks /Create.
 $ErrorActionPreference = "Continue"
-$Root = "C:\Users\OoiJianHong\Cassandra"
+$Root = Split-Path $PSScriptRoot -Parent
 $Script = Join-Path $Root "scripts\run-daily.ps1"
 $Action = "powershell.exe -NoProfile -ExecutionPolicy Bypass -File `"$Script`""
 $Slots = @(

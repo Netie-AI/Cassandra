@@ -311,6 +311,21 @@ def _has_http_row(text: str) -> bool:
     return False
 
 
+_CHECK_RUN = re.compile(r"(?i)^\s*(verify|audit|review)\b")
+
+
+def is_check_reply(text: str) -> bool:
+    """A verify, audit or review run posted into the same chat as the scouts (seen 2026-11-30).
+    Its tables quote prices or verdicts, not news, so it must never become story candidates.
+    Known by its run header ("Verify morning briefing market data ran on ...") or by tables
+    without a Publisher column."""
+    lines = text.strip().splitlines()
+    if lines and _CHECK_RUN.match(lines[0]):
+        return True
+    heads = [ln for ln in lines if ln.strip().startswith("|") and re.search(r"(?i)headline|instrument", ln)]
+    return bool(heads) and not any(re.search(r"(?i)publisher", h) for h in heads)
+
+
 def pick_response(texts: list[str], today: dt.date) -> tuple[str, str]:
     """Newest first, at most 8 non-empty model responses.
 
@@ -323,6 +338,8 @@ def pick_response(texts: list[str], today: dt.date) -> tuple[str, str]:
         return "none", ""
     stale = False
     for text in reversed(window):
+        if is_check_reply(text):
+            continue
         if not (_has_http_row(text) or _sources_checked(text)):
             continue
         if not response_date_ok(text, today):
@@ -441,20 +458,29 @@ def html_to_response(fragment: str) -> str:
     return text.strip()
 
 
-def _signed_in(page) -> bool:
+# A fresh Gemini tab draws the sidebar (and its account link) several seconds after
+# domcontentloaded. 2026-12-01: a 1.5 s look reported `needs-login signin` on a signed-in Chrome.
+ACCOUNT_WAIT_MS = 15000
+
+
+def _signed_in(page, wait_ms: int = 0) -> bool:
     """The signed-in Gemini shell has a "Google Account: <name>" link in the sidebar. A signed-out
-    visit shows a "Sign in" link instead."""
-    if page.get_by_role("link", name=re.compile(r"^Google Account", re.I)).count():
-        return True
-    return False
+    visit shows a "Sign in" link instead. wait_ms gives a loading page that long to draw it."""
+    loc = page.get_by_role("link", name=re.compile(r"^Google Account", re.I))
+    if wait_ms and not loc.count():
+        try:
+            loc.first.wait_for(state="attached", timeout=wait_ms)
+        except Exception:             # timed out: decided by the count below
+            pass
+    return bool(loc.count())
 
 
 def _guard(page, *, need_account: bool = False) -> None:
     reason = login_reason(page.url)
     if reason:
         raise NeedsLogin(reason)
-    if need_account and not _signed_in(page):
-        raise NeedsLogin("signin")
+    if need_account and not _signed_in(page, wait_ms=ACCOUNT_WAIT_MS):
+        raise NeedsLogin(login_reason(page.url) or "signin")
 
 
 def _enter(page) -> None:
@@ -496,8 +522,13 @@ def _open_action(page, title: str) -> None:
     if not _click_first(page, [re.compile(re.escape(title), re.I)]):
         raise FetchError(f"action not found on the Scheduled page: {title}")
     _guard(page)
-    # UNVERIFIED: some layouts show a list of runs and need an extra click on the latest one.
-    _click_first(page, [re.compile(r"^\s*latest\s*$", re.I)])
+    # Verified 2026-11-30: the task opens a detail panel whose "Go to chat" button leads to the chat
+    # the task posts into (for the briefing tasks, the "AI Briefing Automation Setup" chat).
+    go = _first_visible(page.get_by_role("button", name=re.compile(r"^\s*go to chat\s*$", re.I)))
+    if go is not None:
+        go.click()
+    else:                                          # older layout: a list of runs
+        _click_first(page, [re.compile(r"^\s*latest\s*$", re.I)])
     _guard(page)
 
 
@@ -507,10 +538,27 @@ def _back_to_list(page) -> None:
     _guard(page)
 
 
+def _first_visible(loc):
+    for i in range(loc.count()):
+        if loc.nth(i).is_visible():
+            return loc.nth(i)
+    return None
+
+
 def _open_scheduled(page) -> None:
     link = page.locator('a[href$="/scheduled"], a[href="scheduled"]')
-    if link.count():
-        link.first.click()
+    target = _first_visible(link)
+    if target is None and link.count():
+        # Collapsed sidebar: the Scheduled icon link is in the DOM but hidden. Open the menu first.
+        menu = _first_visible(page.get_by_role("button", name=re.compile(r"^\s*main menu\s*$", re.I)))
+        if menu is not None:
+            menu.click()
+            page.wait_for_timeout(600)
+            target = _first_visible(link)
+    if target is not None:
+        target.click()
+    elif link.count():
+        link.first.dispatch_event("click")         # same in-app link click, no page load
     elif not _click_first(page, [re.compile(r"^\s*scheduled\s*$", re.I)]):
         raise FetchError("scheduled control not found")
     page.wait_for_url(re.compile(r"/scheduled"), timeout=15000)
@@ -748,16 +796,26 @@ def _run_scheduled(page, titles: list[str], *, inbox, dry_run, probe, now, today
         return
     skipped = 0
     opened = 0
+    away = False
     for title in titles:
+        if away:                                   # back to the list before looking for the next title
+            _back_to_list(page)
+            away = False
         if not _title_visible(page, title):
             skipped += 1
             continue
-        if opened:
-            _back_to_list(page)
         _open_action(page, title)
+        away = True
         _guard(page, need_account=True)
         selector, texts = _wait_responses(page)
-        _finish_text(selector, texts, title, None, inbox=inbox, dry_run=dry_run, now=now, today=today)
+        try:
+            _finish_text(selector, texts, title, None, inbox=inbox, dry_run=dry_run, now=now, today=today)
+        except (NoneFound, Unparsed) as exc:
+            if mode == "scheduled":
+                raise
+            print(f"scheduled skipped: {title}: {type(exc).__name__}", file=sys.stderr)
+            skipped += 1
+            continue
         opened += 1
     if skipped:
         print(f"scheduled skipped: {skipped}")
@@ -840,13 +898,32 @@ def drive(page, **kwargs) -> int:
     return 0
 
 
+def close_browser(cdp_url: str) -> int:
+    """Ask the attached Chrome to quit the normal way (Browser.close), so the profile, and the Google
+    sign-in in it, is saved. The laptop runner calls this only for a Chrome it started itself."""
+    from playwright.sync_api import sync_playwright
+
+    try:
+        with sync_playwright() as p:
+            browser = p.chromium.connect_over_cdp(cdp_url)
+            browser.new_browser_cdp_session().send("Browser.close")
+    except Exception:
+        pass                                  # already closed, or the session ended as it quit
+    print("cassandra chrome closed")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Fetch a Gemini chat or scheduled actions into inbox/gemini")
     ap.add_argument("--dry-run", action="store_true", help="print row counts only, write nothing")
     ap.add_argument("--probe", action="store_true", help="print page structure only, write nothing")
     ap.add_argument("--config", default=str(ROOT / "config" / "gemini_actions.yaml"))
     ap.add_argument("--inbox", default=str(ROOT / "inbox" / "gemini"))
+    ap.add_argument("--close-browser", action="store_true",
+                    help="close Cassandra's Chrome cleanly (cookies flushed, sign-in kept) and exit")
     args = ap.parse_args(argv)
+    if args.close_browser:
+        return close_browser(os.getenv("GEMINI_CDP_URL", "").strip() or DEFAULT_CDP)
     try:
         data = load_config(Path(args.config))
         mode = source_mode(data)

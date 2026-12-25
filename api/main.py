@@ -10,17 +10,19 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 from urllib.parse import quote_plus
 
-from fastapi import Body, Depends, FastAPI, Header, HTTPException, Query, Request
+from fastapi import BackgroundTasks, Body, Depends, FastAPI, Header, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
 from .auth import (
     FREE_DELAY_DAYS,
-    FIRST_SUB_TRIAL_DAYS,
+    TRIAL_MAX_DAYS,
+    entitlement_for_request,
     gate_score,
     get_user_tier,
     is_master,
+    is_paid,
     normalize_tier,
     resolve_score_dict,
     subscription_checkout_options,
@@ -76,12 +78,15 @@ if WEB.exists():
     app.mount("/static", StaticFiles(directory=WEB), name="static")
 
 
-def _require_pipeline_key(x_pipeline_key: str | None = Header(default=None)) -> None:
-    expected = os.getenv("PIPELINE_KEY")
-    if not expected:
-        return
-    if x_pipeline_key != expected:
-        raise HTTPException(401, "Invalid or missing X-Pipeline-Key")
+_PROXY_HEADERS = ("x-forwarded-for", "x-real-ip", "forwarded", "cf-connecting-ip")
+
+
+def _is_direct_local(request: Request) -> bool:
+    """Loopback caller with no proxy header. A same-host proxy also connects from 127.0.0.1."""
+    host = request.client.host if request.client else ""
+    if host not in ("127.0.0.1", "::1"):
+        return False
+    return not any(h in request.headers for h in _PROXY_HEADERS)
 
 
 def _require_ops(
@@ -89,19 +94,43 @@ def _require_ops(
     x_pipeline_key: str | None = Header(default=None),
     authorization: str | None = Header(default=None),
 ) -> None:
-    """Ops routes: localhost always allowed; remote needs PIPELINE_KEY."""
-    host = request.client.host if request.client else ""
-    if host in ("127.0.0.1", "::1"):
+    """Ops and pipeline routes. Direct localhost is allowed; anyone else needs PIPELINE_KEY.
+
+    Fails closed: with PIPELINE_KEY unset, remote callers get 403.
+    """
+    if _is_direct_local(request):
         return
-    expected = os.getenv("PIPELINE_KEY")
+    expected = os.getenv("PIPELINE_KEY") or ""
     if not expected:
         raise HTTPException(403, "Set PIPELINE_KEY for remote ops access")
-    if x_pipeline_key == expected:
-        return
     token = (authorization or "").removeprefix("Bearer ").strip()
-    if token == expected:
-        return
-    raise HTTPException(401, "Unauthorized")
+    for given in (x_pipeline_key or "", token):
+        if given and secrets.compare_digest(given.encode(), expected.encode()):
+            return
+    raise HTTPException(401, "Invalid or missing X-Pipeline-Key")
+
+
+_require_pipeline_key = _require_ops
+
+
+def _require_user(authorization: str | None = Header(default=None)) -> dict:
+    """Per-user routes: a verified Supabase session, the check /api/auth/me already uses.
+
+    With Supabase unset no token verifies, so these routes answer 401 to everyone.
+    """
+    from src.db.supabase_auth import user_from_token
+
+    user = user_from_token(authorization)
+    if not user:
+        raise HTTPException(401, "Not signed in")
+    return user
+
+
+def _usage_key(user: dict | None) -> str:
+    """Daily agent-generation counter key. A session with no email counts under its user id."""
+    if not user:
+        return "anonymous"
+    return str(user.get("email") or f"user:{user['id']}").lower()
 
 
 def _compact_score(score: dict) -> dict:
@@ -146,15 +175,15 @@ KNOWN_STOCK_DEMOS = frozenset({"NOW", "MU"})
 
 
 def _score_for_tier_asof(tier: str, asof: str | None) -> dict | None:
-    from src.store import latest_score, score_by_offset_days, score_on_or_before
+    from src.store import latest_score, score_delayed_by_days, score_on_or_before
 
     if not asof:
         return resolve_score_dict(tier)
 
-    if tier in ("report", "briefing", "agent"):
+    if is_paid(tier):
         return score_on_or_before(asof) or latest_score()
 
-    delayed = score_by_offset_days(FREE_DELAY_DAYS) or latest_score()
+    delayed = score_delayed_by_days(FREE_DELAY_DAYS)
     if not delayed:
         return None
     delayed_asof = delayed.get("asof")
@@ -165,6 +194,17 @@ def _score_for_tier_asof(tier: str, asof: str | None) -> dict | None:
     out["delayed"] = True
     out["delay_days"] = FREE_DELAY_DAYS
     return out
+
+
+def _free_cutoff(tier: str) -> str | None:
+    """Newest edition date this tier may read: None for paid, the free-delay date otherwise.
+
+    Same rule as /api/latest. "" means nothing is released to free yet.
+    """
+    if is_paid(tier):
+        return None
+    free = resolve_score_dict(tier)
+    return str(free["asof"]) if free and free.get("asof") else ""
 
 
 @app.get("/docs/methodology")
@@ -291,10 +331,40 @@ def stock_demo(ticker: str):
     return _coming_soon("stock-agent", ticker=sym)
 
 
+AGENTS_DIR = ROOT / "knowledge" / "agents"
+
+
+@app.get("/api/agents/latest")
+def agents_latest():
+    """Public: section names of the newest agent-output file. No payloads, no run id."""
+    files = sorted(AGENTS_DIR.glob("*-agent-outputs.md"), reverse=True)
+    if not files:
+        return {"asof": None, "edition": None, "agent_outputs": []}
+    meta: dict[str, str] = {}
+    outputs: list[str] = []
+    for line in files[0].read_text(encoding="utf-8", errors="ignore").splitlines():
+        if line.startswith(("date: ", "edition: ")) and not outputs:
+            key, _, val = line.partition(": ")
+            meta[key] = val.strip()
+        elif line.startswith("## "):
+            outputs.append(line.removeprefix("## ").strip())
+    return {"asof": meta.get("date"), "edition": meta.get("edition"), "agent_outputs": outputs[:12]}
+
+
 @app.get("/api/health")
-def health():
+def health(tier: str = Depends(get_user_tier)):
+    """Process liveness (Docker HEALTHCHECK): 200 whatever the score's age. crs follows the tier."""
     from src.diagnostics import health_check
-    return health_check()
+    return health_check(resolve_score_dict(tier))
+
+
+@app.get("/api/health/score")
+def health_score():
+    """For an uptime monitor: 503 when the daily score has stopped updating. Date only, no score."""
+    from src.diagnostics import score_health
+
+    body = score_health()
+    return JSONResponse(body, status_code=503 if body["stale"] else 200)
 
 
 @app.get("/api/geo")
@@ -319,11 +389,14 @@ def report_highlights(
     asof: str | None = Query(default=None, description="YYYY-MM-DD edition date"),
     tier: str = Depends(get_user_tier),
 ):
+    from datetime import datetime, timedelta, timezone
+
     from src.store import latest_highlights
 
     score = _score_for_tier_asof(tier, asof)
     if not score:
-        return latest_highlights(None)
+        released = datetime.now(timezone.utc).date() - timedelta(days=FREE_DELAY_DAYS)
+        return latest_highlights(None if is_paid(tier) else released.isoformat())
     picked_asof = score.get("asof")
     out = latest_highlights(picked_asof)
     if score.get("delayed"):
@@ -342,46 +415,49 @@ def dashboard(
     if not raw:
         raise HTTPException(404, "No score yet — POST /api/run first")
     score = gate_score(raw, tier)
-    metrics = latest_metrics() if tier in ("report", "briefing", "agent") else []
+    metrics = latest_metrics() if is_paid(tier) else []
     return {"score": score, "metrics": metrics, "tier": tier}
+
+
+def _sections_for_tier(tier: str) -> dict:
+    """Report sections from the score this tier may read: free gets the delayed one, S/B/C hidden."""
+    from src.report import generate_report_sections
+
+    score = gate_score(resolve_score_dict(tier), tier)
+    if not score:
+        raise HTTPException(404, "No score yet")
+    return generate_report_sections(score, tier if is_paid(tier) else "free")
 
 
 @app.get("/api/report/sections")
 def report_sections(tier: str = Depends(get_user_tier)):
-    from src.report import generate_report_sections
-    from src.store import latest_score
-    score = latest_score()
-    if not score:
-        raise HTTPException(404, "No score yet")
-    effective = tier if tier in ("report", "briefing", "agent") else "free"
-    return generate_report_sections(score, effective)
+    return _sections_for_tier(tier)
 
 
 @app.get("/api/report/html")
 def report_html(tier: str = Depends(get_user_tier)):
-    from src.report import generate_report_sections, render_report_html
-    from src.store import latest_score
-    score = latest_score()
-    if not score:
-        raise HTTPException(404, "No score yet")
-    effective = tier if tier in ("report", "briefing", "agent") else "report"
-    sections = generate_report_sections(score, effective)
-    return HTMLResponse(render_report_html(sections))
+    from src.report import render_report_html
+
+    return HTMLResponse(render_report_html(_sections_for_tier(tier)))
 
 
 @app.get("/api/newspaper-body")
 def newspaper_body(
     date: str | None = Query(default=None, description="YYYY-MM-DD edition date"),
     lang: str = Query(default="en"),
+    tier: str = Depends(get_user_tier),
 ):
     from datetime import date as dt_date
     from src.store import get_newspaper_body, latest_score
+    cutoff = _free_cutoff(tier)
     d = dt_date.fromisoformat(date) if date else None
     if d is None:
-        latest = latest_score()
+        latest = latest_score() if cutoff is None else ({"asof": cutoff} if cutoff else None)
         if not latest or not latest.get("asof"):
             raise HTTPException(404, "No pipeline body for this date/lang")
         d = dt_date.fromisoformat(str(latest["asof"]))
+    if cutoff is not None and d.isoformat() > cutoff:
+        raise HTTPException(403, "paid_edition")
     body = get_newspaper_body(d, lang)
     if not body:
         raise HTTPException(404, "No pipeline body for this date/lang")
@@ -394,18 +470,57 @@ def api_indices():
     return index_snapshot()
 
 
+def _watchlist_owner(authorization: str | None, client_user: str) -> str:
+    """Storage key for a watchlist: the signed-in user, never a client-chosen id.
+
+    Only without a verified token (local dev on the X-Tier stub) is the client value used.
+    """
+    from src.db.supabase_auth import user_from_token
+
+    user = user_from_token(authorization)
+    if user and user.get("id"):
+        return f"user:{user['id']}"
+    return client_user or "local"
+
+
 @app.get("/api/watchlist")
-def api_watchlist(user: str = Query(default="local")):
+def api_watchlist(
+    user: str = Query(default="local"),
+    tier: str = Depends(get_user_tier),
+    authorization: str | None = Header(default=None),
+):
+    caps = tier_caps(tier)
+    if not caps.get("can_watchlist"):
+        return {
+            "user_id": user,
+            "tickers": [],
+            "rows": [],
+            "locked": True,
+            "tier": tier,
+            "note": "Watchlist is The Agent (or the 90-day registration trial). After day 90 you drop to Free.",
+        }
     from src.watchlist import get_watchlist
-    return get_watchlist(user)
+    return get_watchlist(_watchlist_owner(authorization, user))
 
 
 @app.post("/api/watchlist/update")
 def api_watchlist_update(
     body: dict = Body(...),
+    tier: str = Depends(get_user_tier),
+    authorization: str | None = Header(default=None),
 ):
+    caps = tier_caps(tier)
+    if not caps.get("can_watchlist"):
+        return JSONResponse(
+            {
+                "error": "watchlist_locked",
+                "tier": tier,
+                "note": "Watchlist is The Agent (or the 90-day registration trial). After day 90 you drop to Free.",
+            },
+            status_code=403,
+        )
     from src.watchlist import update_watchlist
-    user = str(body.get("user") or "local")
+    user = _watchlist_owner(authorization, str(body.get("user") or "local"))
     tickers = body.get("tickers") or []
     if not isinstance(tickers, list):
         raise HTTPException(400, "tickers must be a list")
@@ -487,7 +602,7 @@ def api_agent_chat(
     if not text.strip():
         raise HTTPException(400, "message required")
     actor = _agent_actor(request, authorization)
-    return chat(text, tier=tier, actor_key=actor)
+    return chat(text, tier=tier, actor_key=actor, score=resolve_score_dict(tier))
 
 
 def _agent_generate_limit(tier: str) -> int | None:
@@ -521,7 +636,7 @@ def api_agent_generate(
     tickers = [str(t).upper()[:8] for t in tickers[:20]]
 
     user = user_from_token(authorization)
-    email = str(user.get("email") or "anonymous").lower() if user else "anonymous"
+    email = _usage_key(user)
     day = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     limit = _agent_generate_limit(tier)
     count = get_agent_usage(email, day)
@@ -545,15 +660,13 @@ def api_agent_generate(
 def api_agent_usage(
     date: str = Query(default="today"),
     tier: str = Depends(get_user_tier),
-    authorization: str | None = Header(default=None),
+    user: dict = Depends(_require_user),
 ):
     from datetime import datetime, timezone
 
-    from src.db.supabase_auth import user_from_token
     from src.store import get_agent_usage
 
-    user = user_from_token(authorization)
-    email = str(user.get("email") or "anonymous").lower() if user else "anonymous"
+    email = _usage_key(user)
     day = (
         datetime.now(timezone.utc).strftime("%Y-%m-%d")
         if date == "today"
@@ -573,11 +686,13 @@ def api_stock_cassandra_target(
     crs: float = Query(..., ge=0, le=100),
     morningstar_fv: float = Query(..., gt=0),
     capex_score: float | None = Query(default=None, ge=0, le=1),
+    tier: str = Depends(get_user_tier),
 ):
-    from src.store import latest_score
     from src.tools.price_target import capex_score_from_score_dict, compute_cassandra_target
 
-    score = latest_score()
+    # The score this tier may see (free: the delayed one), so capex_mult cannot reveal
+    # today's capex-cut signal to a free caller.
+    score = resolve_score_dict(tier)
     capex = capex_score if capex_score is not None else capex_score_from_score_dict(score)
     return compute_cassandra_target(morningstar_fv, crs, capex)
 
@@ -620,11 +735,16 @@ def auth_me(authorization: str | None = Header(default=None)):
     from src.db.supabase_auth import user_from_token
 
     if not is_configured():
-        return {"auth_configured": False, "tier": "free"}
+        return {
+            "auth_configured": False,
+            "tier": "free",
+            "note": "Auth is stub until SUPABASE_SERVICE_ROLE_KEY and SUPABASE_JWT_SECRET are set.",
+        }
     user = user_from_token(authorization)
     if not user:
         raise HTTPException(401, "Not signed in")
-    return {"auth_configured": True, **user}
+    extra = entitlement_for_request(authorization)
+    return {"auth_configured": True, **user, "entitlement": extra}
 
 
 @app.post("/api/auth/logout")
@@ -664,123 +784,116 @@ def auth_callback(
 
 @app.post("/api/webhooks/stripe")
 async def stripe_webhook(request: Request):
-    """Stripe checkout/subscription events → Supabase tier sync."""
-    from src.db.supabase_auth import apply_subscription, find_user_id_by_email
+    """Signed Stripe events → entitlement (checkout / invoice.paid / subscription.deleted)."""
+    from src.billing import apply_mapped_event, construct_event, map_stripe_event, webhook_secret
 
-    secret = os.getenv("STRIPE_WEBHOOK_SECRET")
-    if not secret:
+    if not webhook_secret():
         raise HTTPException(503, "Stripe webhook not configured")
     payload = await request.body()
     sig = request.headers.get("stripe-signature", "")
     try:
-        import stripe
-
-        stripe.api_key = os.getenv("STRIPE_SECRET_KEY")
-        event = stripe.Webhook.construct_event(payload, sig, secret)
+        event = construct_event(payload, sig)
     except ImportError as exc:
         raise HTTPException(503, "Install stripe package for webhook verification") from exc
     except Exception as exc:
         raise HTTPException(400, "Invalid Stripe signature") from exc
 
-    etype = event.get("type", "")
-    obj = (event.get("data") or {}).get("object") or {}
+    mapped = map_stripe_event(event)
+    if not mapped:
+        return {"received": True, "mapped": False}
+    try:
+        result = apply_mapped_event(mapped)
+    except RuntimeError:
+        result = {"applied": False, "reason": "supabase_stub", **mapped}
+    return {"received": True, **result}
 
-    def _is_cassandra_event(meta: dict) -> bool:
-        line = str((meta or {}).get("product_line") or "").lower()
-        return not line or line == "cassandra"
 
-    def _normalize_tier(raw: str | None) -> str | None:
-        if not raw:
-            return None
-        key = str(raw).lower()
-        mapping = {
-            "report": "report",
-            "pro": "briefing",
-            "briefing": "briefing",
-            "api": "agent",
-            "agent": "agent",
-        }
-        return mapping.get(key)
+@app.api_route("/api/billing/checkout", methods=["GET", "POST"])
+async def billing_checkout(
+    request: Request,
+    tier: str = Query(default="report"),
+    authorization: str | None = Header(default=None),
+):
+    """Stripe Checkout for Report / Briefing / Agent. No trial_period_days (no auto-convert)."""
+    from src.billing import BillingError, create_checkout_session
+    from src.db.supabase_auth import stripe_customer_id_for_user, user_from_token
 
-    def _tier_from_metadata(meta: dict) -> str | None:
-        return _normalize_tier((meta or {}).get("tier") or (meta or {}).get("plan"))
+    payload: dict = {}
+    if request.method == "POST":
+        try:
+            raw = await request.json()
+            if isinstance(raw, dict):
+                payload = raw
+        except Exception:
+            payload = {}
+    wanted = normalize_tier(str(payload.get("tier") or tier or "report"))
+    user = user_from_token(authorization)
+    email = payload.get("email") or (user or {}).get("email")
+    uid = (user or {}).get("id")
+    customer_id = stripe_customer_id_for_user(str(uid)) if uid else None
+    base = str(request.base_url).rstrip("/")
+    try:
+        session = create_checkout_session(
+            tier=wanted,
+            success_url=f"{base}/pricing?checkout=success&tier={wanted}",
+            cancel_url=f"{base}/pricing?checkout=cancel&tier={wanted}",
+            customer_email=str(email) if email else None,
+            user_id=str(uid) if uid else None,
+            customer_id=customer_id,
+        )
+    except BillingError as exc:
+        raise HTTPException(503, str(exc)) from exc
+    if request.method == "GET":
+        return RedirectResponse(session["url"])
+    return session
 
-    def _tier_from_price(price_id: str) -> str | None:
-        mapping = {
-            os.getenv("STRIPE_PRICE_REPORT", ""): "report",
-            os.getenv("STRIPE_PRICE_PRO", ""): "briefing",
-            os.getenv("STRIPE_PRICE_BRIEFING", ""): "briefing",
-            os.getenv("STRIPE_PRICE_API", ""): "agent",
-            os.getenv("STRIPE_PRICE_AGENT", ""): "agent",
-        }
-        return mapping.get(price_id or "")
 
-    if etype in ("checkout.session.completed", "customer.subscription.created", "customer.subscription.updated"):
-        meta = obj.get("metadata") or {}
-        if not _is_cassandra_event(meta):
-            return {"received": True, "skipped": "not_cassandra"}
-        tier = _tier_from_metadata(meta)
-        if not tier and obj.get("items", {}).get("data"):
-            price_id = obj["items"]["data"][0].get("price", {}).get("id", "")
-            tier = _tier_from_price(price_id)
-        if not tier and obj.get("display_items"):
-            price_id = obj["display_items"][0].get("price", {}).get("id", "")
-            tier = _tier_from_price(price_id)
-        email = obj.get("customer_email") or meta.get("email")
-        user_id = meta.get("user_id") or meta.get("supabase_user_id")
-        if not user_id and email:
-            user_id = find_user_id_by_email(str(email))
-        if user_id and tier:
-            status = "active"
-            if etype == "customer.subscription.updated" and obj.get("status") in ("canceled", "unpaid", "past_due"):
-                status = str(obj.get("status"))
-            apply_subscription(
-                user_id=str(user_id),
-                tier=tier,
-                provider="stripe",
-                external_id=str(obj.get("id") or obj.get("subscription") or ""),
-                status=status,
-            )
-    elif etype == "customer.subscription.deleted":
-        meta = obj.get("metadata") or {}
-        user_id = meta.get("user_id") or meta.get("supabase_user_id")
-        if user_id:
-            apply_subscription(
-                user_id=str(user_id),
-                tier=str(meta.get("tier") or "report"),
-                provider="stripe",
-                external_id=str(obj.get("id") or ""),
-                status="canceled",
-            )
-    return {"received": True}
+@app.api_route("/api/billing/portal", methods=["GET", "POST"])
+def billing_portal(
+    request: Request,
+    authorization: str | None = Header(default=None),
+):
+    """Stripe Customer Portal. Requires an existing Stripe customer."""
+    from src.billing import BillingError, create_portal_session
+    from src.db.supabase_auth import stripe_customer_id_for_user, user_from_token
+
+    user = user_from_token(authorization)
+    if not user:
+        raise HTTPException(401, "Sign in to manage billing")
+    customer_id = stripe_customer_id_for_user(str(user["id"]))
+    if not customer_id:
+        raise HTTPException(404, "No Stripe customer on this account yet")
+    base = str(request.base_url).rstrip("/")
+    try:
+        portal = create_portal_session(customer_id=customer_id, return_url=f"{base}/pricing")
+    except BillingError as exc:
+        raise HTTPException(503, str(exc)) from exc
+    if request.method == "GET":
+        return RedirectResponse(portal["url"])
+    return portal
 
 
 @app.post("/api/digest/signup")
-def digest_signup(body: dict = Body(...)):
+def digest_signup(background: BackgroundTasks, body: dict = Body(...)):
     """Free daily digest — auto-confirmed at signup (no double-opt-in)."""
     from src.newsletter.resend_contacts import add_contact
-    from src.store import count_confirmed_digest_subscribers, save_digest_subscriber
+    from src.store import save_digest_subscriber
 
     email = str(body.get("email") or "").strip()
     if not email or "@" not in email:
         raise HTTPException(400, "Valid email required")
     source = str(body.get("source") or "newspaper")[:32]
-    is_new, confirmed, unsub_token = save_digest_subscriber(email, source)
+    _is_new, confirmed, unsub_token = save_digest_subscriber(email, source)
     if confirmed and unsub_token:
-        add_contact(email, unsub_token, source=source)
-    count = count_confirmed_digest_subscribers()
-    return {
-        "ok": True,
-        "new": is_new,
-        "confirmed": confirmed,
-        "subscriber_count": count,
-        "resend_synced": confirmed and bool(unsub_token),
-        "message": (
-            "You're on the free daily list. Check your inbox on the next trading-day edition."
-            if is_new
-            else "You're already on the free daily list."
-        ),
-    }
+        # After the response: Resend takes longer for an address it already has.
+        background.add_task(add_contact, email, unsub_token, source=source)
+    # Same body for new and existing addresses: the public route must not reveal who is
+    # subscribed, nor the list size (ops reads that from /api/digest/subscribers).
+    if os.getenv("DIGEST_DOUBLE_OPTIN", "false").lower() == "true":
+        message = "Check your inbox to confirm, unless this address is already on the list."
+    else:
+        message = "You're on the free daily list. The next trading-day edition arrives in your inbox."
+    return {"ok": True, "message": message}
 
 
 @app.get("/api/digest/confirm")
@@ -839,7 +952,7 @@ def digest_subscribers(_: None = Depends(_require_pipeline_key)):
 
 
 @app.get("/api/diagnostics")
-def api_diagnostics():
+def api_diagnostics(_: None = Depends(_require_ops)):
     from src.diagnostics import server_snapshot
     return server_snapshot()
 
@@ -862,7 +975,8 @@ def api_contact(body: dict = Body(...)):
         from src.newsletter.send import send_edition
         send_edition(
             to=to_addr,
-            subject=f"[Cassandra contact #{log_id}] {email or 'anonymous'}",
+            # No visitor text in the subject; the email is in the (escaped) body.
+            subject=f"[Cassandra contact #{log_id}] {'email given' if email else 'anonymous'}",
             html=html,
             text=plain,
             tags={"type": "contact"},
@@ -879,23 +993,24 @@ def subscribe_options(
     tier: str = Query(default="report"),
     first_sub: bool = Query(default=True, description="First-time subscriber eligible for trial"),
 ):
-    """Checkout flags for payment providers — 7-day trial on first subscription."""
-    opts = subscription_checkout_options(tier, is_first_subscription=first_sub)
-    opts["trial_message"] = (
-        f"{FIRST_SUB_TRIAL_DAYS} days free for new subscribers"
-        if opts["first_subscriber_trial"]
-        else "No trial — returning subscriber"
-    )
+    """Checkout flags. Registration trial is 90 days of Agent, then Free. No auto-convert."""
+    del first_sub
+    opts = subscription_checkout_options(tier)
+    opts["trial_days"] = 0
+    opts["registration_trial_days"] = TRIAL_MAX_DAYS
+    opts["auto_converts"] = False
+    opts["checkout_path"] = "/api/billing/checkout"
+    opts["portal_path"] = "/api/billing/portal"
     return opts
 
 
 @app.get("/api/account/vouchers")
-def vouchers(ref: str | None = Query(default=None)):
+def vouchers(ref: str | None = Query(default=None), _: dict = Depends(_require_user)):
     """Referral voucher stub — Supabase wiring in PARKING_LOT.md."""
     code = ref or secrets.token_hex(4).upper()
     return {
         "referral_code": f"NETIE-{code[:6]}",
-        "referral_rule": "When a referral subscribes, referrer gets 7 days free API — activate in account vouchers.",
+        "referral_rule": "When a referral registers, they get 3 months of The Agent. Referrer voucher is a later add-on.",
         "vouchers": [],
         "activate_url": "/subscribe?voucher=pending",
     }
@@ -920,7 +1035,10 @@ def newsletter_dispatch(
     """Internal batch dispatch — PIPELINE_KEY gated only."""
     from src.newsletter.send import dispatch_digest
 
-    dry_run = bool(body.get("dry_run"))
+    dry_run = True if "dry_run" not in body else bool(body.get("dry_run"))
+    live = bool(body.get("live"))
+    if live:
+        dry_run = False
     try:
         return dispatch_digest(dry_run=dry_run)
     except RuntimeError as exc:
@@ -935,24 +1053,36 @@ def run_cycle(_: None = Depends(_require_pipeline_key)):
 
 
 @app.get("/api/scores/history")
-def score_history(limit: int = 30):
+def score_history(limit: int = 30, tier: str = Depends(get_user_tier)):
+    """Score series. Free stops at the same delayed date /api/latest serves free."""
     import sqlite3
     from src.store import DB
     if not DB.exists():
         return {"history": []}
+    limit = max(1, min(limit, 365))
+    cutoff = "9999-12-31"
+    if not is_paid(tier):
+        free = resolve_score_dict(tier)
+        if not free or not free.get("asof"):
+            return {"history": []}
+        cutoff = str(free["asof"])
     with sqlite3.connect(DB) as c:
         c.row_factory = sqlite3.Row
         rows = c.execute(
             "SELECT asof, crs, band, fragility, trigger, confidence FROM daily_scores "
-            "ORDER BY asof DESC LIMIT ?", (limit,)
+            "WHERE asof <= ? ORDER BY asof DESC LIMIT ?", (cutoff, limit)
         ).fetchall()
     return {"history": [dict(r) for r in rows]}
 
 
 @app.get("/api/report/archive")
-def report_archive(limit: int = 90):
+def report_archive(limit: int = 90, tier: str = Depends(get_user_tier)):
     from src.store import report_archive
-    return {"editions": report_archive(limit=max(1, min(limit, 365)))}
+    editions = report_archive(limit=max(1, min(limit, 365)))
+    cutoff = _free_cutoff(tier)
+    if cutoff is not None:
+        editions = [e for e in editions if str(e.get("asof") or "") <= cutoff]
+    return {"editions": editions}
 
 
 @app.get("/api/quote/{symbol}")
@@ -969,13 +1099,19 @@ def api_quote(symbol: str):
 def report_edition(
     asof: str = Query(..., description="YYYY-MM-DD"),
     lang: str = Query(default="en"),
+    tier: str = Depends(get_user_tier),
 ):
     from src.store import report_by_asof
+    cutoff = _free_cutoff(tier)
+    if cutoff is not None and asof > cutoff:
+        raise HTTPException(403, "paid_edition")
     out = report_by_asof(asof)
     if not out:
         raise HTTPException(404, "Edition not found")
     lang = lang.lower()[:2]
     report = out.get("report") or {}
+    if report.get("score"):
+        report["score"] = gate_score(report["score"], tier)
     if lang != "en" and report.get("i18n", {}).get(lang):
         block = report["i18n"][lang]
         out["report"] = {
@@ -1010,26 +1146,6 @@ def ops_run_detail(
     if not detail:
         raise HTTPException(404, "Run not found")
     return detail
-
-
-@app.get("/api/ops/run/latest")
-def ops_run_latest():
-    from src.store import get_run_history, get_run_detail
-
-    runs = get_run_history(1)
-    if not runs:
-        return {"run": None, "agent_outputs": []}
-    run_id = runs[0]["run_id"]
-    detail = get_run_detail(run_id) or {}
-    agents_file = ROOT / "knowledge" / "agents"
-    latest = sorted(agents_file.glob("*.md"), reverse=True)
-    outputs: list[str] = []
-    if latest:
-        text = latest[0].read_text(encoding="utf-8", errors="ignore")
-        for line in text.splitlines():
-            if line.startswith("## "):
-                outputs.append(line.removeprefix("## ").strip())
-    return {"run": detail, "agent_outputs": outputs[:12]}
 
 
 @app.post("/api/ops/pipeline/trigger")

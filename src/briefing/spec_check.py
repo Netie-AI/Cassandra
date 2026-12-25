@@ -2,7 +2,7 @@
 
 The spec ships empty. This module does not invent items. With no items it makes no request.
 Tests pass a fake complete(); the default client posts to the same local OpenVault endpoint
-as the openvault writer, with the Opus model, and reads OV_CASSANDRA_TOKEN at call time.
+as the openvault writer, with the Opus model, and reads OV_CASSANDRA_TOKEN via editor_keys.
 A quote is kept only when it appears in the text. Anything else is a FAIL or a blank quote.
 """
 from __future__ import annotations
@@ -16,6 +16,7 @@ import httpx
 import yaml
 
 from . import sources
+from .editor_keys import provider_key
 from .writer import _strip_fences
 
 OPUS_URL = "http://127.0.0.1:5000/v1/chat/completions"
@@ -61,9 +62,9 @@ def _read(url: str, key: str, payload: dict) -> str:
 
 def openvault_complete(prompt: str, model: str = OPUS_MODEL) -> str:
     """POST to the local OpenVault Opus route. Raises RuntimeError with no key and no URL."""
-    key = os.getenv(KEY_ENV, "").strip()
+    key = provider_key(KEY_ENV)
     if not key:
-        raise RuntimeError(f"{KEY_ENV} is not set")
+        raise RuntimeError(f"{KEY_ENV} is not available (OpenVault or BRIEFING_ALLOW_ENV_PROVIDER_KEYS=1)")
     url = os.getenv("OV_CASSANDRA_URL", "").strip() or OPUS_URL
     messages = [{"role": "user", "content": prompt}]
     payload = {"model": model, "role": "reason", "temperature": 0, "max_tokens": 2000, "messages": messages}
