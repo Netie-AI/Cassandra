@@ -935,3 +935,9 @@ def test_pre_open_placeholder_is_not_a_session():
     after_open = dt.datetime.fromtimestamp(opening + 600, dt.timezone.utc)
     meta["regularMarketChangePercent"] = 0.5
     assert sources.parse_chart(payload, symbol="X", label="X", note="", now=after_open).session_date == "2026-11-09"
+
+
+def test_new_ai_tells_are_refused():
+    for t in ("A rich tapestry of tools.", "Experts say adoption will grow.", "In conclusion, demand is steady."):
+        assert writer.check_free_text(t), t
+    assert writer.check_free_text("Finance teams could try it on public files first.") == []

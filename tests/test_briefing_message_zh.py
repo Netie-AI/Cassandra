@@ -71,3 +71,8 @@ def test_markets_still_trading_are_labelled_intraday():
     zh = message_zh.load_zh()
     assert message_zh.market_lines(ed, zh)[0].startswith("美股（盘中）：")
     assert message_zh.teaser(ed, zh).startswith("英伟达盘中大涨31.5%")
+
+
+def test_hype_or_padding_in_a_translation_keeps_the_english():
+    heads, notes = message_zh.translate(["Nvidia sells 250 chips"], lambda p: json.dumps(["重磅！英伟达售出250颗芯片"]))
+    assert heads == ["Nvidia sells 250 chips"] and "banned word 重磅" in notes[0]

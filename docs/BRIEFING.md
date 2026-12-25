@@ -31,6 +31,8 @@ other, not both.
 
 Step-by-step setup on your own machine: `docs/RUN_ON_YOUR_COMPUTER.md`.
 
+Step-by-step setup on your own machine: `docs/RUN_ON_YOUR_COMPUTER.md`.
+
 On the box (no systemd unit), cron calls `scripts/run_daily_box.sh`. That script fetches the
 Gemini chat (scheduled actions only when `GEMINI_SOURCE` is `scheduled` or `both`), builds the
 edition, and pushes a `gh-pages` checkout as `cassandra-briefing`.

@@ -51,23 +51,22 @@ def test_calibration_set_structure():
         assert "reasoning" in ex
 
 
-@pytest.mark.skipif(
-    not os.getenv("GEMINI_API_KEY") and not os.getenv("OPENROUTER_API_KEY"),
-    reason="no LLM key for live calibration",
-)
+@pytest.mark.live
 @pytest.mark.parametrize("case", CAPEX_CUT_CALIBRATION, ids=lambda c: c["id"])
 def test_calibration_live_within_tolerance(case):
+    """Live calibration against the real LLM. Not in the default run (pytest.ini: -m "not live");
+    run it with `pytest -m live`. There it fails, with the cause, when the LLM cannot be reached or
+    no key is set: an unmeasured calibration must never read as green."""
     import httpx
 
+    if not os.getenv("GEMINI_API_KEY") and not os.getenv("OPENROUTER_API_KEY"):
+        pytest.fail("no LLM key (GEMINI_API_KEY or OPENROUTER_API_KEY): calibration not measured")
     try:
         score = score_capex_cut(case["snippet"])
     except httpx.HTTPStatusError as exc:
-        code = exc.response.status_code
-        if code == 429 or code >= 500:
-            pytest.skip(f"live LLM unavailable (HTTP {code}); calibration not measured")
-        raise
+        pytest.fail(f"live LLM answered HTTP {exc.response.status_code}: calibration not measured")
     except httpx.TransportError as exc:
-        pytest.skip(f"live LLM unreachable ({type(exc).__name__}); calibration not measured")
+        pytest.fail(f"live LLM unreachable ({type(exc).__name__}): calibration not measured")
     assert abs(score - case["expected_score"]) <= 0.08, (
         f"{case['id']}: got {score}, expected {case['expected_score']}"
     )

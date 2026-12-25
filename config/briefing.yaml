@@ -62,6 +62,10 @@ feeds:
   - {name: Defense One,           tier: 1, ai_only: false, url: "https://www.defenseone.com/rss/all/"}       # AI in defence
   - {name: Breaking Defense,      tier: 2, ai_only: false, url: "https://breakingdefense.com/feed/"}
   - {name: Google DeepMind,       tier: 2, ai_only: true,  url: "https://deepmind.google/blog/rss.xml"}
+  # AI tools people can use at work (research 2026-12-01). Digest feeds (TLDR AI, The Rundown) are left
+  # out: each item is a whole newsletter issue, not one story with one source.
+  - {name: Simon Willison,        tier: 2, ai_only: false, url: "https://simonwillison.net/atom/everything/"}   # hands-on tool tests
+  - {name: Product Hunt,          tier: 3, ai_only: false, url: "https://www.producthunt.com/feed"}             # launches, AI-filtered
   - {name: Import AI,             tier: 2, ai_only: true,  url: "https://importai.substack.com/feed"}        # frontier research, weekly
   - {name: TechCrunch,            tier: 2, ai_only: true,  url: "https://techcrunch.com/category/artificial-intelligence/feed/"}
   - {name: The Verge,             tier: 2, ai_only: true,  url: "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml"}

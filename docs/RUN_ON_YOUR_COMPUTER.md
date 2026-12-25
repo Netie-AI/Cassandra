@@ -17,7 +17,9 @@ python -m playwright install chromium          # for the share image and the com
 sudo apt-get install -y fonts-noto-cjk          # Linux only: Chinese fonts for the images
 ```
 
-Check it: `python -m pytest tests/test_briefing*.py -q` should end with `passed` and nothing skipped.
+Check it: `python -m pytest tests -q` should end with `passed` and nothing skipped (about 10 seconds,
+offline). `python -m pytest -m live` runs the live AI calibration on purpose; it fails, with the cause,
+when the AI cannot be reached.
 
 ## 2. Keys (5 min)
 
